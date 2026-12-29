@@ -1,0 +1,62 @@
+# LiveTown
+
+A small town in the browser whose people live by their own needs, memories and laws.
+
+## Run it on your computer
+Open `index.html` in a browser. It needs the internet for the 3D library and the fonts. There is nothing to install or build.
+
+To let Claude design things in this copy, open the menu (three lines, top right) and choose **API key**. The key is sent only to Anthropic, and what Claude answers is charged to it. Without a key, built-in rules do the work.
+
+## The documents
+| File | Holds |
+|---|---|
+| `spec.md` | Scope, status, architecture, decisions made and still open. Start here |
+| `model.md` | How the simulated town works, without code |
+| `themes.md` | The 13 themes with every variable and its limits. Made from the code |
+| `execution-log.md` | What changed, why, and what was measured |
+| `project-proposal.md` | Problem, solution, user and name |
+| `assumption-log.md` | What is assumed and untested, and the known risks |
+| `decisions.md` | Decisions, who made them, and how hard they are to undo |
+| `patterns.md` | Where the code follows the framework's defaults and where not |
+| `dev-plan.md` | Proposed next phases. Nothing in it is approved |
+| `ops.md` | What to do when something breaks, and past incidents |
+| `prompts/` | Prompts for working on the project with an AI |
+| `generative-society-game-brief.md` | The first brief |
+
+The demo on the web: https://claude.ai/artifact/R7Eb1sUZXXbuEAWAWMQEmt
+
+## Where things are
+| Folder | Holds | May use |
+|---|---|---|
+| `engine/` | The simulation, one folder per theme: plain data, a fixed seed, no graphics and no AI | nothing else |
+| `view/` | Drawing and sound; only reads the engine | `engine/` |
+| `app/` | The page: menu, panel (`tabs/` has one file per tab), saving, input. `ai.js` is the only file that talks to Claude | `engine/`, `view/` |
+
+The files load in the order given in `index.html`; `engine/index.js` repeats the engine's part of that list for the tests. A test fails if the two lists differ, or if a folder uses one it should not.
+
+## The themes
+`engine/core/` runs the town. Every other folder is one theme, and its `module.js` lists the five parts: assets, properties, variables, dynamics and integrations. `themes.md` shows them all on one page; make it again with `node docs/themes.js`.
+
+`environment` `nature` `town` `movement` `energy` `life` `mind` `relations` `health` `economy` `law` `conflict` `culture`
+
+**Change a number for one kind of simulation.** Each variable has a usual value and limits. The player can change it under Simulation settings, and code can with `sim.setNumber('law', 'garnish', 0.2)`. The change is saved with that town only.
+
+**Add a variable.** Add a line to `variables` in the theme's `module.js` and read it as `this.P.<theme>.<name>`. It appears in the settings by itself.
+
+**Add something people can do.** Write a method in the theme's folder that offers the choice and one that carries out the result, then name them in `L.CHOICES` and `L.RESULTS` in `core/modules.js`. Something that runs by itself goes in `L.STEP`. The order there is the order in which things happen.
+
+**Add a file.** List it in `index.html` and in `engine/index.js`, in the same place. Start from the first and last lines of `engine/town/dispose.js`.
+
+## Test
+`node test.js` takes 10 to 20 minutes and prints `all ok` at the end.
+
+It needs Node.js and nothing else, and covers the simulation. Drawing and the panel have to be looked at in a browser.
+
+## Put it under version control
+This folder is laid out as a repository but has no history yet:
+
+```
+git init
+git add .
+git commit -m "LiveTown demo, 2026-12-27"
+```

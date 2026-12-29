@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LiveTown</title>
+<meta name="claude:search" content="LiveTown is a playable AI society sandbox and god game. A player describes a place, edits its town card, and watches a small low-poly isometric 3D city run: citizens work, argue, vote on laws, fall in love and build inventions. Claude invents objects, characters and events live, from dragons to tornadoes, and the simulation checks them. The player can watch, suggest to or control any citizen, trigger events, and branch the city to compare two futures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header>
+<h1 id="wname">LiveTown</h1><span class="t mut" id="clock"></span>
+<div class="seg" role="group" aria-label="Speed" id="speed"><button data-sp="0">Pause</button><button data-sp="0.5">0.5×</button><button data-sp="1">1×</button><button data-sp="3">3×</button><button data-sp="10">10×</button></div>
+<span class="sp"></span><div class="drop"><button id="newb" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="newm" role="menu" aria-label="Menu" hidden></div></div><claude-share></claude-share>
+</header>
+<main id="stage">
+<canvas id="cv" tabindex="0" aria-label="Isometric city. Drag to move, scroll to zoom, select a citizen or building. Arrow keys move the view."></canvas>
+<div id="over"></div><div id="tick" aria-live="polite"></div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="snd"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path id="snd-w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path id="snd-x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+<button id="rose" aria-label="Compass: looking north-west. Turn the view 90 degrees" title="Turn the view"><canvas id="rosec" aria-hidden="true"></canvas></button>
+<div id="dock"><form id="invf"><input id="inv" maxlength="200" autocomplete="off" aria-label="An idea for a thing, a character or an event" placeholder="A tornado, a dragon, a soup shop…"><button class="go" id="invb">Invent it</button></form><div id="steps" hidden></div><div id="jobt" class="mut" role="status"></div></div>
+</main>
+<aside><div id="fut" hidden></div><div id="tabs" role="tablist"></div><div id="panel" role="tabpanel"></div></aside>
+</div>
+<dialog id="dlg" aria-labelledby="dh"><div class="dlg" id="dbody"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="engine/core/tables.js"></script>
+<script src="engine/core/modules.js"></script>
+<script src="engine/environment/module.js"></script>
+<script src="engine/nature/module.js"></script>
+<script src="engine/town/module.js"></script>
+<script src="engine/movement/module.js"></script>
+<script src="engine/energy/module.js"></script>
+<script src="engine/life/module.js"></script>
+<script src="engine/mind/module.js"></script>
+<script src="engine/relations/module.js"></script>
+<script src="engine/health/module.js"></script>
+<script src="engine/economy/module.js"></script>
+<script src="engine/law/module.js"></script>
+<script src="engine/conflict/module.js"></script>
+<script src="engine/culture/module.js"></script>
+<script src="engine/core/cards.js"></script>
+<script src="engine/core/ideas.js"></script>
+<script src="engine/core/sim.js"></script>
+<script src="engine/environment/weather.js"></script>
+<script src="engine/town/town.js"></script>
+<script src="engine/town/invent.js"></script>
+<script src="engine/life/people.js"></script>
+<script src="engine/life/needs.js"></script>
+<script src="engine/life/family.js"></script>
+<script src="engine/relations/relations.js"></script>
+<script src="engine/mind/memory.js"></script>
+<script src="engine/mind/feelings.js"></script>
+<script src="engine/nature/animals.js"></script>
+<script src="engine/movement/movement.js"></script>
+<script src="engine/conflict/conflict.js"></script>
+<script src="engine/environment/events.js"></script>
+<script src="engine/law/laws.js"></script>
+<script src="engine/core/choices.js"></script>
+<script src="engine/core/orders.js"></script>
+<script src="engine/core/actions.js"></script>
+<script src="engine/core/saves.js"></script>
+<script src="engine/mind/personality.js"></script>
+<script src="engine/law/enforcement.js"></script>
+<script src="engine/law/ownlaws.js"></script>
+<script src="engine/energy/electricity.js"></script>
+<script src="engine/environment/fire.js"></script>
+<script src="engine/health/health.js"></script>
+<script src="engine/culture/arts.js"></script>
+<script src="engine/nature/plants.js"></script>
+<script src="engine/relations/prejudice.js"></script>
+<script src="engine/relations/love.js"></script>
+<script src="engine/relations/daily.js"></script>
+<script src="engine/economy/vendors.js"></script>
+<script src="engine/economy/economy.js"></script>
+<script src="engine/economy/trades.js"></script>
+<script src="engine/economy/accounts.js"></script>
+<script src="engine/town/dispose.js"></script>
+<script src="view/shapes.js"></script>
+<script src="view/view.js"></script>
+<script src="view/scenery.js"></script>
+<script src="view/people.js"></script>
+<script src="view/creatures.js"></script>
+<script src="view/weather.js"></script>
+<script src="view/sound.js"></script>
+<script src="app/ai.js"></script>
+<script src="app/state.js"></script>
+<script src="app/storage.js"></script>
+<script src="app/invent.js"></script>
+<script src="app/minds.js"></script>
+<script src="app/panel.js"></script>
+<script src="app/tabs/town.js"></script>
+<script src="app/tabs/people.js"></script>
+<script src="app/tabs/money.js"></script>
+<script src="app/tabs/laws.js"></script>
+<script src="app/tabs/things.js"></script>
+<script src="app/tabs/world.js"></script>
+<script src="app/tabs/futures.js"></script>
+<script src="app/worlds.js"></script>
+<script src="app/overlay.js"></script>
+<script src="app/menu.js"></script>
+<script src="app/settings.js"></script>
+<script src="app/input.js"></script>
+<script src="app/main.js"></script>
+</body>
+</html>
