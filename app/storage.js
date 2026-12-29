@@ -44,11 +44,33 @@
     s.s.auto = 1;
     return s;
   }
+  /* One tab keeps the town: the one opened last, or the one that last opened a town. Others stop writing. */
+  const OWNER = KEY + '-tab',
+    TAB = `${Date.now()}-${Math.random()}`;
+  function claim() {
+    try {
+      localStorage.setItem(OWNER, TAB);
+    } catch {}
+  }
+  /* A stored town that cannot be opened is copied aside before anything writes over it */
+  let held = false; // true when there was no room for the copy, so the original must stay
+  function setAside(data) {
+    try {
+      const k = KEY + '-unreadable',
+        there = localStorage.getItem(k);
+      localStorage.setItem(there && there !== data ? `${k}-${Date.now()}` : k, data);
+    } catch {
+      held = true;
+    }
+  }
   function boot(d) {
-    let lost = false;
+    let lost = false,
+      raw = null;
+    claim();
     d = d && d.sims ? d : null;
     try {
-      d = d || JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY));
+      raw = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY);
+      d = d || JSON.parse(raw);
     } catch {
       d = null;
     }
@@ -62,12 +84,12 @@
       }
     } catch {
       App.sims = [];
-      try {
-        const old = localStorage.getItem(KEY);
-        if (old) (localStorage.setItem(KEY + '-unreadable', old), (lost = true));
-      } catch {}
     }
     if (!App.sims.length) {
+      if (raw) {
+        setAside(raw);
+        lost = true;
+      }
       App.sims = [firstWorld()];
       App.cur = 0;
       App.sel = S().s.cits.find(c => c.name.startsWith('Tove'))?.id ?? null;
@@ -85,14 +107,24 @@
     document.addEventListener('visibilitychange', () => document.hidden && save());
     if (lost)
       App.idle(
-        'The town kept in this browser could not be opened, so a new one starts. The old data was set aside, not deleted.'
+        held
+          ? 'The town kept in this browser could not be opened, and there is no room to copy it aside. It is left untouched, so this new town is not kept. Use Save in the menu.'
+          : 'The town kept in this browser could not be opened, so a new one starts. The old data was set aside, not deleted.'
       );
   }
   /* The town being played lives in this browser: every 8 seconds, and whenever the page is hidden or closed */
-  App.kept = null; // { at } after a save, { error } when this browser refuses
+  App.kept = null; // { at } after a save, { error } when this browser refuses, { away } when another tab keeps the town
   function save() {
     const failed = App.kept?.error;
+    if (held) return void (App.kept = { error: 1 });
     try {
+      const owner = localStorage.getItem(OWNER);
+      if (owner && owner !== TAB) {
+        if (!App.kept?.away)
+          App.idle('This town is open in another tab, so this tab is no longer kept. Reload to continue from the kept town.');
+        App.kept = { away: 1 };
+        return;
+      }
       localStorage.setItem(KEY, JSON.stringify(pack()));
       App.kept = { at: Date.now() };
     } catch {
@@ -132,6 +164,7 @@
     }
     adopt();
     App.idle();
+    claim();
     save();
   }
 
@@ -215,6 +248,7 @@
       }
       adopt();
       App.idle(`${S().s.card.name} is open, on ${when(S().s.t)}.`);
+      claim();
       save();
     } catch (e) {
       m.className = 'bad';

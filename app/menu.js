@@ -11,6 +11,8 @@
       ? 'Your town is kept in this browser as you play.'
       : App.kept.error
         ? 'This browser does not keep your town. Save it to a file before you leave.'
+        : App.kept.away
+          ? 'Another tab is keeping the town, so this one is not kept. Reload to continue from the kept town.'
         : `Kept in this browser. Last saved at ${clock(App.kept.at)}.`;
 
   function menu(open) {
@@ -39,7 +41,7 @@
         'API key',
         App.LOCAL ? (AI.key ? 'In use' : 'Connect this copy to Claude') : 'Only for a copy on your computer'
       ) +
-      `<p class="sm ${App.kept?.error ? 'bad' : 'mut'}">${kept()}</p>`;
+      `<p class="sm ${App.kept?.error || App.kept?.away ? 'bad' : 'mut'}">${kept()}</p>`;
     const right = $('newb').getBoundingClientRect().right < 300; // open toward the side that has room
     m.style.left = right ? 0 : 'auto';
     m.style.right = right ? 'auto' : 0;
