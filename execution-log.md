@@ -7,6 +7,14 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 - All measurements use the **built-in rules**. Claude's own replies have never been measured.
 - A figure describes the version of its day. Later changes may have moved it.
 
+## 2026-12-29
+
+### Fix: a kept town could be overwritten; git repository | Minor | app, log, README
+- **Asked by Leo:** review the project, set up git and fix the two save bugs.
+- **Damaged autosave.** Stored data that could not be read was replaced by a new town. It is now copied aside first, and left untouched if there is no room for the copy.
+- **Two tabs.** Each overwrote the other's town. Now only the tab opened last, or the one that last opened a town, saves.
+- **Tested** with a stand-in browser only; not yet in a real one. The full test suite passed before the change, and does not cover the files changed.
+
 ## 2026-12-27
 
 ### Missing framework documents | Minor | proposal, assumptions, decisions, patterns, plan, operations, prompts, spec, package

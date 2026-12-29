@@ -48,15 +48,6 @@ The files load in the order given in `index.html`; `engine/index.js` repeats the
 **Add a file.** List it in `index.html` and in `engine/index.js`, in the same place. Start from the first and last lines of `engine/town/dispose.js`.
 
 ## Test
-`node test.js` takes 10 to 20 minutes and prints `all ok` at the end.
+`node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
 
 It needs Node.js and nothing else, and covers the simulation. Drawing and the panel have to be looked at in a browser.
-
-## Put it under version control
-This folder is laid out as a repository but has no history yet:
-
-```
-git init
-git add .
-git commit -m "LiveTown demo, 2026-12-27"
-```

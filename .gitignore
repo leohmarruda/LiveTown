@@ -3,3 +3,6 @@ node_modules/
 .env
 # saved towns
 *-day-*.json
+# packaged copies and system files
+*.zip
+Thumbs.db
