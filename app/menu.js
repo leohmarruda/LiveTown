@@ -2,7 +2,7 @@
 import { App } from './ns.js';
 import { AI } from './ai.js';
 
-const { $, S, esc } = App;
+const { $, esc } = App;
 
 const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const kept = () =>

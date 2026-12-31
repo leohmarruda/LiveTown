@@ -1,1 +1,15 @@
-{ "type": "module", "private": true }
+{
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1"
+  },
+  "scripts": {
+    "start": "node serve.js",
+    "lint": "eslint .",
+    "test": "node test.js",
+    "test:fast": "eslint . && node test-fast.js"
+  }
+}

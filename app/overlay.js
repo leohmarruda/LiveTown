@@ -45,8 +45,7 @@ function sndUI() {
 }
 sndUI();
 function roseUI() {
-  const f = ['north-west', 'south-west', 'south-east', 'north-east'],
-    i = ((Math.round((App.view.azTo / Math.PI) * 2 - 0.5) % 4) + 4) % 4;
+  const i = ((Math.round((App.view.azTo / Math.PI) * 2 - 0.5) % 4) + 4) % 4;
   $('rose').setAttribute(
     'aria-label',
     `Compass: looking ${['north-west', 'north-east', 'south-east', 'south-west'][i]}. Turn the view 90 degrees`

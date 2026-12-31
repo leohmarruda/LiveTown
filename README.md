@@ -55,6 +55,6 @@ The files are JavaScript modules. `engine/index.js` lists the engine's files in 
 **Add a file.** Import it in `engine/index.js` (engine) or `app/boot.js` (drawing and interface), after what it needs. Start from the first lines of `engine/town/dispose.js`.
 
 ## Test
-`node test-fast.js` checks the basics in a few seconds. `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
+`npm run test:fast` runs the linter and checks the basics in a few seconds (run `npm install` once first). `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
 
-It needs Node.js and nothing else, and covers the simulation. Drawing and the panel have to be looked at in a browser.
+The tests need only Node.js; the linter is a development package. They cover the simulation. Drawing and the panel have to be looked at in a browser.

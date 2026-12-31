@@ -223,3 +223,24 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - The page is loaded through `node serve.js`. In a headless browser the clock advances, the tabs open and there are no errors. Sound and motion were not checked by eye.
 - Not checked: the demo on claude.ai, which has not been republished.
 - `docs/themes.md` was out of date and was made again.
+
+## 2026-12-31: linter and large towns
+- ESLint, run by `npm run lint`. It found leftovers but no faults; they were removed.
+- Type checking was tried and not adopted: 2,610 reports, 2,549 of them because files add to one shared object, which the checker cannot follow.
+- A new town of 100 people cost 54 ms a step. Finding people and things by id through an index, and doing each pair's sums once in the hourly drift of feelings, brought it to 13 ms. Histories are unchanged, in small towns and in a town of 100.
+- Drawing, Intel Iris Xe, headless Edge: 60 frames a second at 14, 50 and 100 people; 3 to 5 ms a frame. The speed buttons were not measured.
+- Saved towns may now hold 150 people (was 40). A stranger can arrive while the town is under 4 above its founding size, or under 28.
+
+## 2026-12-31: a town of 100 is not yet viable
+- Added for large towns only: neighbourhoods (ADR-026), one healer for about 20 people, and less contagion per contact above 30 people. Towns of 24 or fewer have the same histories as before.
+- Ten days, three seeds: 79 to 99 of 100 people left (before the contagion change 48 to 84), mood 42 to 54, 4 to 30% of samples starving. A town of 14 has mood 84.
+- Walking is about 40 to 46% of the time, with or without neighbourhoods (26% at 24 people). Work and sleep trips are most of it: fields, wood and stone are still one place each.
+- Fires take much of the time in some runs.
+- So the new-town screen still stops at 24.
+
+## 2026-12-31: a town of 100 holds
+- The 36-tile map had room for only 17 of 34 homes, unnoticed. Crowds now get a 44-tile map.
+- Each neighbourhood has a pond, a grove and rocks, and people work at the site nearest home. Work fell from 34% to 15% of walking.
+- With natural rules, three towns fell from 100 to 29 to 34 people within 30 days: winter epidemics, fires, hunger.
+- With ADR-027: 98 to 99 people after 30 days, mood 70 to 76, about 14 ms a step. Towns of 24 or fewer have the same histories as before.
+- "Crowd" is on the new-town screen. Drawing a crowd town on Intel Iris Xe: 55 frames a second, about 10 ms a frame, with gaps up to 50 ms.

@@ -197,7 +197,6 @@ Object.assign(Sim.prototype, {
   },
   confront(c, r, from) {
     // someone learns what is being said about them
-    const s = this.s;
     (r.told = r.told || []).push(c.id);
     c.stress = clamp((c.stress || 0) + 14);
     c.needs.status = clamp(c.needs.status - 14);
@@ -210,13 +209,11 @@ Object.assign(Sim.prototype, {
     this.feel(c, 'angry', 40);
     this.remember(c, `People say that I ${NORMS[r.k].say.replace(/^(\w+?)s\b/, '$1').replace('their', 'my')}. It is a lie.`, 6);
     const b = this.c(r.by);
-    let back = 0;
     for (const i in r.B) {
       const q = this.c(+i);
       if (q && q !== b && r.B[i] === 1 && this.rnd() < 0.3 + Math.max(0, this.trust(q, c)) / 130) {
         r.B[i] = 0;
         this.judge(q, c, 'kind', 0.8);
-        back++;
       }
     }
     if (b && b !== c && this.rnd() < 0.45) {

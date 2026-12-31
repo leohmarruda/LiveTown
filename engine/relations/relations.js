@@ -20,9 +20,8 @@ L.mixin(
     compat(c, k) {
       return ((((c.look + k.look) * 389) % 1) - 0.5) * 24;
     }
-    affBase(c, k) {
+    affBase(c, k, tie = this.tie(c, k)) {
       const s = this.s,
-        tie = this.tie(c, k),
         v =
           {
             child: 72,
@@ -46,9 +45,8 @@ L.mixin(
         )
       );
     }
-    trustBase(c, k) {
+    trustBase(c, k, tie = this.tie(c, k)) {
       const s = this.s,
-        tie = this.tie(c, k),
         T = x => k.traits.includes(x);
       return Math.max(
         -50,
@@ -70,9 +68,9 @@ L.mixin(
       if (g === 'nonbinary' || h === 'nonbinary') return o > 0.35;
       return o < 0.86 ? g !== h : o < 0.93 ? g === h : true;
     } // most people are drawn to another gender, some to their own, some to any
-    pull(c, k) {
+    pull(c, k, open = romance(c, k)) {
       // the attraction that is simply there, between unrelated adults only
-      if (!romance(c, k)) return 0;
+      if (!open) return 0;
       const gap = c.b0 != null && k.b0 != null ? this.ageGap(c, k) : 0,
         chem = (c.look * 431.7 + k.look * 977.3) % 1;
       return Math.max(
@@ -100,17 +98,25 @@ L.mixin(
     drift(c) {
       // once an hour for each person
       const R = this.P.relations,
-        H = (days, r, b) => b + (r - b) * Math.pow(2, -1 / (24 * days));
+        hourly = days => Math.pow(2, -1 / (24 * days)),
+        warm = hourly(R.warmth),
+        grudge = hourly(R.grudges),
+        trustUp = hourly(14),
+        trustDown = hourly(40),
+        passion = hourly(10),
+        H = (keep, r, b) => b + (r - b) * keep;
       for (const k of this.s.cits) {
         if (k === c) continue;
         const q = this.bond(c, k),
-          ab = this.affBase(c, k),
-          tb = this.trustBase(c, k),
-          pb = this.pull(c, k),
+          tie = this.tie(c, k),
+          open = romance(c, k),
+          ab = this.affBase(c, k, tie),
+          tb = this.trustBase(c, k, tie),
+          pb = this.pull(c, k, open),
           r = c.rel[k.id] ?? ab;
-        c.rel[k.id] = Math.round(H(r > ab ? R.warmth : R.grudges, r, ab) * 100) / 100;
-        q.t = Math.round(H(q.t > tb ? 14 : 40, q.t, tb) * 100) / 100;
-        q.a = romance(c, k) ? Math.round(H(10, q.a, pb) * 100) / 100 : 0;
+        c.rel[k.id] = Math.round(H(r > ab ? warm : grudge, r, ab) * 100) / 100;
+        q.t = Math.round(H(q.t > tb ? trustUp : trustDown, q.t, tb) * 100) / 100;
+        q.a = open ? Math.round(H(passion, q.a, pb) * 100) / 100 : 0;
       }
       for (const i in c.bond || {}) if (!this.c(+i)) delete c.bond[i];
       const E = c.emo;
@@ -733,7 +739,6 @@ L.mixin(
       k.money += v;
       for (const m of c.marks || [])
         if (m.k === 'helped' && m.who === k.id) m.paid = 1;
-        else if (0) break;
       this.mark(k, 'helped', c.id);
       this.relate(k, c, 14);
       this.relate(c, k, 5);
@@ -810,7 +815,6 @@ L.mixin(
         news.known.push(k.id);
         this.remember(k, `${c.name} told me about ${news.card.name}.`, 1);
       }
-      const g = c.mem.filter(m => m.w >= 3).slice(-1)[0];
       c.say = news ? `Have you seen ${news.card.name}?` : null;
       if (!c.traits.includes('honest') && this.rnd() < (c.traits.includes('sly') ? 0.3 : 0.09)) {
         add('status', 8);

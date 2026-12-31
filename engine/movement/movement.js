@@ -570,7 +570,6 @@ L.mixin(
           const sx = -uy,
             sy = ux,
             g = (who.x - c.x) * sx + (who.y - c.y) * sy >= 0 ? 1 : -1,
-            off = Math.abs((who.x - c.x) * sx + (who.y - c.y) * sy),
             f = (who.x - c.x) * ux + (who.y - c.y) * uy,
             fits = k => this.open(Math.round(c.y + uy * f + sy * k * 0.75) * N + Math.round(c.x + ux * f + sx * k * 0.75)),
             k = fits(g) ? g : fits(-g) ? -g : 0;

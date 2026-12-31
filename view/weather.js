@@ -2,8 +2,7 @@
 import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
-const T = window.THREE,
-    { PARTS, DAY } = L;
+const T = window.THREE;
 
 let N = L.N;
 L.sizers.push(n => {

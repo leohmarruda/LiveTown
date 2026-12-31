@@ -132,7 +132,7 @@ Object.assign(Sim.prototype, {
         if (p > 0) C.push([p * 0.8, null, d]);
       }
     for (const [p, o, d] of C)
-      if (this.rnd() < p * heat * this.fireRate() * this.P.environment.fireSpread) {
+      if (this.rnd() < p * heat * this.fireRate() * this.ease() * this.P.environment.fireSpread) {
         if (d) this.lightTree(d);
         else if (this.ignite(o)) s.stats.jumps = (s.stats.jumps || 0) + 1;
       }

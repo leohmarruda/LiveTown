@@ -315,7 +315,6 @@ ok(!L.simplifyEvent(null, a.s).errors.length, 'null event');
     for (let i = 0; i < 70; i++) m.step();
     const c = m.s.cits.find(c => c.name.startsWith('Oskar')),
       k = m.s.cits.find(c => c.name.startsWith('Edda')),
-      n = m.s.cits.length,
       c0 = m.coins();
     if (seed % 2)
       m.s.laws.push({
@@ -452,7 +451,6 @@ ok(!L.simplifyEvent(null, a.s).errors.length, 'null event');
   let n = 0,
     good = 0,
     fail = {},
-    wetSeen = 0,
     rode = 0;
   for (let seed = 1; seed < 9; seed++)
     for (const x of cases) {
@@ -501,8 +499,6 @@ ok(!L.simplifyEvent(null, a.s).errors.length, 'null event');
     console.log(type, 'faster than walking by', t.speed);
     ok(t.ok, type);
   }
-  let trips = 0,
-    swims = 0;
   for (const w of [L.normWorld(L.DEFAULT), L.ruleWorld('tropical island port'), L.ruleWorld('volcano')]) {
     const m = Sim.create(w, 5);
     for (let i = 0; i < L.DAY * 6; i++) {
@@ -825,7 +821,6 @@ ok(!L.simplifyEvent(null, a.s).errors.length, 'null event');
 {
   const F = { angry: 0, sad: 0, joyful: 0, fearful: 0 };
   let n = 0,
-    eggs = 0,
     petted = 0,
     bark = 0,
     comfort = 0;
@@ -937,10 +932,8 @@ ok(!L.simplifyEvent(null, a.s).errors.length, 'null event');
   ok(new Sim(old).s.pets.length === 9, 'old towns get animals');
 }
 {
-  let paid = 0,
-    avoid = 0,
+  let avoid = 0,
     near = 0,
-    reached = 0,
     visits = 0,
     lostN = 0;
   const m0 = Sim.create(L.normWorld(L.DEFAULT), 1),
@@ -1615,11 +1608,8 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   // the economy of food and wood
   let shops = 0,
     swaps = 0,
-    hung = 0,
     H = [0, 0],
-    up = 0,
-    back = 0,
-    moved = 0;
+    up = 0;
   for (let sd = 1; sd < 7; sd++) {
     const m = Sim.create(L.normWorld(L.DEFAULT), sd),
       c0 = m.coins();
@@ -1720,8 +1710,7 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
 {
   // getting rid of things
   let own = 0,
-    fell = 0,
-    tot = 0;
+    fell = 0;
   for (let sd = 1; sd < 7; sd++) {
     const m = Sim.create(sd % 2 ? L.normWorld(L.DEFAULT) : L.ruleWorld('quiet river town'), sd),
       c0 = m.coins(),
@@ -1829,7 +1818,6 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   const m = Sim.create(L.normWorld(L.DEFAULT), 4),
     c = m.s.cits.find(c => !c.child);
   for (let i = 0; i < 40; i++) m.step();
-  const w = m.s.res.wood;
   m.order(c, 'x', L.ruleOrder(m, c, 'cut down a tree'), true);
   let g = 0;
   while (['waiting', 'doing'].includes(c.order?.steps[0].state) && g++ < 400) m.step();

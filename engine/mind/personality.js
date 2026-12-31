@@ -257,8 +257,7 @@ Object.assign(Sim.prototype, {
       kid = s.cits.find(k => k.child && !k.baby && this.minds(c, k) === 1),
       m = c.mem
         .filter(m => m.w >= 4 && s.t - m.t < DAY * 5 && !/^(I did it|Now I want|I reached|I told .* not true)/.test(m.text))
-        .slice(-1)[0],
-      kt = this.temp;
+        .slice(-1)[0];
     if (c.ill) put(4, ILL[c.ill.k].say);
     if ((c.sorrow || 0) > 0.25 && c.loss?.[0])
       put(

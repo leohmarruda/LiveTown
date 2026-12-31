@@ -101,7 +101,7 @@ L.mixin(
       }
       if (act === 'work') {
         const r = JOBS[c.job],
-          sp = r && s.spots[r],
+          sp = r && this.spot(c, r),
           w = s.objs.find(q => q.card.aff.includes('work') && q.status === 'open');
         return sp
           ? { act, job: 1, res: r, x: sp[0], y: sp[1], label: `Work as a ${c.job}`, why }

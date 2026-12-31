@@ -56,5 +56,14 @@ const town = (seed, days) => {
   L.checkArts(s);
   ok(s.fest?.deco?.length === 1 && !s.fest.items, 'old decorations are kept');
 }
+{
+  // the aim is towns of 100 people: one must be able to start, run and be opened again
+  const s = Sim.create({ ...L.normWorld(L.DEFAULT), size: 'large', pop: 100 }, 1);
+  for (let i = 0; i < L.DAY; i++) s.step();
+  const d = L.openSave(L.writeSave({ sims: [s.s], cur: 0, sel: null }));
+  ok(d.sims[0].cits.length === s.s.cits.length && s.s.cits.length > 90, 'a large town opens again');
+  ok(L.normWorld({ ...L.DEFAULT, pop: 100 }).pop === 100, 'a town card may ask for 100 people');
+  ok(s.s.objs.filter(o => o.card.home).length === Math.ceil(100 / 3), 'every home of a large town is built');
+}
 console.log(bad ? bad + ' failures' : 'all ok');
 process.exitCode = bad ? 1 : 0;

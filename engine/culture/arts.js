@@ -357,8 +357,7 @@ Object.assign(Sim.prototype, {
       T = x => c.traits.includes(x);
     if (F.st === 'party') {
       if (['storm'].includes(this.sky)) return;
-      const m = mid(),
-        did = k => c.did['fest' + k] || 0,
+      const did = k => c.did['fest' + k] || 0,
         sp = k => this.artSpot(c, k),
         base = 40 - gloom - (T('solitary') ? 8 : 0) + this.pers(c).extra * 0.06,
         player = s.cits.filter(q => q !== c && q.act?.act === 'music').length;

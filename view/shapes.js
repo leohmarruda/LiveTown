@@ -1,9 +1,7 @@
 /* LiveTown, graphics: simple solids merged into one mesh, building parts and signs. */
-import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
-const T = window.THREE,
-    { PARTS, DAY } = L;
+const T = window.THREE;
 
 const MATCOL = { stone: '#b9b3ab', metal: '#6f7987', glass: '#c5e9f2', ice: '#cdeef8', clay: '#c98a63' };
 const GEO = {

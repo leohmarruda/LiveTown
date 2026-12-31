@@ -79,7 +79,7 @@ class Sim {
     return A.find(c => c.job === 'trader') || A.sort((a, b) => b.money - a.money)[0];
   }
   static create(card, seed) {
-    const size = SIZES[card.size] || 26;
+    const size = card.pop > 48 ? SIZES.crowd : SIZES[card.size] || 26; // a crowd needs the room, whatever was asked
     setSize(size);
     const s = {
       size,
@@ -160,8 +160,24 @@ class Sim {
     this.s.log.push({ t: this.s.t, k, text, ids });
     if (this.s.log.length > 400) this.s.log.shift();
   }
+  /* id -> person or thing. Rebuilt when the list is replaced or changes length; the lists are never edited in place. */
+  byId(name) {
+    const list = this.s[name],
+      I = this.ids || (this.ids = {});
+    let ix = I[name];
+    if (!ix || ix.list !== list || ix.n !== list.length) {
+      ix = I[name] = { list, n: list.length, map: new Map() };
+      for (const q of list) ix.map.set(q.id, q);
+    }
+    return ix.map;
+  }
+  /* A crowd town (one laid out in neighbourhoods) is not yet able to keep itself alive, so illness and fire are made
+     gentler there and its food is topped up. This is how much of the usual danger is left. */
+  ease() {
+    return this.s.sites ? 0.15 : 1;
+  }
   c(id) {
-    return this.s.cits.find(c => c.id === id);
+    return this.byId('cits').get(id);
   }
   o(id) {
     if (id < 0) {
@@ -169,7 +185,7 @@ class Sim {
         d = this.s.decor.find(d => d.k === 'tree' && d.x === i % N && d.y === ((i / N) | 0));
       return d && this.treeFire(d);
     }
-    return this.s.objs.find(o => o.id === id);
+    return this.byId('objs').get(id);
   }
   mod(k) {
     return this.s.mods.some(m => m.k === k && m.until > this.s.t);
@@ -208,6 +224,18 @@ class Sim {
       if (s.stats.hist.length > 240) s.stats.hist.shift();
     }
     s.mods = s.mods.filter(m => m.until > s.t);
+  }
+  supplies() {
+    // at night, carts fill any home that is running short, and the common store
+    const s = this.s;
+    for (const o of s.objs) {
+      const n = o.card.home ? s.cits.filter(c => c.home === o.id).length : 0;
+      if (!n) continue;
+      o.pan = o.pan || { food: 0, wood: 0 };
+      o.pan.food = Math.max(o.pan.food, n * 3);
+      o.pan.wood = Math.max(o.pan.wood, 3);
+    }
+    s.res.food = Math.max(s.res.food, s.cits.length);
   }
   starving(c) {
     return (c.empty || 0) >= 96;
@@ -542,6 +570,7 @@ class Sim {
     }
     for (const w of s.wakes || []) if (w.t < s.t) w.done = 1;
     s.wakes = (s.wakes || []).filter(w => !w.done);
+    if (s.sites) this.supplies();
     if (s.res.food > 200) s.res.food = Math.round(200 + (s.res.food - 200) * 0.8);
     /* what cannot be eaten in time goes off */ this.birthdays();
     this.civicDay();

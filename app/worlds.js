@@ -8,7 +8,8 @@ App.wsize = 'medium';
 const SIZE = {
   small: ['Small', 'about 9 people', 9],
   medium: ['Medium', 'about 14 people', 14],
-  large: ['Large', 'about 24 people', 24]
+  large: ['Large', 'about 24 people', 24],
+  crowd: ['Crowd', 'about 100 people', 100]
 };
 const sizes = () =>
   `<fieldset style="border:0;padding:0;margin:0 0 16px"><legend style="font-size:14px;font-weight:600;padding:0;margin-bottom:6px">Size of the town</legend><div class="sizes">${Object.entries(
@@ -85,7 +86,7 @@ function editWorld(w, src) {
   .join(
     ''
   )}</div><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${so('climate', 'Climate', Object.keys(L.CLIMATES))}${so('water', 'Water', ['none', 'pond', 'river', 'coast'])}${so('weather', 'Typical weather', ['none', 'snow', 'rain', 'dust', 'petals'])}${so('roof', 'Roofs', ['gable', 'flat', 'cone', 'dome'])}</div>
-  <h3>Resources and mood</h3><div class="cc">${['food', ...L.MATS].map(k => sl('r-' + k, L.cap(k), w.res[k])).join('')}${sl('w-wealth', 'Wealth', w.wealth)}${sl('w-hostility', 'Hostility between groups', w.hostility)}${sl('w-pop', 'Population, 8 to 24', w.pop, 8, 24)}</div>
+  <h3>Resources and mood</h3><div class="cc">${['food', ...L.MATS].map(k => sl('r-' + k, L.cap(k), w.res[k])).join('')}${sl('w-wealth', 'Wealth', w.wealth)}${sl('w-hostility', 'Hostility between groups', w.hostility)}${sl('w-pop', 'Population, 8 to 100', w.pop, 8, 100)}</div>
   <h3>Starting laws</h3><div id="w-laws">${list(w.laws, (l, i) => `<label style="font-weight:400;font-size:16px;display:flex;gap:9px;align-items:center"><input type="checkbox" id="law-${i}" checked style="width:20px;min-height:20px;margin:0;flex:none"> ${esc(L.lawText(l, w))}</label>`, 'None. Citizens can still propose some.')}</div>
   ${w.citizens.length ? `<h3>First citizens</h3><div class="cc">${w.citizens.map((c, i) => `<label>${L.cap(c.job)}, ${esc(w.groups[c.group])}<input id="cz-${i}" maxlength="20" value="${esc(c.name)}"><span class="sm mut" style="font-weight:400">${esc(L.cap(c.traits.join(', ')))}. ${esc(c.ambition)}</span></label>`).join('')}</div>` : ''}<div class="row" style="margin-top:22px"><button class="go" data-d="found">Found this town</button><button data-d="again">Describe another</button><button data-d="close">Cancel</button></div>`;
   $('dlg').scrollTop = 0;

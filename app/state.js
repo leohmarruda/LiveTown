@@ -5,7 +5,7 @@ import { AI } from './ai.js';
 
 const { Sim, NEEDS, DAY } = L,
     $ = i => document.getElementById(i);
-const SIZE0 = { small: 9, medium: 14, large: 24 };
+const SIZE0 = { small: 9, medium: 14, large: 24, crowd: 100 };
 const esc = t =>
     String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
   KEY = 'livetown-1',

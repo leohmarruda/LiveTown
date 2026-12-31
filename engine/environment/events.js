@@ -195,8 +195,7 @@ L.mixin(
       }
       const n = a.s.objs.filter(o => o.status === 'open').length;
       const e = a.startEvent({ ...card, every: 0 }, 'trial');
-      let g = 0,
-        homes = 0;
+      let g = 0;
       while (a.s.events.length && g++ < 900) {
         a.step();
         b.step();
@@ -251,7 +250,7 @@ L.mixin(
         const names = 'Sabine Corvo Ilse Tamsin Bexley Rune Oriel Marek Zinnia Caspian Odile Fenn'
           .split(' ')
           .filter(n => !s.cits.some(c => c.name === n));
-        if (!names.length || s.cits.length >= 28) return this.log('event', 'A stranger arrives, finds no room, and moves on.');
+        if (!names.length || s.cits.length >= Math.max(28, (s.pop0 || 0) + 4)) return this.log('event', 'A stranger arrives, finds no room, and moves on.');
         const h = s.objs.filter(o => o.card.home);
         const c = this.addCitizen(
           {

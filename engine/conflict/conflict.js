@@ -198,8 +198,7 @@ L.mixin(
       }
     }
     settle(c, k, a) {
-      const s = this.s,
-        rel = c.rel[k.id] || 0,
+      const rel = c.rel[k.id] || 0,
         [x, y] = a.hits || [0, 0],
         out = a.down || a.yield,
         win = out ? out === 'k' : x === y ? null : x > y,

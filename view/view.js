@@ -3,7 +3,7 @@ import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
 const T = window.THREE,
-    { PARTS, DAY } = L;
+    { DAY } = L;
 
 const { Build, shade } = V;
 let N = L.N;
@@ -280,7 +280,6 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
     land3.receiveShadow = true;
     this.world.add(land3);
     const rim = (a, b) => {
-      const n = 26;
       for (let k = 0; k < M; k++) {
         const t0 = k / Q,
           u = a ? t0 + 0.5 / Q : b * N,
@@ -341,8 +340,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       x.fillRect(0, 0, 64, 64);
       this.puff = new T.CanvasTexture(c);
     }
-    const R0 = 13,
-      field3 = n => {
+    const field3 = n => {
         const p = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) {
           p[i * 3] = (rnd() - 0.5) * 26;
@@ -944,7 +942,6 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
             (act.with !== 'fists' || !(Math.floor((act.swing || 0) / 5) % 2) ? u * 0.9 : 0) -
             Math.sin(this.time * 7) * 0.12 * k;
         }
-      } else if (war && doing) {
       }
       const hit = ago(c.hurt),
         shot = war && doing && act.with === 'gun' ? ago(act.shot) : 99;

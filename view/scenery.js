@@ -3,7 +3,7 @@ import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
 const T = window.THREE,
-    { PARTS, DAY } = L;
+    { DAY } = L;
 
 const { MATCOL, Build, s_, P0, shade, drawPart, signTexture } = V;
 let N = L.N;
@@ -20,8 +20,6 @@ V.mixin(
         this.woodsM.geometry.dispose();
         this.woodsM = null;
       }
-      const w = s.card,
-        pal = this.pal;
       const D = new Build();
       for (const d of s.decor) this.decorPart(D, d, s);
       if (D.p.length) {

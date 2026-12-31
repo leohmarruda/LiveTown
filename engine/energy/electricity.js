@@ -9,8 +9,7 @@ L.sizers.push(n => {
   N = n;
   C = n + 1;
 });
-const able = c => !isChild(c) && !['beast', 'bird', 'spirit'].includes(c.body),
-  first = c => c.name.split(' ')[0];
+const able = c => !isChild(c) && !['beast', 'bird', 'spirit'].includes(c.body);
 const GEN = {
   solar: { name: 'solar panels', a: 'solar panels', price: 22, metal: 8, wood: 0 },
   turbine: { name: 'a wind turbine', a: 'a wind turbine', price: 18, metal: 5, wood: 5 }

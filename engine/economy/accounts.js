@@ -1,7 +1,7 @@
 /* LiveTown, the town's accounts, and fines as part of the economy. */
 import { L } from '../core/ns.js';
 
-const { clamp, isChild } = L;
+const { clamp } = L;
 const HARMS = ['steal', 'fight', 'kill', 'runover', 'lie', 'argue']; // deeds with somebody on the other side
 L.mixin(
   class {

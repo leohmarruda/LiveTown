@@ -181,6 +181,7 @@ For a task: it does what this document says, tests pass, histories are identical
 | Name | LiveTown |
 | Purpose | A fun and interesting community game, with no strong tie to realism. Players and characters can change assets and institutions using AI |
 | Outside source | `../SocialSim`, for dynamics and experiment ideas; no shared code |
+| Size of a town | Aim for 100 people, though most towns are smaller; lower the aim if it proves too hard |
 | Tier | Standard |
 | Languages | English and Portuguese, detected, with a switcher |
 | Creation | Assets and rules, with as few limits as possible; the content limits stay |
@@ -203,7 +204,8 @@ For a task: it does what this document says, tests pass, histories are identical
 - Food gets dearer as a town ages. The cause is known and partly corrected (`execution-log.md`, 2026-12-27).
 - Fines are rare: about one per town every nine days with four laws in force.
 - A deed that only exists through a typed law disappears from town life if that law is rejected or repealed.
-- Drawing speed has only been measured without a graphics card. On real devices it is unknown.
+- Drawing holds 60 frames a second with 100 people on one laptop (Intel Iris Xe). Weaker devices are not measured.
+- A town of 100 is held up by gentler rules (ADR-027): without them it loses two thirds of its people in its first winter.
 - The API key has been tested with a stand-in server, not with a real key.
 - Parameters are chosen by hand, not fitted to data.
 - Text on the page is in English only.

@@ -65,7 +65,8 @@ Object.assign(Sim.prototype, {
     }
   },
   stepHealth() {
-    const s = this.s;
+    const s = this.s,
+      ease = this.ease();
     for (const c of [...s.cits]) {
       if (s.t % HOUR !== c.id % HOUR || c.dead || !body(c)) continue;
       const fit = this.fitness(c),
@@ -136,14 +137,14 @@ Object.assign(Sim.prototype, {
             !k.sick &&
             body(k) &&
             Math.hypot(k.x - c.x, k.y - c.y) < 1.8 &&
-            this.rnd() < K.spread * Math.min(1.4, q.v / 40) * (1.7 - this.fitness(k) * 1.1) * this.P.health.contagion
+            this.rnd() < K.spread * ease * Math.min(1.4, q.v / 40) * (1.7 - this.fitness(k) * 1.1) * this.P.health.contagion
           )
             this.fallSick(k, q.k === 'pneumonia' ? 'cold' : q.k, 0, c);
       if (
         q.v > 80 &&
         !isChild(c) &&
         s.cits.length > 4 &&
-        this.rnd() < K.deadly * 0.05 * (1.5 - fit * 1.25) * this.P.health.deadliness
+        this.rnd() < K.deadly * ease * 0.05 * (1.5 - fit * 1.25) * this.P.health.deadliness
       ) {
         const n = K.name;
         s.stats.sickDead = (s.stats.sickDead || 0) + 1;

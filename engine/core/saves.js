@@ -117,7 +117,7 @@ function openSave2(text) {
           w =>
             w &&
             int(w.id) &&
-            WILD.hasOwnProperty(w.kind) &&
+            Object.hasOwn(WILD, w.kind) &&
             [w.x, w.y, w.z, w.px, w.py, w.pz, w.look].every(isN) &&
             w.x >= 0 &&
             w.y >= 0 &&
@@ -150,13 +150,19 @@ function openSave2(text) {
       if (!d || typeof d !== 'object') bad();
       for (const k of ['fire', 'ash', 'b']) if (d[k] != null && !isN(d[k])) delete d[k];
     }
-    if (!s.cits.length || s.cits.length > 40 || s.objs.length > 120 || s.decor.length > 700) bad();
+    const tile = p => p === null || (Array.isArray(p) && p.length === 2 && p.every(v => int(v) && v >= 0 && v < N));
+    if (
+      s.sites != null &&
+      !(Array.isArray(s.sites) && s.sites.length <= 100 && s.sites.every(q => q && int(q.cx) && int(q.cy) && ['food', 'wood', 'stone'].every(k => tile(q[k]))))
+    )
+      bad();
+    if (!s.cits.length || s.cits.length > 150 || s.objs.length > 120 || s.decor.length > 700) bad();
     for (const c of s.cits) {
       if (
         !int(c.id) ||
         typeof c.name !== 'string' ||
         !c.name ||
-        !JOBS.hasOwnProperty(c.job) ||
+        !Object.hasOwn(JOBS, c.job) ||
         !Array.isArray(c.traits) ||
         !Array.isArray(c.mem) ||
         !c.needs ||
@@ -202,15 +208,15 @@ function openSave2(text) {
       if (c.plan && !(typeof c.plan.x === 'string' && isN(c.plan.n))) delete c.plan;
       if (
         c.learn &&
-        !(JOBS.hasOwnProperty(c.learn.job) && int(c.learn.with) && isN(c.learn.n) && typeof c.learn.of === 'string')
+        !(Object.hasOwn(JOBS, c.learn.job) && int(c.learn.with) && isN(c.learn.n) && typeof c.learn.of === 'string')
       )
         delete c.learn;
       for (const f of ['parents', 'ward']) if (c[f] && !(Array.isArray(c[f]) && c[f].every(int))) delete c[f];
-      if (!GOALS.hasOwnProperty(c.goal?.type) || !int(c.goal.step) || !isN(c.goal.n)) delete c.goal;
+      if (!Object.hasOwn(GOALS, c.goal?.type) || !int(c.goal.step) || !isN(c.goal.n)) delete c.goal;
       if (c.marks)
         c.marks = (Array.isArray(c.marks) ? c.marks : []).filter(
           m =>
-            MARKS.hasOwnProperty(m?.k) &&
+            Object.hasOwn(MARKS, m?.k) &&
             [m.t, m.x, m.y].every(isN) &&
             typeof m.name === 'string' &&
             (m.who == null || int(m.who))
@@ -229,7 +235,7 @@ function openSave2(text) {
         !Array.isArray(o.card.parts) ||
         o.card.parts.length > 30 ||
         !o.card.parts.every(
-          p => PARTS.hasOwnProperty(p.p) && [p.x, p.y, p.z, p.r].every(isN) && p.s?.length === 3 && p.s.every(isN)
+          p => Object.hasOwn(PARTS, p.p) && [p.x, p.y, p.z, p.r].every(isN) && p.s?.length === 3 && p.s.every(isN)
         ) ||
         !Array.isArray(o.known) ||
         o.x < 0 ||
@@ -244,12 +250,12 @@ function openSave2(text) {
     }
     for (const l of [...s.laws, ...s.log]) if (l.id != null && !int(l.id)) bad();
     for (const l of s.log) l.ids = (Array.isArray(l.ids) ? l.ids : []).filter(int);
-    for (const r of s.rides || []) if (!int(r.id) || !RIDES.hasOwnProperty(r.kind) || !isN(r.x) || !isN(r.y)) bad();
+    for (const r of s.rides || []) if (!int(r.id) || !Object.hasOwn(RIDES, r.kind) || !isN(r.x) || !isN(r.y)) bad();
     if (s.pets && (!Array.isArray(s.pets) || s.pets.length > 40)) bad();
     for (const p of s.pets || [])
       if (
         !int(p.id) ||
-        !PETS.hasOwnProperty(p.kind) ||
+        !Object.hasOwn(PETS, p.kind) ||
         typeof p.name !== 'string' ||
         ![p.x, p.y, p.hx, p.hy, p.look].every(isN)
       )
@@ -262,7 +268,7 @@ function openSave2(text) {
     }
     if (s.eggs && !(Array.isArray(s.eggs) && s.eggs.length < 60 && s.eggs.every(e => e && [e.x, e.y, e.t].every(isN))))
       delete s.eggs;
-    for (const e of [...(s.events || []), ...(s.recur || [])]) if (!int(e.id) || !LOOKS.hasOwnProperty(e.card?.look)) bad();
+    for (const e of [...(s.events || []), ...(s.recur || [])]) if (!int(e.id) || !Object.hasOwn(LOOKS, e.card?.look)) bad();
     try {
       const k = new Sim(JSON.parse(JSON.stringify(s)));
       for (let i = 0; i < 60; i++) k.step();

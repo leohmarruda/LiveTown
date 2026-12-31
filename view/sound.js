@@ -1,9 +1,7 @@
 /* LiveTown sound: every sound is made in the browser from simple waves and noise, no audio files.
    Reads the simulation and never changes it. */
-import { L } from '../engine/core/ns.js';
 
-const DAY = L.DAY,
-  KEY = 'livegen-sound',
+const KEY = 'livegen-sound',
   rnd = Math.random,
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let ctx = null,

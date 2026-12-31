@@ -144,12 +144,11 @@ function normWorld(raw, fallback) {
     .map(n => str(n, 20))
     .filter(n => n && !seen.has(n))
     .slice(0, 14);
-  w.pop = Math.round(num(raw.pop, 8, 24, 14));
+  w.pop = Math.round(num(raw.pop, 8, 100, 14));
   return w;
 }
 
 /* ---------- Object cards: the world check ---------- */
-const dims = p => p.s;
 function normParts(list, size, notes) {
   const H = size / 2,
     out = [];

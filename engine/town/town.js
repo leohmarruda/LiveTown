@@ -13,6 +13,23 @@ L.sizers.push(n => {
   H = n / 2 - 0.5;
 });
 
+/* A centre and the eight squares around it, repeated inside each down to the given depth; the centre comes first. */
+const AROUND = [
+  [0, 0, ''],
+  [1, 0, 'East'],
+  [1, 1, 'South-east'],
+  [0, 1, 'South'],
+  [-1, 1, 'South-west'],
+  [-1, 0, 'West'],
+  [-1, -1, 'North-west'],
+  [0, -1, 'North'],
+  [1, -1, 'North-east']
+];
+const suburbs = (x, y, step, depth, side = '') =>
+  depth < 1
+    ? [[x, y, side]]
+    : AROUND.flatMap(([dx, dy, name]) => suburbs(x + dx * step, y + dy * step, step / 3, depth - 1, name || side));
+
 L.mixin(
   class {
     reindex() {
@@ -104,6 +121,25 @@ L.mixin(
       // starting buildings are made of the same cards as inventions
       const pop = card_size(w) === 'small' ? w.pop : Math.max(w.pop, w.citizens.length);
       s.pop0 = pop;
+      /* A crowd (over 48) is laid out as a centre with eight suburbs around it, and each suburb the same way again when
+         the town is big enough, so that water, food and work are near every home. Smaller towns ring one centre. */
+      const centres = pop > 48 ? suburbs(H, H, N * 0.3, Math.max(1, Math.round(Math.log(pop / 11) / Math.log(9)))) : [];
+      if (centres.length) {
+        // each neighbourhood has its own pond, grove and rocks, laid before anything is built
+        const lay = (t, x, y) => {
+          if (x < 1 || y < 1 || x > N - 2 || y > N - 2 || T[y * N + x]) return;
+          T[y * N + x] = t;
+          if (t > 2) s.decor.push({ k: t === 3 ? 'tree' : 'rock', x, y, h: t === 3 ? 1.1 : 0.6, r: this.rnd() });
+        };
+        for (const [cx, cy] of centres.slice(1)) {
+          const x = Math.round(cx),
+            y = Math.round(cy);
+          for (const [dx, dy] of [[0, 4], [1, 4], [0, 5], [1, 5]]) lay(2, x + dx, y + dy);
+          for (const [dx, dy] of [[-4, 0], [-4, 1], [-5, 1]]) lay(3, x + dx, y + dy);
+          for (const [dx, dy] of [[5, 0], [5, 1]]) lay(4, x + dx, y + dy);
+        }
+        s.sites = centres.map(([x, y]) => ({ cx: Math.round(x), cy: Math.round(y) }));
+      }
       const homes = Math.ceil(pop / 3);
       const B = Builtins(w),
         put = (raw, near) => {
@@ -116,9 +152,24 @@ L.mixin(
       put(B.shrine, [M + 4, M + 4]);
       put(B.well, [M - 3, M + 3]);
       put(B.workshop, [M - 6, M]);
+      centres.slice(1).forEach(([cx, cy, side]) => {
+        const at = (dx, dy) => [Math.round(cx) + dx, Math.round(cy) + dy],
+          named = card => ({ ...card, name: `${side} ${card.name.toLowerCase()}` });
+        put(named(B.kitchen), at(-2, -2));
+        put(named(B.market), at(2, -2));
+        put(named(B.well), at(-2, 2));
+        put(named(B.workshop), at(2, 2));
+      });
       for (let i = 0; i < homes; i++) {
-        const a = (i / homes) * 6.28 + 0.5;
-        put(B.home(i), [H + Math.cos(a) * N * 0.308, H + Math.sin(a) * N * 0.308]);
+        if (centres.length) {
+          // homes take turns among the neighbourhoods and circle their own centre
+          const [cx, cy] = centres[i % centres.length],
+            a = (Math.floor(i / centres.length) / Math.ceil(homes / centres.length)) * 6.28 + 0.5;
+          put(B.home(i), [cx + Math.cos(a) * N * 0.1, cy + Math.sin(a) * N * 0.1]);
+        } else {
+          const a = (i / homes) * 6.28 + 0.5;
+          put(B.home(i), [H + Math.cos(a) * N * 0.308, H + Math.sin(a) * N * 0.308]);
+        }
       }
       this.powerUp(true);
       this.findSpots();
@@ -149,6 +200,12 @@ L.mixin(
         .forEach(c => {
           if (!w.citizens.some(x => x.name === c.name)) c.job = 'farmer';
         });
+      if (pop > 24) {
+        // illness spreads in a crowd: about one healer for every 20 people, taken from those who make no food
+        const medic = c => ['healer', 'doctor'].includes(c.job),
+          free = s.cits.filter(c => JOBS[c.job] !== 'food' && !medic(c) && !w.citizens.some(x => x.name === c.name));
+        for (let n = s.cits.filter(medic).length; n < Math.ceil(pop / 20) && free.length; n++) free.pop().job = 'healer';
+      }
       for (const a of s.cits)
         for (const b of s.cits)
           if (a.id < b.id) {
@@ -164,7 +221,7 @@ L.mixin(
     }
     findSpots() {
       const s = this.s,
-        near = test => {
+        near = (test, ox = H, oy = H) => {
           let best = null,
             bd = 1e9;
           for (let i = 0; i < N * N; i++) {
@@ -181,7 +238,7 @@ L.mixin(
                 Y = y + dy;
               if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
               if (test(s.tiles[Y * N + X], X, Y)) {
-                const d = Math.abs(x - H) + Math.abs(y - H);
+                const d = Math.abs(x - ox) + Math.abs(y - oy);
                 if (d < bd && (this.R || this.path(M * N + M, i))) {
                   // open() has already checked that there is a way from the square
                   bd = d;
@@ -199,6 +256,22 @@ L.mixin(
         (i => [i % N, (i / N) | 0])(this.open((N - 7) * N + 5) ? (N - 7) * N + 5 : this.freeNear((N - 7) * N + 5));
       s.spots.metal = s.spots.stone;
       s.spots.cloth = null;
+      for (const q of s.sites || []) {
+        q.food = near(t => t === 2, q.cx, q.cy);
+        q.wood = near(t => t === 3, q.cx, q.cy);
+        q.stone = near(t => t === 4, q.cx, q.cy);
+      }
+    }
+    /* Where this person goes for food, wood or stone: the place nearest their home. */
+    spot(c, r) {
+      const s = this.s;
+      if (!s.sites || !r) return s.spots[r];
+      const h = this.o(c.home) || c,
+        key = r === 'metal' ? 'stone' : r,
+        far = p => Math.abs(p[0] - h.x) + Math.abs(p[1] - h.y);
+      let best = s.spots[r];
+      for (const q of s.sites) if (q[key] && (!best || far(q[key]) < far(best))) best = q[key];
+      return best;
     }
     reach() {
       // tiles connected to the square
@@ -536,7 +609,7 @@ L.mixin(
         this.log('invent', `${o.card.name} falls apart from use.`);
         return;
       }
-      if (P.includes('hot') && P.includes('flammable') && this.rnd() < 0.00012) this.ignite(o);
+      if (P.includes('hot') && P.includes('flammable') && this.rnd() < 0.00012 * this.ease()) this.ignite(o);
       if (o.source !== 'founding' && s.t - o.last > DAY * 6) {
         o.gone = 1;
         this.log('invent', `Nobody uses ${o.card.name} any more. It is taken down and forgotten.`);

@@ -2,8 +2,7 @@
 import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
-const T = window.THREE,
-    { PARTS, DAY } = L;
+const T = window.THREE;
 
 const { Build, shade } = V;
 let N = L.N;
@@ -505,8 +504,7 @@ V.mixin(
       for (const p of s.pets || []) {
         live.add(p.id);
         let m = M.get(p.id);
-        const old = Math.floor(this.sim.petAge(p) * 8),
-          grown = this.sim.grownPet(p);
+        const grown = this.sim.grownPet(p);
         if (m && m.grown !== grown) {
           V.drop(m.g);
           m = null;

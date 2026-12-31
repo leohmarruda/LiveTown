@@ -3,15 +3,13 @@ import { L } from './ns.js';
 
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 let N = 26,
-  M = 12,
-  H = 12.5; // tiles per side; M and M + 1 are the two middle tiles, H is the middle
-const SIZES = { small: 20, medium: 26, large: 36 },
+  M = 12; // tiles per side; M and M + 1 are the two middle tiles, H is the middle
+const SIZES = { small: 20, medium: 26, large: 36, crowd: 44 },
   sizers = [],
   setSize = n => {
     n = n || 26;
     N = n;
     M = n / 2 - 1;
-    H = n / 2 - 0.5;
     if (L) L.N = n;
     for (const f of sizers) f(n);
   };

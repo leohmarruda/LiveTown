@@ -127,8 +127,7 @@ L.mixin(
       this.goalCheck(c);
     }
     goalCheck(c) {
-      const st = this.goalStep(c),
-        s = this.s;
+      const st = this.goalStep(c);
       if (!st) return;
       const done = st.test ? st.test(this, c) : st.build != null ? c.goal.built : c.goal.n >= st.n;
       if (!done) return;

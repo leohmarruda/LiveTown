@@ -86,13 +86,12 @@ L.mixin(
       this.weatherChoices(c, push, { ph, trait, W });
       const own = this.o(c.home);
       this.mealChoices(c, push, { own, ph, gain });
-      const arms = s.cits.some(k => k.baby && this.guardian(k) === c),
-        S = c.sorrow || 0;
+      const arms = s.cits.some(k => k.baby && this.guardian(k) === c);
       this.childChoices(c, push, { ph, trait });
       this.forageChoices(c, push, { arms });
       this.funeralChoices(c, push, { trait });
       const r = JOBS[c.job],
-        sp = r && s.spots[r],
+        sp = r && this.spot(c, r),
         ws = s.objs.find(o => o.card.workshop && o.status === 'open' && !o.fire);
       this.workChoices(c, push, { sp, ws, r, trait, arms });
       for (const k of s.cits) {

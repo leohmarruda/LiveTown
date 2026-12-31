@@ -5,7 +5,7 @@
    a is the person the moment is about, b somebody standing by. {a} and {b} in a text become their names. */
 import { L } from '../core/ns.js';
 
-const { clamp, DAY, AFF, str, num, NOTHERE, isChild } = L;
+const { DAY, AFF, str, num, NOTHERE } = L;
 const MOST = 20,
   MORNING = 96; /* 08:00 */
 

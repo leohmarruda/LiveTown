@@ -696,10 +696,7 @@ L.mixin(
             : this.o(k.home) || this.o(c.home);
       if (h && pair) c.home = k.home = h.id;
       if (!pair) {
-        for (const [a, b] of [
-          [c, k],
-          [k, c]
-        ]) {
+        for (const a of [c, k]) {
           const j = this.c(a.partner);
           if (j && this.agreed(a) && this.trust(j, a) > 25) this.emote(j, 'compersion', a, 40);
         }

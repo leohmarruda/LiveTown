@@ -5,7 +5,6 @@ import { L } from '../core/ns.js';
 const { DAY, Sim, isChild, clamp } = L,
     G = ['food', 'wood'],
     person = c => !['beast', 'bird', 'spirit', 'robot'].includes(c.body),
-    first = c => c.name.split(' ')[0],
     r1 = v => Math.round(v * 100) / 100;
 const { cap, JOBS, AFF, MATS } = L;
 
@@ -120,8 +119,7 @@ Object.assign(Sim.prototype, {
     return Math.max(0, k - Math.max(0, this.need(c)[g] * 1.3 - p[g]));
   },
   sellAll(c) {
-    const s = this.s,
-      M = this.mk;
+    const M = this.mk;
     let got = 0,
       left = 0;
     for (const g of G) {
@@ -167,8 +165,7 @@ Object.assign(Sim.prototype, {
     return out;
   },
   buyAll(c) {
-    const s = this.s,
-      M = this.mk,
+    const M = this.mk,
       B = this.basket(c),
       p = this.larder(c);
     let n = 0,
@@ -433,8 +430,8 @@ Object.assign(Sim.prototype, {
         job: 1,
         res: 'food',
         obj: null,
-        x: s.spots.food[0],
-        y: s.spots.food[1],
+        x: this.spot(c, 'food')[0],
+        y: this.spot(c, 'food')[1],
         score: 22 + (50 - c.needs.food) * 0.2,
         label: 'Find something to eat for the family',
         why: 'They cannot afford food'
@@ -627,8 +624,8 @@ L.mixin(
           job: 1,
           res: 'food',
           obj: null,
-          x: s.spots.food[0],
-          y: s.spots.food[1],
+          x: this.spot(c, 'food')[0],
+          y: this.spot(c, 'food')[1],
           score: 13 + (1 - this.storeOf('food') / (s.cits.length * 0.5)) * 9 - (c.did.work || 0) * 1.5,
           label: 'Help bring in food',
           why: 'The town is running out of food'

@@ -226,7 +226,6 @@ function pics(sim, c) {
 }
 function panel(force) {
   const sim = S(),
-    s = sim.s,
     c = sim.c(App.sel);
   if (App.down && !force) return;
   pics(sim, c);
@@ -245,10 +244,6 @@ function panel(force) {
   App.FILL[App.tab](sim, c);
   if (App.tab === 'laws') App.lawForm();
 }
-const who = c =>
-  c
-    ? `<button class="li" data-cit="${c.id}"><b>${esc(c.name)}</b> <span class="mut">${esc(c.job)}, ${esc(S().s.card.groups[c.group])}</span></button>`
-    : '';
 const EVENTS = {
   festival: 'Festival',
   stranger: 'Stranger arrives',
@@ -362,8 +357,7 @@ function powerTown(sim) {
   <div class="chips" style="margin-top:10px"><button data-power="down" ${P.rate <= 1 ? 'disabled' : ''}>Lower the price</button><button data-power="up" ${P.rate >= 12 ? 'disabled' : ''}>Raise the price</button><button data-power="knock">Knock down a pole</button></div>`;
 }
 function powerHome(sim, o, own) {
-  const w = o.pw,
-    s = sim.s;
+  const w = o.pw;
   if (!w) return '';
   if (!o.card.home) return `<p class="sm"><b>Electricity</b> ${sim.onLine(o) ? 'On the town line.' : 'The line is dead.'}</p>`;
   const g = GENS(w),

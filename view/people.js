@@ -3,7 +3,7 @@ import { L } from '../engine/core/ns.js';
 import { V } from './ns.js';
 
 const T = window.THREE,
-    { PARTS, DAY } = L;
+    { DAY } = L;
 
 const { Build, shade } = V;
 
@@ -518,8 +518,7 @@ V.mixin(
       }
       B.add('cyl', [0.2, 0.06, 0.2], [0, 0.59, 0], shade(col, 0.35));
       B.add('sph', [0.29, 0.29, 0.28], [0, 0.73, 0], skin);
-      const mood = this.sim.feeling(c),
-        big = mood === 'fearful' ? 1.5 : 1;
+      const mood = this.sim.feeling(c);
       for (const i of [-1, 1]) {
         if (mood === 'fearful') B.add('box', [0.062, 0.075, 0.012], [i * 0.052, 0.745, 0.132], '#ffffff');
         if (mood === 'joyful') B.add('box', [0.05, 0.016, 0.02], [i * 0.05, 0.745, 0.138], '#2a2228', [0, 0, -i * 0.35]);
@@ -594,11 +593,13 @@ V.mixin(
       if (Q.features)
         this.features(g, B, Q.features, [0, 0.74, 0], 0.16, [0, 0.5, -0.15], col, Q.accent || '#f3ede2', 'person');
       if (
+        // nothing on the head in these cases
         Q.features?.some(f => ['crown', 'horns', 'ears', 'antenna', 'mane'].includes(f)) ||
         (k === 'wanderer' && wr === 'plain') ||
         u ||
         slick
       ) {
+        // bare
       } else if (wr === 'winter') {
         B.add('dome', [0.35, 0.2, 0.34], [0, 0.87, -0.01], hat)
           .add('cyl', [0.35, 0.07, 0.34], [0, 0.86, -0.01], shade(hat, 0.3))

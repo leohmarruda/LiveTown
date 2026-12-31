@@ -167,3 +167,23 @@
 - **Later:** type checking of the JavaScript as it is (`tsc --checkJs`); upgrading Three.js, now possible
 - **Not chosen:** Godot or Unity (sharing through a link gets harder); another web 3D library (no clear gain); TypeScript (needs a build step)
 - **To undo:** Easy
+
+## ADR-025: Aim for towns of 100 people
+- **Date:** 2026-12-31
+- **Status:** approved (Leo); the aim may be lowered if it proves too hard
+- **Decision:** the engine, saves and drawing should cope with 100 people, though most towns will be smaller
+- **To undo:** Easy
+
+## ADR-026: Large towns are laid out as neighbourhoods
+- **Date:** 2026-12-31
+- **Status:** proposed by Leo; built for new towns over 48 people; alone it was not enough (ADR-027)
+- **Decision:** a centre and eight suburbs in a 3 by 3 pattern, repeating inside each suburb for bigger towns (9, then 81). Each has a kitchen, market, well, workshop and homes
+- **Later:** a district may have another purpose, such as a market quarter, park, workshops or festival ground
+- **To undo:** Easy; saved towns keep the buildings they have
+
+## ADR-027: Gentler rules for crowd towns
+- **Date:** 2026-12-31
+- **Status:** approved (Leo: loosen the dynamics if a natural balance is too hard)
+- **Decision:** in towns laid out in neighbourhoods, illness spreads and kills at 0.15 of the usual rate, fire starts and jumps at 0.15, and each night homes and the common store are topped up with food
+- **Later:** return to the usual rules if a large town can be made to keep itself
+- **To undo:** Easy

@@ -11,13 +11,7 @@ const first = c => c.name.split(' ')[0],
   person = c => !['beast', 'bird'].includes(c.body),
   hash = (c, k) => Math.abs((c.look * 991 * k) % 1),
   T = (c, x) => c.traits.includes(x);
-const GYM = ['stretches', 'star jumps', 'push-ups', 'squats'],
-  VENDORS = ['Bastian', 'Marisol', 'Old Hendrik', 'Zahra', 'Tomé', 'Agnes', 'Ravi', 'Ludmila'],
-  FEAR = {
-    fire: { k: 'blaze', v: 9, d: 5.5, say: 'the fire' },
-    storm: { k: 'storm', v: 1.9, d: 0, say: 'the storm' },
-    violence: { k: 'terror', v: 9, d: 5, say: 'the fighting' }
-  };
+const GYM = ['stretches', 'star jumps', 'push-ups', 'squats'];
 Object.assign(Sim.prototype, {
   stepSociety() {
     const s = this.s,
