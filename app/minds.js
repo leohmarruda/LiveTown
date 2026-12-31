@@ -33,7 +33,7 @@ async function think(c) {
   mind(c, 'thought', 'Thinking…');
   App.panel();
   let r = null,
-    src = 'Claude';
+    src = 'AI';
   if (AI.state === 'on')
     try {
       sim.s.stats.aiCalls++;
@@ -77,7 +77,7 @@ function act(sim, c, o, forced, th) {
   }
   return ok;
 }
-// Short, plain orders ("hug Edda, then go to the water") are read by the built-in rules: they start at once and use no Claude
+// Short, plain orders ("hug Edda, then go to the water") are read by the built-in rules: they start at once and use no AI
 function simple(sim, c, text) {
   if (
     text.length > 90 ||
@@ -130,7 +130,7 @@ async function tell(c, text) {
   App.panel();
   const plain = ctl && simple(sim, c, text);
   let r = plain ? { verdict: 'accept', say: 'As you say.', steps: plain } : null,
-    src = plain ? 'Built-in rules' : 'Claude';
+    src = plain ? 'Built-in rules' : 'AI';
   if (!plain && AI.state === 'on')
     try {
       sim.s.stats.aiCalls++;
@@ -159,7 +159,7 @@ async function tell(c, text) {
   let steps = (Array.isArray(r.steps) ? r.steps : []).filter(x => x && typeof x === 'object'),
     v = ctl ? 'accept' : ['accept', 'change', 'refuse'].includes(r.verdict) ? r.verdict : 'accept';
   const law = v !== 'refuse' && L.normLaw(r.law, sim.s.card);
-  if (ctl && !steps.length && !law && !r.invent && src !== 'Claude') steps = L.ruleOrder(sim, c, text); // an order is never left unanswered
+  if (ctl && !steps.length && !law && !r.invent && src !== 'AI') steps = L.ruleOrder(sim, c, text); // an order is never left unanswered
   c.reply = {
     ask: text,
     say: L.str(r.say, 180, v === 'refuse' ? 'No.' : 'All right.'),

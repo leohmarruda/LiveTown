@@ -217,7 +217,7 @@ App.FILL.person = (sim, c) => {
   set(
     'p-made',
     M
-      ? `${M.idea ? `<div class="say">“${esc(M.idea)}”</div>` : ''}${M.effect ? `<p>${esc(M.effect)}</p>` : ''}<div class="chips">${c.offers.map(a => `<span>${esc(L.OFFER[a])} them</span>`).join('')}</div>${c.props.length ? `<p class="sm" style="margin-top:10px">${c.props.map(p => `<b>${L.cap(p)}</b> ${L.CPROPS[p]}.`).join(' ')}</p>` : ''}<p class="sm mut" style="margin-top:8px">${c.price ? `Asks ${c.price} coin${c.price > 1 ? 's' : ''}. ` : ''}Has met ${Object.keys(c.met || {}).length} ${Object.keys(c.met || {}).length === 1 ? 'person' : 'people'} this way. ${M.src === 'claude' ? 'Imagined by Claude' : 'Made by built-in rules'}${M.tries === 9 ? ', then simplified by code' : M.tries ? `, repaired ${M.tries} time${M.tries > 1 ? 's' : ''}` : ''}.</p><button data-act="leave">Send ${esc(c.name)} away</button>`
+      ? `${M.idea ? `<div class="say">“${esc(M.idea)}”</div>` : ''}${M.effect ? `<p>${esc(M.effect)}</p>` : ''}<div class="chips">${c.offers.map(a => `<span>${esc(L.OFFER[a])} them</span>`).join('')}</div>${c.props.length ? `<p class="sm" style="margin-top:10px">${c.props.map(p => `<b>${L.cap(p)}</b> ${L.CPROPS[p]}.`).join(' ')}</p>` : ''}<p class="sm mut" style="margin-top:8px">${c.price ? `Asks ${c.price} coin${c.price > 1 ? 's' : ''}. ` : ''}Has met ${Object.keys(c.met || {}).length} ${Object.keys(c.met || {}).length === 1 ? 'person' : 'people'} this way. ${M.src === 'claude' ? 'Imagined by AI' : 'Made by built-in rules'}${M.tries === 9 ? ', then simplified by code' : M.tries ? `, repaired ${M.tries} time${M.tries > 1 ? 's' : ''}` : ''}.</p><button data-act="leave">Send ${esc(c.name)} away</button>`
       : ''
   );
   const th = c.thought;

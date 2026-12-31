@@ -150,17 +150,17 @@ async function direct(prompt, { signal, onText } = {}) {
 const OFF = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
 AI.why = e =>
   ({
-    not_granted: 'Claude is not allowed on this page',
-    rate_limited: 'Claude’s usage limit is reached for now',
-    refused: 'Claude declined that request',
-    invalid_json: 'Claude’s answer could not be read',
+    not_granted: 'The AI is not allowed on this page',
+    rate_limited: 'The AI’s usage limit is reached for now',
+    refused: 'The AI declined that request',
+    invalid_json: 'The AI’s answer could not be read',
     session_expired: 'Your sign-in has expired',
     cancelled: 'Stopped',
     bad_key: 'The key or access code was not accepted',
     no_credit: 'The API account has no credit left',
     trial_spent: 'The free trial has used up its allowance for now',
     no_model: 'This key cannot use the chosen model. Check its name'
-  })[e?.code] || 'Claude could not be reached';
+  })[e?.code] || 'The AI could not be reached';
 async function ask(prompt, opt = {}) {
   if (!AI.fn) throw { code: 'not_granted' };
   AI.calls++;

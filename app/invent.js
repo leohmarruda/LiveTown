@@ -24,8 +24,8 @@ function idle(t) {
     (AI.state === 'on'
       ? 'A thing, a character, a vehicle or an event.'
       : AI.state === 'off'
-        ? 'Claude is not available here, so built-in rules make things, characters and events from your words.'
-        : 'Connecting to Claude…');
+        ? 'AI is not available here, so built-in rules make things, characters and events from your words.'
+        : 'Connecting to the AI…');
 }
 async function invent(text, citizen) {
   if (App.job) return;
@@ -114,10 +114,10 @@ async function invent(text, citizen) {
     }
     j.text =
       j.kind === 'event'
-        ? `Claude is gathering ${j.name ? `“${j.name}”` : 'the clouds'}.`
+        ? `The AI is gathering ${j.name ? `“${j.name}”` : 'the clouds'}.`
         : j.kind === 'character'
-          ? `Claude is imagining ${j.name || 'someone new'}.`
-          : `Claude is drawing up ${j.name ? `“${j.name}”` : 'a design'}${found.length ? `: ${found.length} parts so far` : ''}.`;
+          ? `The AI is imagining ${j.name || 'someone new'}.`
+          : `The AI is drawing up ${j.name ? `“${j.name}”` : 'a design'}${found.length ? `: ${found.length} parts so far` : ''}.`;
     jobUI();
   };
   try {
@@ -136,7 +136,7 @@ async function invent(text, citizen) {
           if (e?.code === 'cancelled' || !on()) throw e;
           note = AI.why(e) + ', so built-in rules made this one. ';
           if (e?.code === 'refused') {
-            idle('Claude declined that idea. Try describing it another way.');
+            idle('The AI declined that idea. Try describing it another way.');
             throw { code: 'told' };
           }
           if (raw) {
@@ -300,7 +300,7 @@ async function invent(text, citizen) {
       if (!on()) throw { code: 'cancelled' };
       if (byAI && tries < 3 && AI.state === 'on') {
         tries++;
-        j.text = `Claude repairs it, attempt ${tries} of 3.`;
+        j.text = `The AI repairs it, attempt ${tries} of 3.`;
         jobUI();
         continue;
       }

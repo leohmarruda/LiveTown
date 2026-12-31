@@ -50,7 +50,7 @@ const TIPS = {
     'Each season lasts four days. The climate decides which weather is likely. Choosing one here lasts about nine hours.',
   animals: 'Select an animal in the city or in this list to see who it is. Wild animals come by on their own now and then.',
   ideas:
-    'Citizens build from simple rules, a little less than once a day. You can give them Claude for a few ideas; each uses some of your Claude usage.',
+    'Citizens build from simple rules, a little less than once a day. You can give them AI for a few ideas; each one is a request to your AI.',
   control:
     '<b>Watch</b>: they live their own life. <b>Suggest</b>: you can propose something, and they may say no. <b>Control</b>: they do what you say, and feelings and laws catch up with them afterwards.',
   mind: 'They think it through, then act on what they decide.',
@@ -405,7 +405,7 @@ function thing(sim, o) {
   const c = o.card,
     w = sim.c(o.owner),
     src = {
-      claude: 'Designed by Claude',
+      claude: 'Designed by AI',
       rules: 'Designed by built-in rules',
       sample: 'Sample invention from the brief',
       founding: 'Part of the founding town'

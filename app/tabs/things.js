@@ -45,7 +45,7 @@ App.FILL.things = sim => {
     w = t.waits.length ? (t.waits.reduce((a, b) => a + b, 0) / t.waits.length).toFixed(1) + ' s' : 'none yet';
   set(
     'p-lab',
-    `<div><b>${t.first} of ${t.attempts}</b>Worked first time</div><div><b>${t.repaired}</b>Worked after repair</div><div><b>${t.simplified}</b>Simplified by code</div><div><b>${used} of ${u.length}</b>Standing now and used by someone</div><div><b>${w}</b>Average wait for yours</div><div><b>${t.aiCalls}</b>Calls to Claude</div>`
+    `<div><b>${t.first} of ${t.attempts}</b>Worked first time</div><div><b>${t.repaired}</b>Worked after repair</div><div><b>${t.simplified}</b>Simplified by code</div><div><b>${used} of ${u.length}</b>Standing now and used by someone</div><div><b>${w}</b>Average wait for yours</div><div><b>${t.aiCalls}</b>Calls to the AI</div>`
   );
   set(
     'p-un',

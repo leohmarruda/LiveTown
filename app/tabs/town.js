@@ -49,7 +49,7 @@ App.FILL.town = sim => {
     'p-idea',
     on
       ? s.aiIdeas > 0
-        ? `Claude will design the next ${s.aiIdeas} thing${s.aiIdeas > 1 ? 's' : ''} citizens dream up.`
+        ? `The AI will design the next ${s.aiIdeas} thing${s.aiIdeas > 1 ? 's' : ''} citizens dream up.`
         : ''
       : ''
   );
@@ -58,7 +58,7 @@ App.FILL.town = sim => {
     on
       ? s.aiIdeas > 0
         ? '<button data-act="noideas">Stop</button>'
-        : '<button data-act="ideas">Give them 3 Claude ideas</button>'
+        : '<button data-act="ideas">Give them 3 AI ideas</button>'
       : ''
   );
   set(

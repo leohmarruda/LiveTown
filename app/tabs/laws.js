@@ -34,16 +34,16 @@ App.lawForm = () => {
   const d = App.lawRead;
   $('l-text').disabled = off;
   $('l-go').disabled = off || !!App.lawBusy;
-  $('l-go').textContent = App.lawBusy ? 'Claude is reading it…' : own && !d ? 'Let Claude read it' : 'Put it to a vote';
+  $('l-go').textContent = App.lawBusy ? 'The AI is reading it…' : own && !d ? 'Let the AI read it' : 'Put it to a vote';
   set(
     'l-read',
     !own
       ? ''
       : off
-        ? '<p class="sm bad">A rule in your own words needs Claude, which is not available here.</p>'
+        ? '<p class="sm bad">A rule in your own words needs AI, which is not available here.</p>'
         : d
           ? `<div class="say"><b>${esc(L.cap(L.whoText($('l-who').value, S().s.card)))} ${$('l-modal').value} ${esc(d.say)}</b><br><span class="sm">${$('l-modal').value === 'must' ? `Once a day each of them ${esc(d.does)}.` : d.covers.length ? `This includes what the town already knows as: ${d.covers.map(a => esc(L.LAWSAY[a] || a)).join('; ')}.` : ''} ${$('l-modal').value === 'must' ? '' : d.tempt > 0.6 ? 'Many will feel like doing it.' : d.tempt > 0.25 ? 'Some will feel like doing it.' : 'Few will feel like doing it.'}</span></div>`
-          : `<p class="sm mut">${esc(App.lawSay || 'Claude turns your words into something people here can do, see and forbid. You see its reading before the vote.')}</p>`
+          : `<p class="sm mut">${esc(App.lawSay || 'The AI turns your words into something people here can do, see and forbid. You see its reading before the vote.')}</p>`
   );
 };
 App.readLaw = async () => {

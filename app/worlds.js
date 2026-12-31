@@ -31,7 +31,7 @@ App.wctl = null;
 function askWorld(msg, text) {
   App.draft = null;
   $('dbody').innerHTML =
-    `<h2 id="dh">Describe a place</h2><p class="mut">Say who lives there, what they lack, and what they fight about. You can edit everything before it starts.</p><form id="wf"><textarea id="wt" maxlength="500" aria-label="Describe a place" placeholder="A poor fishing village on a frozen lake, where lying is illegal and two families hate each other.">${esc(text || '')}</textarea><div class="chips" style="margin:10px 0 16px">${EX.map(e => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>${sizes()}<div class="row"><button class="go">Write the town card</button><button type="button" data-d="kettle">Restart Kettle Ice</button><button type="button" data-d="close">Cancel</button></div><p id="wm" class="mut" role="status" style="margin-top:12px">${esc(msg || (AI.state === 'on' ? 'Claude writes the card. This usually takes under a minute.' : 'Claude is not available here, so built-in rules will read your description for keywords.'))}</p></form>`;
+    `<h2 id="dh">Describe a place</h2><p class="mut">Say who lives there, what they lack, and what they fight about. You can edit everything before it starts.</p><form id="wf"><textarea id="wt" maxlength="500" aria-label="Describe a place" placeholder="A poor fishing village on a frozen lake, where lying is illegal and two families hate each other.">${esc(text || '')}</textarea><div class="chips" style="margin:10px 0 16px">${EX.map(e => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>${sizes()}<div class="row"><button class="go">Write the town card</button><button type="button" data-d="kettle">Restart Kettle Ice</button><button type="button" data-d="close">Cancel</button></div><p id="wm" class="mut" role="status" style="margin-top:12px">${esc(msg || (AI.state === 'on' ? 'The AI writes the card. This usually takes under a minute.' : 'AI is not available here, so built-in rules will read your description for keywords.'))}</p></form>`;
   if (!$('dlg').open) $('dlg').showModal();
   $('wt').focus();
 }
@@ -39,7 +39,7 @@ async function writeWorld(text) {
   if (AI.state !== 'on') return editWorld(L.ruleWorld(text), 'Written by built-in rules.');
   App.wctl = new AbortController();
   $('dbody').innerHTML =
-    `<h2 id="dh">Writing the town card</h2><p class="mut">${esc(text)}</p><div id="wl" style="min-height:220px" role="status"><p>Claude is imagining the place…</p></div><button data-d="stop">Stop</button>`;
+    `<h2 id="dh">Writing the town card</h2><p class="mut">${esc(text)}</p><div id="wl" style="min-height:220px" role="status"><p>The AI is imagining the place…</p></div><button data-d="stop">Stop</button>`;
   const g = (t, k) => t.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1]?.replace(/\\"/g, '"');
   try {
     const r = await AI.world(text, {
@@ -53,10 +53,10 @@ async function writeWorld(text) {
       }
     });
     if (!r || typeof r !== 'object' || !Array.isArray(r.citizens)) throw { code: 'invalid_json' };
-    editWorld(L.normWorld(r, L.ruleWorld(text)), 'Written by Claude.');
+    editWorld(L.normWorld(r, L.ruleWorld(text)), 'Written by AI.');
   } catch (e) {
     if (e?.code === 'cancelled') return $('dlg').open && askWorld('Stopped.', text);
-    if (e?.code === 'refused') return askWorld('Claude declined that description. Try another version.', text);
+    if (e?.code === 'refused') return askWorld('The AI declined that description. Try another version.', text);
     editWorld(L.ruleWorld(text), AI.why(e) + '. Built-in rules wrote this card instead.');
   }
 }
