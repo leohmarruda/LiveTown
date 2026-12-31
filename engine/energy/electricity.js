@@ -673,4 +673,4 @@ L.checkPower = s => {
       delete o.pw;
     else if (o.pw?.last && !['use', 'made', 'sold'].every(k => n(o.pw.last[k]))) delete o.pw.last;
 };
-Object.assign(L, { GEN, CAP });
+Object.assign(L, { CAP });

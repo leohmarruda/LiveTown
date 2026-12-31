@@ -2,7 +2,7 @@
 import { App } from './ns.js';
 import { LGSound } from '../view/sound.js';
 
-const { L, $, esc, S, live, tabsUI, panel } = App;
+const { L, $, esc, S, tabsUI, panel } = App;
 
 function sp() {
   document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === App.speed));
@@ -262,7 +262,7 @@ function overlay() {
   }
   for (const o of s.objs) {
     if (items.length > 4) break;
-    if (o.fire || o.status === 'site' || o.id === App.selObj || (live(o) && s.t - o.last < 2 && 0))
+    if (o.fire || o.status === 'site' || o.id === App.selObj)
       items.push([
         o.x + o.card.size / 2 - 0.5,
         o.y + o.card.size / 2 - 0.5,

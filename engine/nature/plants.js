@@ -7,7 +7,6 @@ let N = L.N;
 L.sizers.push(n => {
   N = n;
 });
-const SOIL = ['grass', 'meadow', 'dry earth', 'sand', 'moss', 'gravel', 'mud'];
 // on = where it likes to grow, life and grow in days, seeds = how readily it spreads, wood = what cutting it gives
 const PLANT = {
   grass: { on: [0, 1, 2], life: 12, grow: 2, seeds: 0.3 },
@@ -387,4 +386,4 @@ L.checkNature = s => {
 };
 L.stumpSize = d => ({ h: 0.13 + d.r * 0.09, w: 0.17 + d.h * 0.09 }); // how high it stands and how wide the cut is
 L.rockSize = d => (d.r < 0.5 ? 0.34 + d.r * 0.5 : 0.62 + (d.r - 0.5) * 0.8); // most rocks are small, a few are big
-Object.assign(L, { SOIL, PLANT });
+Object.assign(L, { PLANT });

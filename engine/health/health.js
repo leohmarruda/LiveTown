@@ -315,4 +315,4 @@ L.checkHealth = s => {
     if (c.immune && (typeof c.immune !== 'object' || !Object.values(c.immune).every(n))) delete c.immune;
   }
 };
-Object.assign(L, { SICK, medic });
+Object.assign(L, { medic });

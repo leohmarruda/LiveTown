@@ -571,4 +571,3 @@ L.checkArts = s => {
     if (c.carve && !(n(c.carve.n) && typeof c.carve.what === 'string')) delete c.carve;
   }
 };
-Object.assign(L, { DECO, ART });

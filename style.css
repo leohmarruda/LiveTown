@@ -836,12 +836,6 @@ button.li:hover {
   box-shadow: 0 8px 26px #0005;
   pointer-events: none;
 }
-.r3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 5px;
-}
 .rb {
   font-size: 12px;
   color: var(--mut);

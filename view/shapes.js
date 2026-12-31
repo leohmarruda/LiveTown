@@ -406,4 +406,4 @@ V.drop = g => {
     if (o.isInstancedMesh) o.dispose();
   });
 };
-Object.assign(V, { MATCOL, Build, s_, P0, shade, drawPart, cleanSVG, signTexture });
+Object.assign(V, { MATCOL, Build, s_, P0, shade, drawPart, signTexture });

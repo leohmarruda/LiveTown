@@ -255,7 +255,6 @@ document.addEventListener('click', e => {
     App.sims[0] = S();
     const k = S().clone();
     App.sims[0].s.split = k.s.split = k.s.t;
-    k.s.rng ^= 0;
     App.sims = [App.sims[0], k];
     App.cur = 1;
     App.tab = 'futures';
