@@ -61,17 +61,10 @@ function loop(now) {
       $('tick').innerHTML = T3;
     }
     if (s.want && !App.job && AI.state === 'on') {
-      const c = S().c(s.want);
-      s.want = null;
-      if (c && s.aiIdeas > 0) {
-        s.aiIdeas--;
-        invent('', c);
-      }
+      const c = S().takeIdeaRequest();
+      if (c) invent('', c);
     }
-    if (AI.state === 'off' && s.aiIdeas) {
-      s.aiIdeas = 0;
-      s.want = null;
-    }
+    if (AI.state === 'off' && s.aiIdeas) S().stopAiIdeas();
     panel();
   }
 }

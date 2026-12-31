@@ -32,6 +32,23 @@ L.mixin(
       const c = who();
       this.buildByRules('', c);
     }
+    /* Ideas an AI may still write for this town, when its people want one */
+    allowAiIdeas(n) {
+      this.s.aiIdeas = n;
+    }
+    stopAiIdeas() {
+      this.s.aiIdeas = 0;
+      this.s.want = null;
+    }
+    /* Who is waiting for an idea, if one is still allowed. The wish is used up either way. */
+    takeIdeaRequest() {
+      const s = this.s,
+        c = this.c(s.want);
+      s.want = null;
+      if (!c || !(s.aiIdeas > 0)) return null;
+      s.aiIdeas--;
+      return c;
+    }
     buildByRules(text, c) {
       const s = this.s,
         raw = ruleInvention(this, text);

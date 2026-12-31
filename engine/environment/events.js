@@ -54,6 +54,9 @@ L.mixin(
       }
       return e;
     }
+    cancelRecurring(id) {
+      this.s.recur = this.s.recur.filter(r => r.id !== id);
+    }
     sheltered(c) {
       const a = c.act;
       if (a?.phase !== 'do') return false;

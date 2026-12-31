@@ -200,7 +200,7 @@ document.addEventListener('click', e => {
       else App.view && App.view.focus(r.x, r.y, 9);
     }
   } else if (d.unrec) {
-    sim.s.recur = sim.s.recur.filter(r => r.id !== +d.unrec);
+    sim.cancelRecurring(+d.unrec);
     panel();
   } else if (d.act === 'force') {
     if (c?.reply) {
@@ -220,7 +220,7 @@ document.addEventListener('click', e => {
     App.selPet = null;
     panel(true);
   } else if (d.act === 'ideas') {
-    sim.s.aiIdeas = 3;
+    sim.allowAiIdeas(3);
     b.blur();
     panel();
   } else if (d.act === 'bringcrown') {
@@ -240,8 +240,7 @@ document.addEventListener('click', e => {
     b.blur();
     panel(true);
   } else if (d.act === 'noideas') {
-    sim.s.aiIdeas = 0;
-    sim.s.want = null;
+    sim.stopAiIdeas();
     b.blur();
     panel();
   } else if (d.act === 'look') {
