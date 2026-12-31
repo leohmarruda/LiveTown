@@ -2,7 +2,7 @@
 import { L } from '../core/ns.js';
 
 const { clamp, isChild } = L;
-const first = c => c.name.split(' ')[0];
+const { firstName: first } = L;
 L.mixin(
   class {
     crownable(c) {

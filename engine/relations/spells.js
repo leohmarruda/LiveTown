@@ -4,7 +4,7 @@
 import { L } from '../core/ns.js';
 
 const { DAY, romance, isChild, clamp } = L;
-const first = c => c.name.split(' ')[0];
+const { firstName: first } = L;
 L.mixin(
   class {
     /* What the one person with the strongest view of you thinks */

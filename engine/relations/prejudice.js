@@ -2,9 +2,8 @@
 import { L } from '../core/ns.js';
 
 const { clamp, isChild } = L;
-const person = c => !['beast', 'bird'].includes(c.body);
+const { hasTrait: T, isPerson: person } = L;
 const hash = (c, k) => Math.abs((c.look * 991 * k) % 1);
-const T = (c, x) => c.traits.includes(x);
 
 L.mixin(
   class {

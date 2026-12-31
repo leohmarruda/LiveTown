@@ -10,6 +10,8 @@ import { L } from './ns.js';
 const { clamp } = L;
 const MODULES = (L.MODULES = {});
 L.module = m => (MODULES[m.id] = m);
+/* What every theme declares under one key, such as `powers`, in one object */
+L.moduleParts = key => Object.assign({}, ...Object.values(MODULES).map(m => m[key] || {}));
 
 /* The order inside one step of five minutes. Later lines see what earlier lines changed. */
 L.STEP = [

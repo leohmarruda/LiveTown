@@ -7,8 +7,8 @@ let N = L.N;
 L.sizers.push(n => {
   N = n;
 });
-const first = c => c.name.split(' ')[0],
-  person = c => !['beast', 'bird'].includes(c.body),
+const { firstName: first } = L;
+const person = c => !['beast', 'bird'].includes(c.body),
   hash = (c, k) => Math.abs((c.look * 991 * k) % 1),
   T = (c, x) => c.traits.includes(x);
 const GYM = ['stretches', 'star jumps', 'push-ups', 'squats'];

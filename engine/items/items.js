@@ -4,8 +4,8 @@ import { L } from '../core/ns.js';
 
 const { str, NOTHERE, isChild } = L;
 const MOST = 20;
-const powers = () => Object.assign({}, ...Object.values(L.MODULES).map(m => m.powers || {}));
-const first = c => c.name.split(' ')[0];
+const powers = () => L.moduleParts('powers');
+const { firstName: first } = L;
 
 /* The ready-made ones */
 L.ITEMS = {

@@ -7,29 +7,27 @@ const { L, $, esc, S, tabsUI, panel } = App;
 function sp() {
   document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === App.speed));
 }
+function showSelected(citizen, pet) {
+  App.sel = citizen;
+  App.selPet = pet;
+  App.selObj = null;
+  App.tab = 'person';
+  tabsUI();
+  panel(true);
+}
 function meet(id, z) {
   const p = S()
     .s.pets.concat(S().s.wild || [])
     .find(p => p.id === +id);
   if (!p) return;
-  App.selPet = p.id;
-  App.sel = null;
-  App.selObj = null;
-  App.tab = 'person';
-  tabsUI();
-  panel(true);
+  showSelected(null, p.id);
   $('panel').scrollTop = 0;
   App.view && App.view.focus(p.x, p.y, z || Math.min(App.view.zoom, 12));
 }
 function follow(id, z) {
   const c = S().c(+id);
   if (!c) return;
-  App.sel = c.id;
-  App.selPet = null;
-  App.selObj = null;
-  App.tab = 'person';
-  tabsUI();
-  panel(true);
+  showSelected(c.id, null);
   App.view && App.view.focus(c.x, c.y, z || Math.min(App.view.zoom, 14));
 }
 

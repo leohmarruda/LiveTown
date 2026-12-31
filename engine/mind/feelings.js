@@ -2,8 +2,7 @@
 import { L } from '../core/ns.js';
 
 const { clamp, FEELS, isChild, DAY } = L;
-const T = (c, x) => c.traits.includes(x);
-const person = c => !['beast', 'bird'].includes(c.body);
+const { hasTrait: T, isPerson: person } = L;
 const FEAR = {
   fire: { k: 'blaze', v: 9, d: 5.5, say: 'the fire' },
   storm: { k: 'storm', v: 1.9, d: 0, say: 'the storm' },

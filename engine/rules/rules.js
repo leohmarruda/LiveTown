@@ -9,7 +9,7 @@ const { DAY, AFF, str, num, NOTHERE } = L;
 const MOST = 20,
   MORNING = 96; /* 08:00 */
 
-const declared = part => Object.assign({}, ...Object.values(L.MODULES).map(m => m[part] || {}));
+const declared = L.moduleParts;
 L.ruleVocab = () => ({ shares: declared('shares'), triggers: declared('triggers'), does: declared('does') });
 
 /* Unknown blocks are refused with a reason; amounts are held inside what the owning theme allows */

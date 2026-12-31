@@ -7,8 +7,8 @@ let N = L.N;
 L.sizers.push(n => {
   N = n;
 });
-const mid = () => N / 2 - 1,
-  first = c => c.name.split(' ')[0],
+const { mid } = L;
+const first = c => c.name.split(' ')[0],
   hash = (c, k) => Math.abs((c.look * 997 * k) % 1),
   ART = ['music', 'paint', 'dance', 'sculpt'];
 const VIEWS = { spring: 'first flowers', summer: 'long evening', autumn: 'red leaves', winter: 'quiet snow' },
