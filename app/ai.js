@@ -97,7 +97,8 @@ async function direct(prompt, { signal, onText } = {}) {
     fail(signal?.aborted ? 'cancelled' : 'unreachable');
   }
   const bad = { 401: 'bad_key', 403: 'bad_key', 402: 'no_credit', 404: 'no_model', 429: 'rate_limited' }[res.status];
-  if (!res.ok) fail(AI.provider === 'trial' && res.status === 404 ? 'unreachable' : bad || 'unreachable');
+  const trial = AI.provider === 'trial' && { 402: 'trial_spent', 404: 'unreachable' }[res.status];
+  if (!res.ok) fail(trial || bad || 'unreachable');
   let text = '',
     rest = '',
     refused = false;
@@ -157,6 +158,7 @@ AI.why = e =>
     cancelled: 'Stopped',
     bad_key: 'The key or access code was not accepted',
     no_credit: 'The API account has no credit left',
+    trial_spent: 'The free trial has used up its allowance for now',
     no_model: 'This key cannot use the chosen model. Check its name'
   })[e?.code] || 'Claude could not be reached';
 async function ask(prompt, opt = {}) {

@@ -197,7 +197,7 @@
 ## ADR-029: Players bring a key; a trial runs on the owner's
 - **Date:** 2026-12-31
 - **Status:** approved (Leo)
-- **Decision:** a player picks Claude, OpenAI or OpenRouter and gives their own key, which goes from the browser to that company. The free trial goes through `api/ai.js` to DeepSeek with Leo's key, behind an access code, with limits on request and reply. Three.js is now kept in `vendor/`, so no other company's script runs on a page that holds keys
+- **Decision:** a player picks Claude, OpenAI or OpenRouter and gives their own key, which goes from the browser to that company. The free trial goes through `api/ai.js` to DeepSeek V4.1 Flash on OpenRouter, with a key of Leo's that has a daily limit, using no host that keeps the text, behind an access code, with limits on request and reply. Three.js is now kept in `vendor/`, so no other company's script runs on a page that holds keys
 - **Not used:** `../llmcall`, which is Python; the game calls from the browser
-- **Risk accepted:** anyone with the code can use the trial for other requests; the prepaid balance bounds the loss
+- **Risk accepted:** anyone with the code can use the trial for other requests; the key's daily limit bounds the loss
 - **To undo:** Easy

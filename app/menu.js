@@ -73,7 +73,7 @@ function keyFields() {
   $('k-key-l').textContent = id === 'trial' ? 'Access code' : 'Your API key';
   $('k-about').textContent =
     id === 'trial'
-      ? 'The trial is paid for by the maker of the game. What you write goes through our server to DeepSeek, a company in China, so do not write anything private.'
+      ? 'The trial is paid for by the maker of the game. What you write goes through our server to OpenRouter and a company it picks to run a DeepSeek model, so do not write anything private.'
       : `Your key goes from this browser straight to ${P.name}, and every idea, thought or order it answers is charged to your account. It is never written into saved towns.`;
   $('k-model-box').innerHTML =
     id === 'trial'
