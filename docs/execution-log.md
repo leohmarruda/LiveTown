@@ -216,3 +216,10 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - Festival decorations are `fest.deco`, so `items` is free for the item contract; old saves are converted.
 - A first text catalogue in English and Portuguese (`app/text.js`), used by the rules box only. Rule names and descriptions are still English, and there is no language switch on screen yet.
 - `test-fast.js`, about 2 seconds.
+
+## 2026-12-30: JavaScript modules (ADR-024)
+- 84 script files became modules, by a script. No text inside any file changed.
+- Three towns run for 8 days give the same histories before and after.
+- The page is loaded through `node serve.js`. In a headless browser the clock advances, the tabs open and there are no errors. Sound and motion were not checked by eye.
+- Not checked: the demo on claude.ai, which has not been republished.
+- `docs/themes.md` was out of date and was made again.

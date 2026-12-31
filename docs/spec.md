@@ -51,7 +51,7 @@ English and Portuguese. Order: the player's choice, then the browser's language,
 # B. How it is structured
 
 ## 5. Architecture and stack
-Unchanged: layers `engine/`, `view/`, `app/`, plain JavaScript without a build step, Three.js for drawing, Node.js for tests (ADR-001, ADR-003, ADR-024). State is one plain object with one seeded source of chance.
+Unchanged: layers `engine/`, `view/`, `app/`, plain JavaScript modules without a build step, Three.js for drawing, Node.js for tests (ADR-001, ADR-003, ADR-024). State is one plain object with one seeded source of chance.
 
 **Model for the AI:** today's calls are in `app/ai.js`. Which model writes items is to be chosen by trying a set of requests (§11), not by reputation.
 
@@ -66,7 +66,7 @@ Unchanged: layers `engine/`, `view/`, `app/`, plain JavaScript without a build s
 | Library entry | a parametric recipe that returns a card; themed collections | the code; the player's own in the browser (`library.md`, planned) |
 
 ## 7. Hosting
-A static page: the demo on claude.ai, or a copy opened from a disk. No server, no accounts. Claude calls use the visitor's own usage, or a key in a local copy.
+A static page: the demo on claude.ai, or a copy served on one's own computer with `node serve.js`. No server, no accounts. Claude calls use the visitor's own usage, or a key in a local copy.
 
 # C. How it is organised
 

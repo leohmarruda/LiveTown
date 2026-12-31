@@ -1,7 +1,9 @@
-const L = require('./engine/index.js'),
-  { Sim } = L;
+import fs from 'node:fs';
+import L from './engine/index.js';
+const { Sim } = L,
+  __dirname = import.meta.dirname;
 const files = d =>
-  require('fs')
+  fs
     .readdirSync(__dirname + '/' + d, { withFileTypes: true })
     .flatMap(e => (e.isDirectory() ? files(d + '/' + e.name) : e.name.endsWith('.js') ? [d + '/' + e.name] : []));
 let bad = 0;
@@ -2126,15 +2128,13 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   console.log('trees saved', saved);
 }
 {
-  // the page and the tests load the same engine files, in the same order
-  const fs = require('fs'),
-    page = [...fs.readFileSync(__dirname + '/index.html', 'utf8').matchAll(/src="engine\/([\w/]+)\.js"/g)].map(m => m[1]),
-    node = fs
-      .readFileSync(__dirname + '/engine/index.js', 'utf8')
-      .match(/`([^`]+)`/)[1]
-      .trim()
-      .split(/\s+/);
-  ok(page.join() === node.join(), 'engine file lists differ');
+  // the page and the tests start from the same list, and every file is in it
+  const list = fs.readFileSync(__dirname + '/engine/index.js', 'utf8');
+  for (const f of files('engine'))
+    if (!['engine/index.js', 'engine/core/ns.js'].includes(f)) ok(list.includes(`'./${f.slice(7)}'`), f + ' is not loaded');
+  const boot = fs.readFileSync(__dirname + '/app/boot.js', 'utf8');
+  for (const f of [...files('view'), ...files('app')])
+    if (!['view/ns.js', 'app/ns.js', 'app/boot.js'].includes(f)) ok(boot.includes(`/${f.replace(/^app\//, '')}'`), f + ' is not loaded');
   for (const f of files('engine'))
     ok(
       !/\b(document|localStorage|THREE|LGView|LGAPP|LGAI)\b/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')),
@@ -2415,8 +2415,7 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
 }
 {
   // themes: every number is used, every named mechanism exists, every link points to a theme
-  const fs = require('fs'),
-    code = files('engine')
+  const code = files('engine')
       .filter(f => !f.endsWith('module.js'))
       .map(f => fs.readFileSync(__dirname + '/' + f, 'utf8'))
       .join('\n'),

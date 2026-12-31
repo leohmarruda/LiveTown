@@ -262,6 +262,8 @@ Affection, trust and attraction between two people, and between groups. Folder: 
 
 | Dynamics | When |
 |---|---|
+| what the truth well showed is acted on (`stepTruth`) | every step |
+| those under a love potion trail after somebody (`stepSmitten`) | every step |
 | everything drifts back to its own baseline (`drift`) | every hour |
 | talking, arguing and giving (`talkChoices`) | when choosing |
 | courtship, couples, jealousy (`loveChoices`) | when choosing |
@@ -360,6 +362,7 @@ Unwritten rules, gossip, laws, meetings, reports and penalties. Folder: `engine/
 
 | Dynamics | When |
 |---|---|
+| whoever wears the crown gives orders, or loses it (`stepCrown`) | every step |
 | the town meets and votes at the hour it was called (`stepLaw`) | every step |
 | norms gain or lose strength; old cases lapse (`civicDay`) | at midnight |
 | people propose laws out of their grievances (`politics`) | at 18:00 |
@@ -417,6 +420,7 @@ What people make and celebrate together. Folder: `engine/culture/`.
 
 | Dynamics | When |
 |---|---|
+| those who heard the cursed drum dance (`stepDrum`) | every step |
 | a festival is prepared, held and cleared away (`stepFest`) | every step |
 | people make art or join a festival (`artOptions`) | when choosing |
 | what art gives the maker and those nearby (`artFinish`) | after an action |

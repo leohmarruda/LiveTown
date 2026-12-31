@@ -159,9 +159,11 @@
 - **Decision:** `library.md`. A recipe returns a card; 3D meshes are the source and flat pictures are derived from them; styles begin as filters; no second renderer
 - **To undo:** Easy now, Costly once players have saved collections
 
-## ADR-024: Keep the stack
+## ADR-024: Keep the stack, move to JavaScript modules
 - **Date:** 2026-12-30
-- **Status:** proposed
-- **Decision:** plain JavaScript and Three.js, no rewrite. Next steps, when wanted: type checking of the JavaScript as it is (`tsc --checkJs`), and ES modules when Three.js is upgraded (its classic script files were deprecated in r150 and later removed)
+- **Status:** approved (modules, by Leo)
+- **Decision:** plain JavaScript and Three.js, no rewrite and no build step. The files are ES modules. Each layer keeps one shared object (`L`, `V`, `App`) that its files add to
+- **Cost:** `index.html` no longer opens straight from disk; `node serve.js` serves it on this computer. Towns saved by a copy opened from disk are not seen at the new address: download them from the old version and open the file in the new one
+- **Later:** type checking of the JavaScript as it is (`tsc --checkJs`); upgrading Three.js, now possible
 - **Not chosen:** Godot or Unity (sharing through a link gets harder); another web 3D library (no clear gain); TypeScript (needs a build step)
 - **To undo:** Easy

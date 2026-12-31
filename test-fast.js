@@ -1,7 +1,8 @@
 /* The quick checks, for use while working. Run: node test-fast.js. They do not replace test.js, which covers far more. */
-const L = require('./engine/index.js'),
-  { Sim } = L,
-  fs = require('fs');
+import fs from 'node:fs';
+import L from './engine/index.js';
+const { Sim } = L,
+  __dirname = import.meta.dirname;
 let bad = 0;
 const ok = (c, m) => {
   if (!c) {
@@ -16,9 +17,10 @@ const town = (seed, days) => {
 };
 
 {
-  const page = [...fs.readFileSync(__dirname + '/index.html', 'utf8').matchAll(/src="engine\/([\w/]+)\.js"/g)].map(m => m[1]),
-    node = fs.readFileSync(__dirname + '/engine/index.js', 'utf8').match(/`([^`]+)`/)[1].trim().split(/\s+/);
-  ok(page.join() === node.join(), 'engine file lists differ');
+  const list = fs.readFileSync(__dirname + '/engine/index.js', 'utf8'),
+    engine = fs.readdirSync(__dirname + '/engine', { recursive: true }).map(f => f.replaceAll('\\', '/'));
+  for (const f of engine)
+    if (f.endsWith('.js') && !['index.js', 'core/ns.js'].includes(f)) ok(list.includes(`'./${f}'`), f + ' is not loaded');
   let threw = false;
   try {
     L.mixin(

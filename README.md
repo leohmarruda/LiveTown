@@ -3,7 +3,7 @@
 A community game in the browser: a small town whose people live by their own needs, memories and laws, and which players and characters are to change using AI.
 
 ## Run it on your computer
-Open `index.html` in a browser. It needs the internet for the 3D library and the fonts. There is nothing to install or build.
+Run `node serve.js` and open http://localhost:8080. Opening `index.html` straight from disk no longer works, because browsers do not load JavaScript modules that way. The page needs the internet for the 3D library and the fonts. There is nothing to install or build.
 
 To let Claude design things in this copy, open the menu (three lines, top right) and choose **API key**. The key is sent only to Anthropic, and what Claude answers is charged to it. Without a key, built-in rules do the work.
 
@@ -39,7 +39,7 @@ The demo on the web: https://claude.ai/artifact/R7Eb1sUZXXbuEAWAWMQEmt
 | `view/` | Drawing and sound; only reads the engine | `engine/` |
 | `app/` | The page: menu, panel (`tabs/` has one file per tab), saving, input. `ai.js` is the only file that talks to Claude | `engine/`, `view/` |
 
-The files load in the order given in `index.html`; `engine/index.js` repeats the engine's part of that list for the tests. A test fails if the two lists differ, or if a folder uses one it should not.
+The files are JavaScript modules. `engine/index.js` lists the engine's files in the order they load, and `app/boot.js`, which the page loads, adds the drawing and the interface. A test fails if a file is missing from these lists, or if a folder uses one it should not.
 
 ## The themes
 `engine/core/` runs the town. Every other folder is one theme, and its `module.js` lists the five parts: assets, properties, variables, dynamics and integrations. `docs/themes.md` shows them all on one page; make it again with `node docs/themes.js`.
@@ -52,7 +52,7 @@ The files load in the order given in `index.html`; `engine/index.js` repeats the
 
 **Add something people can do.** Write a method in the theme's folder that offers the choice and one that carries out the result, then name them in `L.CHOICES` and `L.RESULTS` in `core/modules.js`. Something that runs by itself goes in `L.STEP`. The order there is the order in which things happen.
 
-**Add a file.** List it in `index.html` and in `engine/index.js`, in the same place. Start from the first and last lines of `engine/town/dispose.js`.
+**Add a file.** Import it in `engine/index.js` (engine) or `app/boot.js` (drawing and interface), after what it needs. Start from the first lines of `engine/town/dispose.js`.
 
 ## Test
 `node test-fast.js` checks the basics in a few seconds. `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
