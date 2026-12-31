@@ -17,11 +17,11 @@ const {
   askWorld,
   writeWorld,
   found,
-  open2,
+  openWorld,
   download,
   upload,
   menu,
-  sp,
+  speedUI,
   meet,
   follow,
   sndUI,
@@ -36,7 +36,7 @@ document.addEventListener('click', e => {
     c = sim.c(App.sel);
   if (d.sp) {
     App.speed = +d.sp;
-    sp();
+    speedUI();
   } else if (d.tab) {
     App.tab = d.tab;
     if (App.tab === 'person' && c == null) App.sel = null;
@@ -273,7 +273,7 @@ document.addEventListener('click', e => {
   else if (d.d === 'found') found();
   else if (d.d === 'kettle') {
     const s = firstWorld(App.wsize);
-    open2(s);
+    openWorld(s);
   } else if (b.id === 'newb') menu($('newm').hidden);
   else if (d.d === 'new') {
     menu(0);

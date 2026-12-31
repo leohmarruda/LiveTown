@@ -4,7 +4,7 @@ import { LGSound } from '../view/sound.js';
 
 const { L, $, esc, S, tabsUI, panel } = App;
 
-function sp() {
+function speedUI() {
   document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === App.speed));
 }
 function showSelected(citizen, pet) {
@@ -203,11 +203,11 @@ function drawRose(deg) {
   } // a little glass
 }
 new ResizeObserver(() => $('stage').style.setProperty('--dh', $('dock').offsetHeight + 'px')).observe($('dock'));
-document.fonts?.ready.then(() => (App.roseA = null));
-App.roseA = null;
+document.fonts?.ready.then(() => (App.shownNorth = null));
+App.shownNorth = null;
 App.last = 0;
 App.slow = 0;
-App.tickN = '';
+App.tickHtml = '';
 let pool = [];
 
 function bubs() {
@@ -324,4 +324,4 @@ function overlay() {
   });
 }
 const c1 = t => (t && t.length > 110 ? t.slice(0, 108) + '…' : t);
-Object.assign(App, { sp, meet, follow, sndUI, roseUI, drawRose, bubs, overlay });
+Object.assign(App, { speedUI, meet, follow, sndUI, roseUI, drawRose, bubs, overlay });

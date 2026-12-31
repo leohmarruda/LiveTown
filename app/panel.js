@@ -396,7 +396,7 @@ function loses(sim, o) {
     .filter(Boolean)
     .join(' ');
 }
-const live0 = o => !o.gone && o.status !== 'ruin';
+const stillThere = o => !o.gone && o.status !== 'ruin';
 const tossRow = (k, id, t, say, ask) =>
   App.tossing === k + id
     ? `<div class="toss"><p><b>${ask}</b> ${say} This cannot be undone.</p><div class="row"><button data-act="toss" class="danger">${t}</button><button data-act="keepit">Keep it</button></div></div>`
@@ -423,7 +423,7 @@ function thing(sim, o) {
       : ''
   }${o.names?.length ? `<p><b>Remembers</b> ${o.names.map(esc).join(', ')}.</p>` : ''}<div class="chips">${c.aff.map(a => `<span>${L.cap(a)}</span>`).join('')}</div>
   <p class="sm" style="margin-top:10px">${c.props.map(p => `<b>${L.cap(p)}</b> ${L.PROPS[p]}.`).join(' ')}</p><p class="sm mut">${c.price ? `Costs ${c.price} coin${c.price > 1 ? 's' : ''} to use${o.earned ? ` and has earned ${o.earned}` : ''}. ` : 'Free to use. '}${live(o) && cost ? `Built from ${cost}. ` : ''}${src}${o.tries && o.tries < 9 ? `, repaired ${o.tries} time${o.tries > 1 ? 's' : ''}` : o.tries === 9 ? ', then simplified by code' : ''}.${o.notes?.length ? ' ' + esc(L.cap(o.notes.join('; '))) + '.' : ''}</p>
-  ${o.trial?.ok ? `<p class="sm mut">Glitch test: ${esc(o.trial.who)} tried it in a copy of the city. ${o.trial.uses.map(u => `${L.cap(u.a)}${u.gained.length ? ' gave ' + u.gained.map(g => `${g[0]} +${g[1]}`).join(', ') : ' paid a wage'}`).join('; ')}.</p>` : ''}<div class="row"><button data-act="look">Show in city</button>${c.props.includes('flammable') && !c.props.includes('wet') && o.status === 'open' && !o.fire ? '<button data-act="burn">Set on fire</button>' : ''}${o.status === 'open' && !o.fire && o.hp < 92 ? '<button data-act="mend">Ask someone to repair it</button>' : ''}${w ? `<button data-cit="${w.id}">See ${esc(w.name.split(' ')[0])}</button>` : ''}${live0(o) && App.tossing !== 'o' + o.id ? `<button data-toss="o${o.id}">Throw away</button>` : ''}</div>${live0(o) ? tossRow('o', o.id, 'Throw it away', loses(sim, o), `Throw away ${esc(c.name)}?`) : ''}</section>`;
+  ${o.trial?.ok ? `<p class="sm mut">Glitch test: ${esc(o.trial.who)} tried it in a copy of the city. ${o.trial.uses.map(u => `${L.cap(u.a)}${u.gained.length ? ' gave ' + u.gained.map(g => `${g[0]} +${g[1]}`).join(', ') : ' paid a wage'}`).join('; ')}.</p>` : ''}<div class="row"><button data-act="look">Show in city</button>${c.props.includes('flammable') && !c.props.includes('wet') && o.status === 'open' && !o.fire ? '<button data-act="burn">Set on fire</button>' : ''}${o.status === 'open' && !o.fire && o.hp < 92 ? '<button data-act="mend">Ask someone to repair it</button>' : ''}${w ? `<button data-cit="${w.id}">See ${esc(w.name.split(' ')[0])}</button>` : ''}${stillThere(o) && App.tossing !== 'o' + o.id ? `<button data-toss="o${o.id}">Throw away</button>` : ''}</div>${stillThere(o) ? tossRow('o', o.id, 'Throw it away', loses(sim, o), `Throw away ${esc(c.name)}?`) : ''}</section>`;
 }
 Object.assign(App, {
   shapes,

@@ -2,7 +2,7 @@
 import { App } from './ns.js';
 import { LGSound } from '../view/sound.js';
 
-const { L, AI, $, S, when, boot, pack, idle, invent, panel, named, sp, drawRose, overlay } = App;
+const { L, AI, $, S, when, boot, pack, idle, invent, panel, named, speedUI, drawRose, overlay } = App;
 
 function step(s) {
   // one moment that goes wrong must not stop the town
@@ -32,14 +32,14 @@ function loop(now) {
       App.view.frame(dt, paused ? Math.min(App.acc, 1) : App.acc, App.sel, App.selObj);
       overlay();
       const n = App.view.north.toFixed(1);
-      if (n !== App.roseA) {
-        App.roseA = n;
+      if (n !== App.shownNorth) {
+        App.shownNorth = n;
         drawRose(+n);
       }
       LGSound.frame(S(), App.view, App.speed, paused);
     } catch (e) {
-      App.told2 || console.error(e);
-      App.told2 = true;
+      App.viewFailed || console.error(e);
+      App.viewFailed = true;
     }
   }
   if (now - App.slow > 400) {
@@ -50,15 +50,15 @@ function loop(now) {
         '-',
         '−'
       );
-    const T3 = s.log
+    const recent = s.log
       .filter(l => s.t - l.t < 60 && l.k !== 'talk')
       .slice(-3)
       .reverse()
       .map(l => `<div>${named(l.text)}</div>`)
       .join('');
-    if (T3 !== App.tickN) {
-      App.tickN = T3;
-      $('tick').innerHTML = T3;
+    if (recent !== App.tickHtml) {
+      App.tickHtml = recent;
+      $('tick').innerHTML = recent;
     }
     if (s.want && !App.job && AI.state === 'on') {
       const c = S().takeIdeaRequest();
@@ -73,7 +73,7 @@ AI.onState = () => {
   if (!App.job && !App.told) idle();
 };
 window.claude?.hot?.snapshot?.(pack);
-sp();
+speedUI();
 idle();
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
 else boot(window.claude?.hot?.data);

@@ -144,7 +144,7 @@ function adopt() {
   App.tabsUI();
   App.panel(true);
 }
-function open2(s) {
+function openWorld(s) {
   s.s.auto = 1;
   App.job?.ctl.abort();
   App.sims = [s];
@@ -154,7 +154,7 @@ function open2(s) {
   App.busy = {};
   App.says = {};
   App.speed = 1;
-  App.sp();
+  App.speedUI();
   $('dlg').close();
   if (App.view) {
     App.view.zoom = L.N;
@@ -238,7 +238,7 @@ async function upload(f) {
     App.busy = {};
     App.says = {};
     App.speed = 1;
-    App.sp();
+    App.speedUI();
     $('dlg').close();
     if (App.view) {
       App.view.zoom = L.N;
@@ -255,4 +255,4 @@ async function upload(f) {
     $('sv-up').value = '';
   }
 }
-Object.assign(App, { firstWorld, boot, adopt, open2, loadDlg, download, upload, save });
+Object.assign(App, { firstWorld, boot, adopt, openWorld, loadDlg, download, upload, save });

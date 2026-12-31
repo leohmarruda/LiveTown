@@ -1,7 +1,7 @@
 /* LiveTown, interface: making a new town. */
 import { App } from './ns.js';
 
-const { L, AI, Sim, $, esc, list, open2 } = App;
+const { L, AI, Sim, $, esc, list, openWorld } = App;
 
 /* ---------- new town ---------- */
 App.wsize = 'medium';
@@ -122,6 +122,6 @@ function found() {
     c.group = w.groups[c.group];
   });
   const ex = w.changed;
-  open2(Sim.create({ ...L.normWorld(w), changed: ex }, Math.floor(Math.random() * 1e9)));
+  openWorld(Sim.create({ ...L.normWorld(w), changed: ex }, Math.floor(Math.random() * 1e9)));
 }
 Object.assign(App, { SIZE, askWorld, writeWorld, found });
