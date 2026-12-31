@@ -224,6 +224,14 @@
       sim.s.aiIdeas = 3;
       b.blur();
       panel();
+    } else if (d.act === 'tryrules') {
+      sim.addStarterRules();
+      b.blur();
+      panel(true);
+    } else if (d.act === 'droprules') {
+      sim.removeRules();
+      b.blur();
+      panel(true);
     } else if (d.act === 'noideas') {
       sim.s.aiIdeas = 0;
       sim.s.want = null;

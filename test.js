@@ -2421,7 +2421,7 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
       .map(f => fs.readFileSync(__dirname + '/' + f, 'utf8'))
       .join('\n'),
     probe = Sim.create(L.normWorld(L.DEFAULT), 1);
-  ok(Object.keys(L.MODULES).length === 13, 'thirteen themes');
+  ok(Object.keys(L.MODULES).length === 14, 'fourteen themes');
   for (const m of Object.values(L.MODULES)) {
     for (const k of ['assets', 'properties', 'variables', 'dynamics', 'integrations']) ok(m[k], `${m.id} has ${k}`);
     for (const [k, v] of Object.entries(m.variables)) {
@@ -2548,5 +2548,28 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   S2.laws.push({ id: 902, act: 'own hack', who: 'everyone', modal: 'must not', cond: 'at any time', pen: 'pay a fine', fine: 5 });
   L.checkOwnLaws(S2);
   ok(!S2.laws.some(l => l.id === 902) && S2.laws.some(l => l.id === 901), 'a law without its deed is dropped from a save');
+}
+/* rules made of building blocks */
+{
+  const m = Sim.create(L.normWorld(L.DEFAULT), 4),
+    coins = m.coins();
+  ok(m.addStarterRules() === 4 && m.addStarterRules() === 0, 'four ready-made rules, added once');
+  for (let i = 0; i < 8 * L.DAY; i++) m.step();
+  ok(
+    m.s.rules.every(r => r.total > 0),
+    'every ready-made rule has acted ' + m.s.rules.map(r => r.total).join(' ')
+  );
+  ok(Math.abs(m.coins() - coins) < 1e-6, 'rules make no coins');
+  ok(m.s.cits.filter(c => c.spells?.crown).length <= 1, 'one crown');
+  const d = L.openSave(L.writeSave({ sims: [m.s], cur: 0, sel: null }));
+  ok(d.sims[0].rules.length === 4, 'rules are saved with the town');
+  const [a, b] = m.s.cits.filter(c => m.crownable(c) && !c.partner).flatMap((x, _, all) => all.filter(y => y !== x && L.romance(x, y)).map(y => [x, y]))[0];
+  m.spell(b, 'smitten', { on: a.id, until: m.s.t + 100, next: m.s.t });
+  ok(!L.romance(a, b) && !L.romance(b, a), 'a love potion never makes a couple or more');
+  const no = L.checkRule({ name: 'x', when: 'used', then: [{ change: 'health', by: 5 }] });
+  ok(!no.rule && /health/.test(no.errors[0]), 'a block no theme declares is refused with a reason');
+  ok(!L.checkRule({ name: 'x', when: 'used', then: [{ do: 'explode' }] }).rule, 'so is a behaviour no theme declares');
+  const big = L.checkRule({ name: 'x', when: 'used', then: [{ change: 'joyful', by: 999 }] });
+  ok(big.rule.then[0].by === 50, 'an amount is held inside what its theme allows');
 }
 console.log(bad ? bad + ' failures' : 'all ok');

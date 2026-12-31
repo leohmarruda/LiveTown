@@ -668,7 +668,7 @@
     );
   };
   const isChild = c => !!c.child || ((c.body || 'person') === 'person' && (c.size || 1) < 0.85);
-  const romance = (a, b) => ![a, b].some(c => isChild(c) || ['beast', 'bird'].includes(c.body)) && !kin(a, b) && !raised(a, b); // only between adults who are not family
+  const romance = (a, b) => ![a, b].some(c => isChild(c) || ['beast', 'bird'].includes(c.body)) && !kin(a, b) && !raised(a, b) && a.spells?.smitten?.on !== b.id && b.spells?.smitten?.on !== a.id; // only between adults who are not family, and never under a love potion
   const spared = c => isChild(c) || !!c.expecting; // never part of a fight
   const OLD = 67; // retirement
   const BABYDAYS = 4,

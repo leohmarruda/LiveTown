@@ -2,6 +2,19 @@
 (root => {
   root.LG.module({
     id: 'economy',
+    shares: {
+      coins: {
+        by: 5,
+        get: (sim, a) => a.money,
+        // coins are moved between a person and the town, never made
+        change: (sim, a, d) => {
+          const v = d > 0 ? Math.min(d, Math.max(0, sim.s.treasury)) : -Math.min(-d, Math.max(0, a.money));
+          a.money += v;
+          sim.s.treasury -= v;
+          sim.book('rules', -v);
+        }
+      }
+    },
     name: 'Economy',
     about: 'Who owns what, prices, work, wages, taxes and the town’s money.',
     assets: {

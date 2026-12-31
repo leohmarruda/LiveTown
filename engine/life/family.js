@@ -14,16 +14,24 @@
 
   L.mixin(
     class {
-      /* Life stages. Two days in town are one year of life. */
+      /* Life stages. A year of childhood is two days in town; a grown-up year is the town's own number. */
+      yearsOld(c) {
+        const d = this.s.t - c.b0,
+          grown = 18 * YEAR;
+        return d < grown ? d / YEAR : 18 + (d - grown) / (this.P.life.adultYear * DAY);
+      }
       age(c) {
-        return c.b0 == null ? null : Math.max(0, Math.floor((this.s.t - c.b0) / YEAR));
+        return c.b0 == null ? null : Math.max(0, Math.floor(this.yearsOld(c)));
+      }
+      ageGap(a, b) {
+        return Math.abs(this.yearsOld(a) - this.yearsOld(b));
       }
       stage(c) {
         const a = this.age(c);
         return c.baby ? 'baby' : c.child ? (a >= 11 ? 'apprentice' : 'child') : a == null ? '' : a >= OLD ? 'elder' : 'adult';
       }
       setAge(c, a) {
-        c.b0 = this.s.t - Math.round(a * YEAR);
+        c.b0 = this.s.t - Math.round(Math.min(a, 18) * YEAR + Math.max(0, a - 18) * this.P.life.adultYear * DAY);
       }
       birthdays() {
         const s = this.s;
@@ -44,7 +52,7 @@
             this.log('love', `${c.name}, ${a}, stops working as a ${c.job}.`, [c.id]);
           }
           if (c.retired) this.wage(c, this.P.economy.pension, 'pensions');
-          if (a >= 68 && s.cits.length > 4 && this.rnd() < Math.pow(a - 66, 2) * 0.00055) {
+          if (a >= 68 && s.cits.length > 4 && this.rnd() < (Math.pow(a - 66, 2) * 0.00055 * 2) / this.P.life.adultYear) {
             this.die(c, null, false, 'old age');
             this.log('love', `${c.name} dies in their sleep of old age, ${a} years old.`);
           }
@@ -172,7 +180,7 @@
           k.b0 != null &&
           this.age(c) < 46 &&
           this.age(k) < 46 &&
-          Math.abs(c.b0 - k.b0) < YEAR * 13 &&
+          this.ageGap(c, k) < 13 &&
           !(c.sorrow > 0.3) &&
           !(k.sorrow > 0.3) &&
           romance(c, k) &&

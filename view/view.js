@@ -1191,7 +1191,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
           if (act.act === 'hug') g.arms[0].rotation.x = g.arms[1].rotation.x = -1.4;
           else g.arms[0].rotation.x = g.arms[1].rotation.x = -0.5;
         }
-        if (doing && ['kiss', 'court', 'marry'].includes(act.act)) {
+        if ((doing && ['kiss', 'court', 'marry'].includes(act.act)) || c.spells?.smitten) {
           if (!g.heart) {
             const B = new Build();
             for (const i of [-1, 1]) B.add('sph', [0.17, 0.17, 0.12], [i * 0.065, 0.06, 0], '#ff4f7b');

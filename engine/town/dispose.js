@@ -13,6 +13,7 @@
         o.fire ||
         o.card.grave ||
         o.card.art ||
+        this.ruled(o) ||
         (o.card.home && this.s.cits.some(c => c.home === o.id))
       )
         return null;

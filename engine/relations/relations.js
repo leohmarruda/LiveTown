@@ -74,7 +74,7 @@
       pull(c, k) {
         // the attraction that is simply there, between unrelated adults only
         if (!romance(c, k)) return 0;
-        const gap = c.b0 != null && k.b0 != null ? Math.abs(c.b0 - k.b0) / YEAR : 0,
+        const gap = c.b0 != null && k.b0 != null ? this.ageGap(c, k) : 0,
           chem = (c.look * 431.7 + k.look * 977.3) % 1;
         return Math.max(
           0,
@@ -523,7 +523,7 @@
               (c.desire || 0) * 0.05 +
               (this.spark(c, k) ? 8 : 4) -
               d * 0.3 -
-              (c.b0 != null && k.b0 != null ? Math.max(0, Math.abs(c.b0 - k.b0) / YEAR - 8) * 0.5 : 0),
+              (c.b0 != null && k.b0 != null ? Math.max(0, this.ageGap(c, k) - 8) * 0.5 : 0),
             label: `Court ${k.name}`,
             why: rel > 52 ? 'They are fond of each other' : 'They barely know each other'
           });

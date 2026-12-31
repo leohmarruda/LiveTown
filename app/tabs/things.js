@@ -6,6 +6,7 @@
 
   App.SHELL.things = () =>
     `<div id="p-sel"></div>` +
+    box('Rules', '', '<div id="p-rules"></div>') +
     box('Inventions', 'things', '<div id="p-things"></div>') +
     box('Vehicles', '', '<div id="p-rides"></div><button data-tab="world" style="margin-top:10px">Add one</button>') +
     box(
@@ -21,6 +22,14 @@
     const s = sim.s,
       o = sim.o(App.selObj);
     set('p-sel', o ? thing(sim, o) : '');
+    const R = s.rules || [];
+    set(
+      'p-rules',
+      R.map(r => `<p class="sm"><b>${esc(r.name)}</b><br><span class="mut">${esc(L.ruleText(r))} Acted ${r.total} times.</span></p>`).join('') +
+        (R.length
+          ? '<button data-act="droprules">Remove the rules</button>'
+          : '<p class="mut sm">Four strange things, each with a rule that changes what people do.</p><button data-act="tryrules">Bring in the strange things</button>')
+    );
     const L1 = s.objs.filter(live).sort((a, b) => b.born - a.born);
     set(
       'p-things',

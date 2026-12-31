@@ -216,7 +216,7 @@
 
   function bubs() {
     $('over').innerHTML = '';
-    pool = Array.from({ length: 5 }, () => {
+    pool = Array.from({ length: 16 }, () => {
       const d = document.createElement('div');
       d.className = 'bub';
       d.hidden = true;
@@ -230,6 +230,20 @@
       items = [],
       now = performance.now(),
       sc = sim.c(App.sel);
+    // what somebody under a rule is saying, over every head, not only the chosen one
+    for (const c of s.cits) {
+      const b = c.bubble,
+        crown = c.spells?.crown;
+      if (c === sc || (!(b && b.until > s.t) && !crown)) continue;
+      items.push([
+        c.px + (c.x - c.px) * App.acc,
+        c.py + (c.y - c.py) * App.acc,
+        1.2 * (c.size || 1) + 0.15,
+        crown ? '♛' : '',
+        b && b.until > s.t ? b.text : '',
+        1
+      ]);
+    }
     if (sc) {
       const y = App.says[sc.id],
         fresh = y && now - y.at < 14000 && (y.say || y.thought),
@@ -242,7 +256,7 @@
         sc.py + (sc.y - sc.py) * App.acc,
         1.2 * (sc.size || 1) + 0.15,
         sc.name,
-        fresh ? (y.say && c1(y.say)) || c1(y.thought) : mu ? c1(mu) : sc.act?.label || '',
+        sc.bubble?.until > s.t ? sc.bubble.text : fresh ? (y.say && c1(y.say)) || c1(y.thought) : mu ? c1(mu) : sc.act?.label || '',
         0
       ]);
     }

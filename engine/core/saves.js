@@ -145,6 +145,8 @@
       root.LG.checkNature(s);
       root.LG.checkSociety(s);
       root.LG.checkEconomy(s);
+      root.LG.checkRules(s);
+      root.LG.checkSpells(s);
       for (const o of s.objs) delete o.line;
       for (const d of s.decor) {
         if (!d || typeof d !== 'object') bad();

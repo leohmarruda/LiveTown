@@ -2,6 +2,7 @@
 (root => {
   root.LG.module({
     id: 'law',
+    does: { crown: { says: 'they take the crown if nobody wears it, and give orders until it is snatched', run: (sim, a) => sim.takeCrown(a) } },
     name: 'Law and customs',
     about: 'Unwritten rules, gossip, laws, meetings, reports and penalties.',
     assets: {
@@ -20,6 +21,7 @@
       garnish: [0.5, 0, 1, 0.05, 'Paying off fines', 'Share of earnings that goes to an unpaid fine']
     },
     dynamics: [
+      { run: 'stepCrown', when: 'every step', says: 'whoever wears the crown gives orders, or loses it' },
       { run: 'stepLaw', when: 'every step', says: 'the town meets and votes at the hour it was called' },
       { run: 'civicDay', when: 'at midnight', says: 'norms gain or lose strength; old cases lapse' },
       { run: 'politics', when: 'at 18:00', says: 'people propose laws out of their grievances' },

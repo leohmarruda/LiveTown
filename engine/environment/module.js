@@ -2,6 +2,11 @@
 (root => {
   root.LG.module({
     id: 'environment',
+    shares: {
+      night: { get: sim => +sim.night },
+      'first day of a season': { get: sim => +(Math.floor((sim.s.t + sim.s.sky.off) / root.LG.DAY) % root.LG.SEASON === 0) }
+    },
+    triggers: { morning: 'at 8 in the morning, once for each person' },
     name: 'Weather, fire and events',
     about: 'What happens to the town without anybody deciding it.',
     assets: {

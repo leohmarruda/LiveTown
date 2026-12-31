@@ -17,6 +17,7 @@ Made from the code by `node docs/themes.js`; do not edit by hand. Variables can 
 | [Law and customs](#law-and-customs) | Unwritten rules, gossip, laws, meetings, reports and penalties. |
 | [Conflict](#conflict) | Theft, threats, fights and killings. |
 | [Art and festivals](#art-and-festivals) | What people make and celebrate together. |
+| [Rules](#rules) | New behaviour written as data: when something happens, if something holds, then ask for changes. |
 
 ## Weather, fire and events
 What happens to the town without anybody deciding it. Folder: `engine/environment/`.
@@ -190,6 +191,7 @@ Who lives here, what they need, and how a life runs from birth to death. Folder:
 | Tiredness | 1 | 0.3 to 2 | How fast rest runs down |
 | Loneliness | 1 | 0.3 to 2 | How fast belonging runs down |
 | Restlessness | 1 | 0.3 to 2 | How fast meaning runs down |
+| Days per adult year | 4 | 2 to 8 | How many days in town make one year of a grown-up life |
 | Births | 1 | 0 to 3 | Chance of a pregnancy, compared with usual |
 | Newcomers | 0.72 | 0 to 1 | People move in when working adults fall below this share of the founders |
 
@@ -420,3 +422,24 @@ What people make and celebrate together. Folder: `engine/culture/`.
 | what art gives the maker and those nearby (`artFinish`) | after an action |
 
 **Works with:** needs and life course (art fills meaning and belonging); law and customs (a law can demand a festival or forbid performing); buildings and inventions (sculptures stand in town).
+
+## Rules
+New behaviour written as data: when something happens, if something holds, then ask for changes. Folder: `engine/rules/`.
+
+| Assets | What they are |
+|---|---|
+| rules | up to 20 a town |
+
+| Properties | What they hold |
+|---|---|
+| town: s.rules | the rules, and how often each acted today |
+
+| Variable | Usual | Range | Meaning |
+|---|---|---|---|
+| Rule strength | 1 | 0 to 2 | How strongly rules act, compared with what they say |
+
+| Dynamics | When |
+|---|---|
+| rules that wait for the morning act (`stepRules`) | in the morning |
+
+**Works with:** needs and life course (reads and asks to change needs); mind (reads and asks to change feelings and memories); relationships (reads and asks to change trust and affection); economy (asks to move coins between a person and the town); buildings and inventions (acts when a thing is used).

@@ -603,6 +603,7 @@
             const mine = o.uses[c.id] || 0;
             if (o.source !== 'founding') v += mine ? (mine < 4 ? 3 : 0) : trait('curious') ? 12 : 6;
             if (c.lastUse === o.id + a) v -= 9;
+            v += this.curiosity(c, o);
             const need = Object.keys(AFF[a].g).reduce((x, y) => (W[x] * AFF[a].g[x] > W[y] * AFF[a].g[y] ? x : y));
             push({
               act: a,
@@ -764,6 +765,7 @@
         o.last = s.t;
         c.lastUse = o.id + a.aff;
         this.tryLaw(c, a.aff, `chose to ${a.aff} at ${o.card.name}`);
+        this.happened('used', { a: c, thing: o.id, aff: a.aff });
       }
     }
   );

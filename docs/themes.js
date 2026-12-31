@@ -6,4 +6,4 @@ const M = Object.values(L.MODULES);
 t += M.map(m => `| [${m.name}](#${m.name.toLowerCase().replace(/[^a-z ]/g, '').replace(/ /g, '-')}) | ${m.about} |`).join('\n') + '\n';
 for (const m of M)
   t += `\n## ${m.name}\n${m.about} Folder: \`engine/${m.id}/\`.\n\n${rows(m.assets, 'Assets', 'What they are')}\n\n${rows(m.properties, 'Properties', 'What they hold')}\n\n| Variable | Usual | Range | Meaning |\n|---|---|---|---|\n${Object.values(m.variables).map(v => `| ${v[4]} | ${v[0]} | ${v[1]} to ${v[2]} | ${v[5]} |`).join('\n')}\n\n| Dynamics | When |\n|---|---|\n${m.dynamics.map(d => `| ${d.says} (\`${d.run}\`) | ${d.when} |`).join('\n')}\n\n**Works with:** ${m.integrations.map(i => `${L.MODULES[i.with].name.toLowerCase()} (${i.how})`).join('; ')}.\n`;
-require('fs').writeFileSync(__dirname + '/../themes.md', t);
+require('fs').writeFileSync(__dirname + '/themes.md', t);

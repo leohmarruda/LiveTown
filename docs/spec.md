@@ -1,16 +1,19 @@
-# LiveTown: spec (demo spike)
+# LiveTown: spec
 
-**Reviewed:** 2026-12-27 · **Input:** `generative-society-game-brief.md` (first draft) · **Demo:** https://claude.ai/artifact/R7Eb1sUZXXbuEAWAWMQEmt
+**Reviewed:** 2026-12-30 · **Input:** `generative-society-game-brief.md` (first draft) · **Demo:** https://claude.ai/artifact/R7Eb1sUZXXbuEAWAWMQEmt
 
 | Document | Holds |
 |---|---|
 | This file | Scope, status, architecture, decisions still open |
 | `model.md` | How the simulated town works |
-| `themes.md` | The 13 themes of the simulation, each with its assets, properties, variables, dynamics and integrations. Made from the code |
+| `themes.md` | The 14 themes of the simulation, each with its assets, properties, variables, dynamics and integrations. Made from the code |
 | `execution-log.md` | What changed, why, and what was measured |
 | `project-proposal.md` | Problem, solution, user and name, written after the fact |
 | `assumption-log.md` | What is assumed and untested, and the known risks |
-| `decisions.md` | Twelve decisions, who made them, and how hard they are to undo |
+| `decisions.md` | Decisions, who made them, and how hard they are to undo |
+| `modding.md` | Design of changing the town with AI. Not built |
+| `references.md` | Similar projects, for comparison and ideas |
+| `framework-review.md` | What the development framework asks for that is missing |
 | `patterns.md` | Where the code follows the framework's defaults and where not |
 | `dev-plan.md` | Proposed next phases |
 | `ops.md` | What runs where, what to do when something breaks, incidents |
@@ -19,15 +22,15 @@
 > **Who decided what.** Leo's decisions are listed below. Everything marked **[proposed]** was chosen by Claude to get the demo running and is still open. The folder keeps the project's old name, LiveGen SimWorld.
 
 ## What it is
-A small town in the browser whose people live by their own needs, memories and laws. The player watches, suggests or takes control, and can describe new things, people and events in plain words, which Claude designs and the simulation checks.
+A simple community game in the browser, meant to be fun and interesting, with no strong tie to realism. Players and characters change the town's assets and institutions using AI (ADR-012). Today's demo is the starting point: the player watches, suggests or takes control, and can describe new things, people and events in plain words, which Claude designs and the simulation checks.
 
 ## Status
-A working demo, built before the gates were closed. The framework's M1, Gate A and M2 are compressed into this page.
+A working demo, built before the gates were closed, now turning into a game.
 
-**Tier [proposed]:** Lite (prototype or spike); scope is the brief's "First prototype". The demo has outgrown this: see open decision 1.
+**Tier:** Standard (ADR-017). **Next:** ideation again (framework Module 1 and Gate A). What the demo does and what has only been decided are listed apart below.
 
-## Success definition [proposed]
-Of 50 Claude inventions, at least 35 work (first try or after repair), at least 35 are used by a citizen other than the inventor, and 3 outside people recognise at least half of them with the name hidden. *These targets are placeholders, not measurements, and none has been tested.*
+## Success definition
+Three friends, without help, each make something, a thing or a rule, and see it change what someone does within 5 minutes, and at least two of them come back on another day or show their town to somebody. Confirmed by Leo on 2026-12-30.
 
 ## What the demo does
 | Area | Today |
@@ -42,8 +45,18 @@ Of 50 Claude inventions, at least 35 work (first try or after repair), at least 
 | Panel | Six tabs: Town, People, Money, Laws, Things, World. A person's page has four parts: Now, Mind, Bonds, Life |
 | Time | Pause, 0.5×, 1×, 3×, 10×; one day lasts 90 seconds at 1×. Two futures side by side |
 | Menu | New game, Save, Load, Branch this town, Simulation settings, API key |
-| Simulation settings | 41 numbers in 13 themes, each with limits and a usual value. Kept with the town, so different towns can run on different numbers |
+| Simulation settings | 42 numbers in 14 themes, each with limits and a usual value. Kept with the town, so different towns can run on different numbers |
 | Saving | The current town is kept in the browser: every 8 seconds, and when the page is hidden or closed. Save and Load use a file. Nothing is stored online |
+
+## Decided, not built yet
+| Change | Decision |
+|---|---|
+| Changes made with AI go through one path: propose, check, apply, record, undo | ADR-013 |
+| Four needs, simpler illness, economy and law enforcement. Enforcement first | ADR-014 |
+| The player places, moves and removes things directly | ADR-019, `build-mode.md` |
+| The AI writes rules from building blocks; more modules, on a shared contract | ADR-016, `modding.md` |
+
+Of the decisions of 2026-12-30, the slower ageing of grown-ups is built (ADR-015), and a first test of rules with four ready-made ones (`modding.md`).
 
 **Different from the brief**
 - 14 citizens and a small square, not 10 and one street.
@@ -57,7 +70,13 @@ Of 50 Claude inventions, at least 35 work (first try or after repair), at least 
 | Topic | Decision |
 |---|---|
 | Name | LiveTown |
-| Life speed | Two days are one year of life; a season lasts 4 days |
+| Purpose | A fun and interesting community game, with no strong tie to realism. Players and characters can change assets and institutions using AI |
+| Outside source | `../SocialSim`, for dynamics and experiment ideas; no shared code |
+| Tier | Standard |
+| Languages | English and Portuguese, detected, with a switcher |
+| Creation | Assets and rules, with as few limits as possible; the content limits stay |
+| Content limits | Kept as in `model.md`, section 13 |
+| Life speed | A year of childhood is 2 days, a grown-up year 4 (a setting per town); a season lasts 4 days |
 | Hunger | People can go hungry |
 | Electricity | Comes from outside town |
 | Laws | Need a person as author; every town starts with an autumn festival law; a rule can be typed freely, which uses Claude |
@@ -75,7 +94,7 @@ Three folders, each allowed to use only the ones above it. A test enforces this.
 
 | Folder | Holds | Rule |
 |---|---|---|
-| `engine/` | The simulation. `core/` runs the town; each of 13 themes has its own folder, whose `module.js` lists its five parts | Plain data and a fixed seed. No graphics, no AI |
+| `engine/` | The simulation. `core/` runs the town; each of 14 themes has its own folder, whose `module.js` lists its five parts | Plain data and a fixed seed. No graphics, no AI |
 | `view/` | Drawing (Three.js) and sound | Only reads the engine |
 | `app/` | Menu, panel (one file per tab), settings, saving, input | `ai.js` is the only file that calls Claude. It returns data; the engine decides what is possible |
 
@@ -116,8 +135,8 @@ Kept in `assumption-log.md`, with a sixth about ordinary devices. All five below
 2D passes, CI, ADR tooling, screen-reader pass, collision check on the name. The proposal, decisions, patterns and operations were written after the demo, not before it. `/design/` and `/validation/` do not exist: there were no design passes and no tests with people.
 
 ## Open decisions
-1. **Tier.** Stay a Lite spike, or become a Standard product? The page is public now, which adds the skipped checks: monitoring, accessibility and the name check.
-2. **Game or simulation.** Suggested: one engine with two modes. Not decided. The settings per town are a first step toward this.
-3. **Language** (§2.3a). Is this multilingual, and should it detect the language? Now: English interface; Claude writes each world in the language of its prompt.
-4. **Time scale.** Keep two days per year, or slow ageing so that it fits meals, prices and seasons?
+1. **Tier.** Decided on 2026-12-30: Standard (`decisions.md`, ADR-017).
+2. **Game or simulation.** Decided on 2026-12-30: a game (`decisions.md`, ADR-012). The realistic simulation is the separate project `../SocialSim`.
+3. **Language** (§2.3a). Decided on 2026-12-30: English and Portuguese, detected (`decisions.md`, ADR-018).
+4. **Time scale.** Decided on 2026-12-30: grown-ups age a year every 4 days (`decisions.md`, ADR-015).
 5. The brief's other open questions, once decision 2 is made.

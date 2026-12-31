@@ -41,11 +41,14 @@
             }
         }
       }
-      if (s.yr !== 2) {
+      if (s.yr !== 2 && s.yr !== 3) {
         if (s.yr !== undefined || s.cits.some(c => c.loss || c.tally?.care || c.retired || c.raised) || s.t > 200)
           for (const c of s.cits) if (c.b0 != null) c.b0 = s.t - (s.t - c.b0) * 2;
-        s.yr = 2;
       } // towns saved when a year took one day
+      if (s.yr !== 3) {
+        for (const c of s.cits) if (c.b0 != null) this.setAge(c, (s.t - c.b0) / YEAR);
+        s.yr = 3;
+      } // towns saved when grown-ups aged as fast as children
       if (s.rides && s.cits.length && !s.kerb) {
         s.kerb = 1;
         for (const r of s.rides)
@@ -123,10 +126,13 @@
     }
     /* Changes one of the town's own numbers */
     setNumber(theme, key, v) {
+      // changing how fast grown-ups age must not change how old anyone is now
+      const aged = theme === 'life' && key === 'adultYear' ? this.s.cits.filter(c => c.b0 != null).map(c => [c, this.yearsOld(c)]) : [];
       const T = this.s.tune || (this.s.tune = {});
       (T[theme] = T[theme] || {})[key] = v;
       L.checkTune(this.s);
       this.P = L.settings(this.s.tune);
+      for (const [c, a] of aged) this.setAge(c, a);
     }
     clone() {
       return new Sim(JSON.parse(JSON.stringify(this.s)));

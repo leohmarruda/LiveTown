@@ -2,7 +2,9 @@
 
 **Date:** 2026-12-27 · **Describes:** the rules the town follows, not how they are programmed. For scope, status and open decisions see `spec.md`; for history see `execution-log.md`.
 
-> **Usual values.** Forty-one of these numbers can be changed for a single town. This document gives the usual ones; `themes.md` lists them with their limits.
+> **Changes decided, not built** (`decisions.md`, ADR-014 and ADR-016): four needs in place of six with levels; illness reduced to "sick" and "shaken"; no taxes, pensions, spoiling, electricity bills or solar power; a simpler path from a broken law to its penalty; rules written by AI from building blocks. This document describes the town as it runs today.
+
+> **Usual values.** Forty-two of these numbers can be changed for a single town. This document gives the usual ones; `themes.md` lists them with their limits.
 
 > **How to read the numbers.** Every value here was chosen by hand so that the town behaves plausibly. None was estimated from real data. The model can show what follows from its assumptions; it cannot be used as evidence about real societies.
 
@@ -12,13 +14,13 @@ A small town of about 9, 14 or 24 people, plus their animals, buildings, plants,
 | Item | Value |
 |---|---|
 | Time step | 5 minutes |
-| Year of life | 2 days |
+| Year of life | 2 days up to age 18, then 4 days |
 | Season | 4 days; a full cycle of seasons takes 16 days |
 | Space | square grid of 20, 26 or 36 tiles per side |
 | Population limit | 30, counting pregnancies; no new births above it |
 | Chance | random, but the same starting number and the same interventions give the same history |
 
-Ageing and the seasons run on different clocks: a person lives eight years during one cycle of seasons. This is a known inconsistency, kept so that generations can be seen.
+Ageing and the seasons run on different clocks: during one cycle of seasons a child ages eight years and a grown-up four. This is a known inconsistency, kept so that generations can be seen.
 
 ## 2. People
 Each person has an age, gender, group (two or three per town), trade, one to three traits (kind, sly, brave and so on), five personality scores from 0 to 100 (openness, discipline, sociability, warmth, sensitivity), coins, a home, health, memories and a life goal. Children take half of their personality from their parents.
@@ -101,7 +103,7 @@ So harm lasts longer than kindness. The baseline depends on family ties, group, 
 | Adult | 18 to 66 |
 | Retired | from 67, with a pension of 2 coins a day |
 
-- **Death of old age** is possible from 68. The daily chance is (age − 66)² × 0.00055.
+- **Death of old age** is possible from 68. The daily chance is (age − 66)² × 0.000275, so the chance over a year of life does not depend on how long the year lasts.
 - **Trade.** An apprentice learns from a parent, someone they like, or a trade the town lacks.
 - **Births.** Pregnancy lasts 2 days. A couple holds off when the pantry is low, food is dear (above 1.9 coins), or there are already more than two children at home.
 - **Newcomers** arrive when working adults fall below 72% of the founding population: a 30% chance a day, or 70% when below half. About half come as couples.
@@ -230,7 +232,7 @@ Watch, suggest (a person may refuse) or control (a person obeys, and the consequ
 | Simplification | Consequence |
 |---|---|
 | Parameters chosen, not estimated | Only comparisons within the model mean anything |
-| Two days are one year of life | A person eats about three meals and a half between birthdays; prices and ageing do not share a time scale |
+| A year of life is 2 days for a child, 4 for a grown-up | A grown-up eats about seven meals between birthdays; prices and ageing do not share a time scale |
 | One price per good; no bargaining, loans or savings with interest | The only debts are unpaid fines and electricity bills; no price differences between sellers |
 | Only food and wood are traded | Other trades depend on the treasury |
 | Earnings are known to everybody | Trades adjust faster than they would with limited knowledge |

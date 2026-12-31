@@ -2,6 +2,7 @@
 (root => {
   root.LG.module({
     id: 'town',
+    triggers: { used: 'when somebody uses a thing' },
     name: 'Buildings and inventions',
     about: 'What stands in town, how it is built, used, repaired and thrown away.',
     assets: {

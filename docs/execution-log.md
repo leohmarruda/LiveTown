@@ -7,6 +7,27 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 - All measurements use the **built-in rules**. Claude's own replies have never been measured.
 - A figure describes the version of its day. Later changes may have moved it.
 
+## 2026-12-30
+
+### From demo to game | Major | decisions, spec, model, proposal, assumptions, plan, patterns, modding, review, engine
+- **Decided by Leo:** ADR-012 to ADR-018, and the new success definition.
+- **Class:** Major, as a change of direction, so it loops back to Module 1. Proposed by Claude.
+- **Built:** grown-ups age a year every 4 days, with a setting per town; saved towns keep everyone's age. A separate check of the age calculations passed, and so did the full test suite. No test of the change was added to `test.js`.
+- **Documents:** moved to `docs/`; `modding.md` and `framework-review.md` added.
+
+### Rules through the themes, first test | Moderate | engine, app, test, modding, spec
+- **Asked by Leo:** add five rules to the current game, operating through the theme modules.
+- **Built:** `engine/rules/`, declarations in six themes' `module.js`, buttons in the Things tab, tests.
+- **Measured:** over 8 days in three towns (seeds 1 to 3) every rule acted; coins were conserved and a copied town stayed identical.
+- **Found:** new things went unused and people dismantled them. A thing with a rule now draws people and is kept.
+- **Deviation:** the new text is English only, against ADR-018.
+
+### Four strange things in place of the five rules | Moderate | engine, view, app, test, modding
+- **Why:** Leo found the five rules neither fun nor interesting. Leo chose the replacements.
+- **Built:** `does` as a third thing a theme declares; drum, crown, truth well and love potion; words over heads; the crown on the figure; hearts for the smitten.
+- **Limit:** while a potion lasts, `romance` is false between the two (ADR-010).
+- **Measured:** in four towns over 8 days no coins were made, and copied towns stayed identical. One headless screenshot showed the dancing and the words.
+
 ## 2026-12-29
 
 ### Fix: a kept town could be overwritten; git repository | Minor | app, log, README

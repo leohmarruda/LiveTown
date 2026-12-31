@@ -423,7 +423,8 @@
             c.size || 1,
             !!c.married,
             c.gender,
-            c.baby ? '' : this.sim.feeling(c) || ''
+            c.baby ? '' : this.sim.feeling(c) || '',
+            !!c.spells?.crown
           ].join();
         }
       } // rebuild the figure when this changes
@@ -455,7 +456,9 @@
                 accent: '#c9574a',
                 features: (c.look2?.features || []).filter(f => !['cape', 'pack', 'crown', 'staff'].includes(f))
               }
-            : c.look2 || {},
+            : c.spells?.crown
+              ? { ...c.look2, features: [...(c.look2?.features || []).filter(f => f !== 'crown'), 'crown'] }
+              : c.look2 || {},
           g = new T.Group(),
           B = new Build(),
           skin = Q.skin || ['#f2c9a5', '#d99e73', '#a86c47', '#7b4a31', '#edb98f'][Math.floor(c.look * 5)],

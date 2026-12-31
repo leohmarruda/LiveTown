@@ -35,18 +35,23 @@ for (const f of `
   core/choices
   core/orders
   core/actions
+  rules/module
+  rules/rules
   core/saves
   mind/personality
   law/enforcement
   law/ownlaws
+  law/crown
   energy/electricity
   environment/fire
   health/health
   culture/arts
+  culture/spells
   nature/plants
   relations/prejudice
   relations/love
   relations/daily
+  relations/spells
   economy/vendors
   economy/economy
   economy/trades

@@ -2,6 +2,13 @@
 (root => {
   root.LG.module({
     id: 'life',
+    shares: Object.fromEntries(
+      ['food', 'rest', 'safety', 'belonging', 'status', 'meaning'].map(k => [
+        k,
+        { by: 40, get: (sim, a) => a.needs[k], change: (sim, a, d) => (a.needs[k] = root.LG.clamp(a.needs[k] + d)) }
+      ])
+    ),
+    triggers: {},
     name: 'Needs and life course',
     about: 'Who lives here, what they need, and how a life runs from birth to death.',
     assets: { needs: 'food, rest, safety, belonging, status and meaning', stages: 'baby, child, apprentice, adult and retired' },
@@ -16,6 +23,7 @@
       tiredness: [1, 0.3, 2, 0.1, 'Tiredness', 'How fast rest runs down'],
       loneliness: [1, 0.3, 2, 0.1, 'Loneliness', 'How fast belonging runs down'],
       restlessness: [1, 0.3, 2, 0.1, 'Restlessness', 'How fast meaning runs down'],
+      adultYear: [4, 2, 8, 1, 'Days per adult year', 'How many days in town make one year of a grown-up life'],
       births: [1, 0, 3, 0.1, 'Births', 'Chance of a pregnancy, compared with usual'],
       newcomers: [0.72, 0, 1, 0.02, 'Newcomers', 'People move in when working adults fall below this share of the founders']
     },

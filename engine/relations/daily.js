@@ -67,7 +67,7 @@
               !romance(c, k) ||
               k.b0 == null ||
               k.id === c.partner ||
-              Math.abs(c.b0 - k.b0) > L.YEAR * 14 ||
+              this.ageGap(c, k) > 14 ||
               Math.hypot(k.x - c.x, k.y - c.y) > 6
             )
               continue;

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-27 · **Framework:** Module 3 · **Status: [proposed], nothing here is approved**
 
+> **Out of date since 2026-12-30.** The plan predates the game. To be rewritten after ideation; the safety net of phase 1 is still needed. See `decisions.md`, ADR-012 and ADR-017.
+
 > Phases 1 and 2 make sense whatever is decided next. Phase 4 depends on `spec.md`, open decisions 1 to 3. Effort is in sessions, as in the framework: S = 1, M = 2 to 4.
 
 | Phase | Goal | Depends on | Can start when | Effort |

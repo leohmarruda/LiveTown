@@ -2,6 +2,12 @@
 (root => {
   root.LG.module({
     id: 'mind',
+    shares: Object.fromEntries(
+      ['joyful', 'sad', 'angry', 'fearful'].map(k => [
+        k,
+        { by: 50, get: (sim, a) => a.feel?.[k] || 0, change: (sim, a, d) => sim.feel(a, k, d) }
+      ])
+    ),
     name: 'Mind',
     about: 'Personality, memories, feelings, goals, stress and fear.',
     assets: {
