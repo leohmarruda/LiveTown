@@ -2,6 +2,8 @@
 
 A community game in the browser: a small town whose people live by their own needs, memories and laws, and which players and characters are to change using AI. From a handful of neighbours to a crowd of 100, each town runs on its own, can be saved as a file and shared with friends.
 
+**[Play it in your browser](https://livetowngame.vercel.app/)**
+
 ![A winter town seen from above, with its people, houses and the town panel](docs/screenshot.png)
 
 Made by **Leo H M Arruda** ([leohmarruda.dev](https://leohmarruda.dev)), with Claude as a coding assistant. Plain JavaScript and Three.js, with no framework and no build step to play it locally.
