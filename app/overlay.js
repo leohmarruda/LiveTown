@@ -234,6 +234,7 @@ function overlay() {
       crown = c.spells?.crown,
       mind = sim.wearing(c);
     if (c === sc || (!(b && b.until > s.t) && !crown && !mind)) continue;
+    if (items.length >= pool.length - (sc ? 1 : 0)) break; // keep a place for the chosen one
     items.push([
       c.px + (c.x - c.px) * App.acc,
       c.py + (c.y - c.py) * App.acc,

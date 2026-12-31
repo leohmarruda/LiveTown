@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, process.argv[2] || '.'),
   port = Number(process.env.PORT) || 8080,
   TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 
-/* the trial, as Vercel runs it: set DEEPSEEK_API_KEY and TRIAL_CODE before starting to try it here */
+/* the trial, as Vercel runs it: set OPENROUTER_API_KEY and TRIAL_CODE before starting to try it here */
 async function trial(req, res) {
   const parts = [];
   let size = 0;
