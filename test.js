@@ -2408,7 +2408,7 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
       .map(f => fs.readFileSync(__dirname + '/' + f, 'utf8'))
       .join('\n'),
     probe = Sim.create(L.normWorld(L.DEFAULT), 1);
-  ok(Object.keys(L.MODULES).length === 14, 'fourteen themes');
+  ok(Object.keys(L.MODULES).length === 15, 'fifteen themes');
   for (const m of Object.values(L.MODULES)) {
     for (const k of ['assets', 'properties', 'variables', 'dynamics', 'integrations']) ok(m[k], `${m.id} has ${k}`);
     for (const [k, v] of Object.entries(m.variables)) {
