@@ -70,7 +70,9 @@ function openSave2(text) {
       throw new Error('This file is damaged, so the town cannot be opened.');
     },
     int = v => Number.isInteger(v),
-    isN = v => typeof v === 'number';
+    isN = v => typeof v === 'number',
+    record = v => !!v && typeof v === 'object' && !Array.isArray(v), // a table of named values
+    counts = v => (record(v) ? Object.fromEntries(Object.entries(v).filter(([, n]) => isN(n))) : {});
   const sims = d.sims.slice(0, 2).map(raw => {
     const s = clean(raw, '', 0);
     if (
@@ -96,6 +98,13 @@ function openSave2(text) {
     s.card.weather = pick(s.card.weather, ['none', 'snow', 'rain', 'dust', 'petals'], 'none');
     for (const k in CLIMATES.temperate)
       s.card.palette = { ...s.card.palette, [k]: hex(s.card.palette?.[k], CLIMATES[s.card.climate][k]) };
+    /* the stores and the places of work are written into while the town runs */
+    for (const holder of [s, s.card]) {
+      const had = record(holder.res) ? holder.res : {};
+      holder.res = Object.fromEntries(['food', ...L.MATS].map(k => [k, isN(had[k]) ? clamp(had[k], 0, 1e6) : holder === s ? 0 : 50]));
+    }
+    const place = p => Array.isArray(p) && p.length === 2 && p.every(v => int(v) && v >= 0 && v < N);
+    s.spots = record(s.spots) ? Object.fromEntries(Object.entries(s.spots).filter(([, p]) => p === null || place(p))) : {};
     for (const k of ['norms', 'know', 'deeds', 'shamed']) if (s[k] && typeof s[k] !== 'object') delete s[k];
     if (s.norms && !Object.keys(L.NORMS).every(k => isN(s.norms[k]))) delete s.norms;
     if (
@@ -173,6 +182,11 @@ function openSave2(text) {
       )
         bad();
       c.traits = c.traits.filter(t => TRAITS[t]);
+      for (const f of ['did', 'tally', 'grief']) c[f] = counts(c[f]);
+      if (c.feel != null) c.feel = { angry: 0, sad: 0, joyful: 0, fearful: 0, ...counts(c.feel) };
+      c.rel = counts(c.rel);
+      c.mem = c.mem.filter(m => record(m) && typeof m.text === 'string');
+      if (c.order != null && !record(c.order)) c.order = null;
       if (!isN(c.b0)) delete c.b0;
       if (c.loss)
         c.loss = (Array.isArray(c.loss) ? c.loss : []).filter(
@@ -231,6 +245,8 @@ function openSave2(text) {
         !int(o.x) ||
         !int(o.y) ||
         !o.card ||
+        typeof o.card.name !== 'string' ||
+        !o.card.name ||
         ![1, 2, 3].includes(o.card.size) ||
         !Array.isArray(o.card.parts) ||
         o.card.parts.length > 30 ||
@@ -244,6 +260,7 @@ function openSave2(text) {
         o.y + o.card.size > N
       )
         bad();
+      o.uses = counts(o.uses);
       o.card.aff = (o.card.aff || []).filter(a => AFF[a]);
       o.card.props = (o.card.props || []).filter(p => PROPS[p]);
       if (o.names && !(Array.isArray(o.names) && o.names.every(n => typeof n === 'string'))) delete o.names;
@@ -260,7 +277,10 @@ function openSave2(text) {
         ![p.x, p.y, p.hx, p.hy, p.look].every(isN)
       )
         bad();
+    if (s.hadPets != null && !record(s.hadPets)) delete s.hadPets;
     for (const p of s.pets || []) {
+      for (const k of ['x', 'y', 'hx', 'hy', 'px', 'py']) if (p[k] != null) p[k] = isN(p[k]) ? clamp(p[k], 0, N - 1) : 0;
+      if (p.go != null && !(Array.isArray(p.go) && p.go.length === 2 && p.go.every(v => isN(v) && v >= 0 && v < N))) p.go = null;
       if (![p.b0, p.food, p.rest, p.hp].every(isN) || !['f', 'm'].includes(p.sex)) delete p.b0;
       if (!Array.isArray(p.tale) || !p.tale.every(q => q && typeof q.x === 'string' && isN(q.t))) p.tale = [];
       if (p.preg && !(isN(p.preg.due) && isN(p.preg.n))) p.preg = null;
@@ -269,6 +289,8 @@ function openSave2(text) {
     if (s.eggs && !(Array.isArray(s.eggs) && s.eggs.length < 60 && s.eggs.every(e => e && [e.x, e.y, e.t].every(isN))))
       delete s.eggs;
     for (const e of [...(s.events || []), ...(s.recur || [])]) if (!int(e.id) || !Object.hasOwn(LOOKS, e.card?.look)) bad();
+    // the next free number for a new person or thing
+    if (!int(s.nid) || s.nid < 1 || s.nid > 1e9) s.nid = 1 + Math.max(0, ...[...s.cits, ...s.objs, ...s.laws].map(q => (int(q.id) ? q.id : 0)));
     try {
       const k = new Sim(JSON.parse(JSON.stringify(s)));
       for (let i = 0; i < 60; i++) k.step();

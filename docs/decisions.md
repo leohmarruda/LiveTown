@@ -187,3 +187,9 @@
 - **Decision:** in towns laid out in neighbourhoods, illness spreads and kills at 0.15 of the usual rate, fire starts and jumps at 0.15, and each night homes and the common store are topped up with food
 - **Later:** return to the usual rules if a large town can be made to keep itself
 - **To undo:** Easy
+
+## ADR-028: Host on Vercel
+- **Date:** 2026-12-31
+- **Status:** approved (Leo); prepared, not deployed
+- **Decision:** a static site built into `dist/`. No Claude on it for now: that would need a server function holding a key, with a limit on use (spec §13 and §14)
+- **To undo:** Easy

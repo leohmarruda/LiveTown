@@ -4,7 +4,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = import.meta.dirname,
+// `node serve.js dist` serves what will be uploaded
+const root = path.resolve(import.meta.dirname, process.argv[2] || '.'),
   port = Number(process.env.PORT) || 8080,
   TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 

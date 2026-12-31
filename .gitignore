@@ -6,3 +6,5 @@ node_modules/
 # packaged copies and system files
 *.zip
 Thumbs.db
+# what gets uploaded, made by publish.js
+dist/

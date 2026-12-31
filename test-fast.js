@@ -65,5 +65,43 @@ const town = (seed, days) => {
   ok(L.normWorld({ ...L.DEFAULT, pop: 100 }).pop === 100, 'a town card may ask for 100 people');
   ok(s.s.objs.filter(o => o.card.home).length === Math.ceil(100 / 3), 'every home of a large town is built');
 }
+{
+  // damaged files that once opened and then broke the game
+  const good = town(3, 2);
+  const text = L.writeSave({ sims: [good.s], cur: 0, sel: null });
+  const damage = {
+    'no resources on the card': s => delete s.card.res,
+    'stores replaced': s => (s.res = ['x']),
+    'work places replaced': s => (s.spots = 'x'),
+    'a thing without a name': s => delete s.objs[0].card.name,
+    'use counts replaced': s => (s.objs[0].uses = 'x'),
+    'a memory without words': s => s.cits[0].mem.push({ t: 1, text: null, w: 1 }),
+    'an order that is text': s => (s.cits[0].order = ''),
+    'grievances that are text': s => (s.cits[0].grief = 'x'),
+    'a pet bound for nowhere': s => s.pets?.[0] && (s.pets[0].go = { a: 1 }),
+    'a pet living far off the map': s => s.pets?.[0] && (s.pets[0].hy = -1e300),
+    'a pet tally that is a number': s => (s.hadPets = -1),
+    'stores far below nothing': s => (s.res.metal = -1e300),
+    'a feeling that is not a number': s => (s.cits[0].feel = { sad: {} }),
+    'a broken next number': s => (s.nid = 1.5)
+  };
+  for (const [what, hurt] of Object.entries(damage)) {
+    const d = JSON.parse(text);
+    hurt(d.sims[0]);
+    let opened;
+    try {
+      opened = L.openSave(JSON.stringify(d));
+    } catch {
+      continue; // refusing the file is fine
+    }
+    try {
+      const m = new Sim(opened.sims[0]);
+      for (let i = 0; i < 2 * L.DAY; i++) m.step();
+      L.openSave(L.writeSave({ sims: [m.s], cur: 0, sel: null }));
+    } catch (e) {
+      ok(false, what + ': ' + e.message);
+    }
+  }
+}
 console.log(bad ? bad + ' failures' : 'all ok');
 process.exitCode = bad ? 1 : 0;

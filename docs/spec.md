@@ -66,7 +66,7 @@ Unchanged: layers `engine/`, `view/`, `app/`, plain JavaScript modules without a
 | Library entry | a parametric recipe that returns a card; themed collections | the code; the player's own in the browser (`library.md`, planned) |
 
 ## 7. Hosting
-A static page: the demo on claude.ai, or a copy served on one's own computer with `node serve.js`. No server, no accounts. Claude calls use the visitor's own usage, or a key in a local copy.
+A static page: the demo on claude.ai, or a copy served on one's own computer with `node serve.js`; a public copy on Vercel is prepared (ADR-028). No server, no accounts. Claude calls use the visitor's own usage, or a key in a local copy.
 
 # C. How it is organised
 
@@ -150,7 +150,7 @@ Until strangers are invited, less than the Standard tier asks: a message to the 
 ## 16. Roadmap
 | Phase | Goal | Can start when | Done when |
 |---|---|---|---|
-| 1. Safety net | changes are checked quickly | now | linter, fast tests (done), remote, hostile save files tried |
+| 1. Safety net | changes are checked quickly | now | linter, fast tests, hostile save files tried (all done); remote |
 | 2. Item contract | the four powers work as items, with undo | Phase 1; B6 accepted | removing an item ends its powers; 20 requests run |
 | 3. Make and place | a player makes an item and puts it somewhere; library steps 1 to 3 | wireframes approved | Leo does it without help |
 | 4. Friends | three friends try it, in their language | Phase 3; Portuguese for new screens | success definition measured |

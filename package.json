@@ -10,6 +10,7 @@
     "start": "node serve.js",
     "lint": "eslint .",
     "test": "node test.js",
-    "test:fast": "eslint . && node test-fast.js"
+    "test:fast": "eslint . && node test-fast.js",
+    "build": "node publish.js"
   }
 }

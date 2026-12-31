@@ -176,7 +176,7 @@ let dl = null;
     dl = null;
   }
 })();
-/* A town as a file. On claude.ai the page has to ask for a download; a copy on your own computer can simply save it. */
+/* A town as a file. On claude.ai the page has to ask for a download; anywhere else the browser simply saves it. */
 const fileName = s =>
   `${(
     s.card.name
@@ -188,7 +188,7 @@ const fileName = s =>
 async function download() {
   const filename = fileName(S().s),
     data = L.writeSave(pack());
-  if (!dl && !App.LOCAL)
+  if (!dl && !App.LOCAL && window.claude)
     return App.idle(
       'Files cannot be saved in this view. Open the page in Claude, signed in, and try again. Your town is still kept in this browser.'
     );

@@ -49,3 +49,12 @@ Before undoing an update, make sure that towns saved since then still open in th
 - **Why it was not caught:** no check drew a town while a vendor left, and no linter was in use.
 - **Done:** corrected; one failing detail no longer stops the view; a test looks for this exact mistake.
 - **Still to do:** `dev-plan.md`, tasks 1.2, 1.3 and 1.5.
+
+## Putting it on a server
+1. `npm run test:fast`, then `npm run build`.
+2. `node serve.js dist` and look at http://localhost:8080.
+3. The host is Vercel; `vercel.json` tells it to run `publish.js` and serve `dist/`. Either:
+   - connect the GitHub repository to a Vercel project, so each push to the main branch goes live; or
+   - from this folder, `npx vercel` for a trial address, then `npx vercel --prod`. Both ask you to sign in.
+
+On such a site there is no Claude: built-in rules answer. Towns are kept in each visitor's browser and can be saved as files. The page loads Three.js from jsdelivr and fonts from Google, so those two services see each visitor's address.

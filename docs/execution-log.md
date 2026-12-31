@@ -244,3 +244,8 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - With natural rules, three towns fell from 100 to 29 to 34 people within 30 days: winter epidemics, fires, hunger.
 - With ADR-027: 98 to 99 people after 30 days, mood 70 to 76, about 14 ms a step. Towns of 24 or fewer have the same histories as before.
 - "Crowd" is on the new-town screen. Drawing a crowd town on Intel Iris Xe: 55 frames a second, about 10 ms a frame, with gaps up to 50 ms.
+
+## 2026-12-31: hostile save files
+- About 8,600 good saves, each with one field damaged, were opened and run for two days. 13 kinds of damaged file were accepted and then crashed the game, or saved a town that could not be reopened. All are fixed and in `test-fast.js`.
+- A file with script in every free text was opened in the page: no element was injected, nothing ran, no errors.
+- Not tried: files with several fields damaged at once, or very large but well-formed files.

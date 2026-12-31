@@ -38,7 +38,7 @@ function menu(open) {
     item(
       'data-d="key"',
       'API key',
-      App.LOCAL ? (AI.key ? 'In use' : 'Connect this copy to Claude') : 'Only for a copy on your computer'
+      App.LOCAL ? (AI.key ? 'In use' : 'Connect this copy to Claude') : window.claude ? 'Only for a copy on your computer' : 'Claude is not set up here'
     ) +
     `<p class="sm ${App.kept?.error || App.kept?.away ? 'bad' : 'mut'}">${kept()}</p>`;
   const right = $('newb').getBoundingClientRect().right < 300; // open toward the side that has room
@@ -50,7 +50,9 @@ function menu(open) {
 function keyDlg(msg) {
   const head = '<h2 id="dh">API key</h2>',
     close = '<button data-d="close" type="button">Close</button>';
-  $('dbody').innerHTML = !App.LOCAL
+  $('dbody').innerHTML = !App.LOCAL && !window.claude
+    ? `${head}<p>This site has no Claude yet, so built-in rules make things, characters and events from your words.</p><p>Never type an API key into a page on the web.</p>${close}`
+    : !App.LOCAL
     ? `${head}<p>You do not need a key here. On claude.ai the town uses Claude through your own account.</p><p>A key is only for a copy of LiveTown that runs on your own computer. Open this same menu there to enter it. Never type an API key into a page on the web.</p>${close}`
     : `${head}<p>The key goes from this computer straight to Anthropic, and every idea, thought or order that Claude answers is charged to it. It is never written into saved towns.</p>
         <form id="keyf"><label for="k-key">Anthropic API key</label><input id="k-key" type="password" autocomplete="off" spellcheck="false" placeholder="${AI.key ? 'A key is in use. Enter another to replace it.' : 'sk-ant-…'}">
