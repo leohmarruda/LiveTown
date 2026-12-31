@@ -139,3 +139,29 @@
 - **By:** Leo (2026-12-30), on Claude's proposal. The decision of framework §1.8
 - **Decision:** Proceed with the game. Before the rule system is built, test B6: ten rule requests, each expressed in building blocks on paper, judged by Leo.
 - **To undo:** Easy
+
+## ADR-021: Order of the modules
+- **By:** Leo (2026-12-30), on Claude's proposal
+- **Decision:** Items first, as the frame the others sit on; then qualities and skills; body; truth and secrets; buildings, with build mode; terrain last. Taken from `idea-list.md`.
+- **Rationale:** How many ideas need a module, and what it looks likely to cost. The costs are a judgement, not an estimate from the code.
+- **To undo:** Easy
+- **Consequences:** An order for planning. Nothing here is approved to be built.
+
+## ADR-022: The specification is approved
+- **By:** Leo (2026-12-30)
+- **Decision:** `spec.md` as drafted: its scope, the item contract and the roadmap. With it, the split of B6: powers are written in code, and players and the AI combine how they are got, passed on and ended.
+- **To undo:** Easy before Phase 2, Costly once towns are saved with items
+- **Still open:** B1 and B5 are neither tested nor accepted as untested.
+
+## ADR-023: An asset library of parametric recipes
+- **Date:** 2026-12-30
+- **Status:** the library, parameters and themed collections asked for by Leo; the design is proposed
+- **Decision:** `library.md`. A recipe returns a card; 3D meshes are the source and flat pictures are derived from them; styles begin as filters; no second renderer
+- **To undo:** Easy now, Costly once players have saved collections
+
+## ADR-024: Keep the stack
+- **Date:** 2026-12-30
+- **Status:** proposed
+- **Decision:** plain JavaScript and Three.js, no rewrite. Next steps, when wanted: type checking of the JavaScript as it is (`tsc --checkJs`), and ES modules when Three.js is upgraded (its classic script files were deprecated in r150 and later removed)
+- **Not chosen:** Godot or Unity (sharing through a link gets harder); another web 3D library (no clear gain); TypeScript (needs a build step)
+- **To undo:** Easy

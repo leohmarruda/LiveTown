@@ -2573,3 +2573,4 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   ok(big.rule.then[0].by === 50, 'an amount is held inside what its theme allows');
 }
 console.log(bad ? bad + ' failures' : 'all ok');
+process.exitCode = bad ? 1 : 0;

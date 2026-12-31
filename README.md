@@ -24,7 +24,9 @@ To let Claude design things in this copy, open the menu (three lines, top right)
 | [`framework-review.md`](docs/framework-review.md) | What the development framework asks for that is missing |
 | [`references.md`](docs/references.md) | Similar projects, for comparison and ideas |
 | [`build-mode.md`](docs/build-mode.md) | Plan for placing and moving things directly. Not built |
+| [`library.md`](docs/library.md) | Plan for a library of parametric models and themed collections. Not built |
 | [`rule-requests.md`](docs/rule-requests.md) | Ten rule requests that test what the blocks can express |
+| [`idea-list.md`](docs/idea-list.md) | Ideas for things to make, and the modules they need |
 | [`prompts/`](docs/prompts/) | Prompts for working on the project with an AI |
 | [`generative-society-game-brief.md`](docs/generative-society-game-brief.md) | The first brief |
 
@@ -53,6 +55,6 @@ The files load in the order given in `index.html`; `engine/index.js` repeats the
 **Add a file.** List it in `index.html` and in `engine/index.js`, in the same place. Start from the first and last lines of `engine/town/dispose.js`.
 
 ## Test
-`node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
+`node test-fast.js` checks the basics in a few seconds. `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
 
 It needs Node.js and nothing else, and covers the simulation. Drawing and the panel have to be looked at in a browser.

@@ -209,3 +209,10 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - The same seed gave the same history; coins were conserved over 5 to 6 days in 6 worlds.
 - 48 of 50 rule-based inventions passed the checks first time.
 - The interface was tested in Chrome at 1280 and 400 px with a simulated Claude reply, including one failed design that was repaired.
+
+## 2026-12-30: five structural fixes
+- A failing test run now sets a failing exit code.
+- Two themes, or two drawing files, defining the same method is now an error at load.
+- Festival decorations are `fest.deco`, so `items` is free for the item contract; old saves are converted.
+- A first text catalogue in English and Portuguese (`app/text.js`), used by the rules box only. Rule names and descriptions are still English, and there is no language switch on screen yet.
+- `test-fast.js`, about 2 seconds.

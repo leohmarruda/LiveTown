@@ -1,0 +1,58 @@
+/* The quick checks, for use while working. Run: node test-fast.js. They do not replace test.js, which covers far more. */
+const L = require('./engine/index.js'),
+  { Sim } = L,
+  fs = require('fs');
+let bad = 0;
+const ok = (c, m) => {
+  if (!c) {
+    bad++;
+    console.log('FAIL', m);
+  }
+};
+const town = (seed, days) => {
+  const s = Sim.create(L.normWorld(L.DEFAULT), seed);
+  for (let i = 0; i < days * L.DAY; i++) s.step();
+  return s;
+};
+
+{
+  const page = [...fs.readFileSync(__dirname + '/index.html', 'utf8').matchAll(/src="engine\/([\w/]+)\.js"/g)].map(m => m[1]),
+    node = fs.readFileSync(__dirname + '/engine/index.js', 'utf8').match(/`([^`]+)`/)[1].trim().split(/\s+/);
+  ok(page.join() === node.join(), 'engine file lists differ');
+  let threw = false;
+  try {
+    L.mixin(
+      class {
+        step() {}
+      }
+    );
+  } catch {
+    threw = true;
+  }
+  ok(threw, 'a method defined twice is refused');
+}
+{
+  const coins = Sim.create(L.normWorld(L.DEFAULT), 5).coins(),
+    a = town(5, 3),
+    b = town(5, 3);
+  ok(JSON.stringify(a.s) === JSON.stringify(b.s), 'same seed, same history');
+  ok(Math.abs(a.coins() - coins) < 1e-6, 'coins are moved, never made');
+  const d = L.openSave(L.writeSave({ sims: [a.s], cur: 0, sel: null }));
+  ok(d.sims[0].cits.length === a.s.cits.length, 'a saved town opens');
+}
+{
+  const m = Sim.create(L.normWorld(L.DEFAULT), 4);
+  ok(m.addStarterRules() === 4, 'four ready-made rules');
+  for (let i = 0; i < 4 * L.DAY; i++) m.step();
+  ok(m.s.rules.some(r => r.total > 0), 'rules act');
+  ok(!L.checkRule({ name: 'x', when: 'used', then: [{ do: 'explode' }] }).rule, 'an unknown behaviour is refused');
+}
+{
+  // a town saved when festival decorations were called items
+  const s = town(2, 1).s;
+  s.fest = { st: 'wait', t: s.t + 99, n: 0, items: [['post', 1, 1]].map(([k, x, y]) => ({ k, x, y })) };
+  L.checkArts(s);
+  ok(s.fest?.deco?.length === 1 && !s.fest.items, 'old decorations are kept');
+}
+console.log(bad ? bad + ' failures' : 'all ok');
+process.exitCode = bad ? 1 : 0;

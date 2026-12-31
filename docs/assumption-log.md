@@ -21,6 +21,10 @@
 
 **Leo, after playing (2026-12-30):** amusing, a little funny. Missing: direct control over building the town, as most sim games give. One player, the project's owner, so B1 is not yet tested.
 
+**B6, paper test (2026-12-30).** On Leo's 11 wishes (`rule-requests.md`), how a thing is got, passed on and ended combines freely; new powers have to be written in code. Not marked Valid or Invalid until Leo accepts that split.
+
+**B6 (2026-12-30).** Leo approved the split with the specification (ADR-022): powers are written in code and the rest is combined.
+
 ## Known risks
 The project is now on the Standard tier, so each is to become a decision and a task in the specification.
 

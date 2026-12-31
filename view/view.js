@@ -1277,6 +1277,9 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
   Object.assign(V, { View });
   V.mixin = C => {
     for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(C.prototype)))
-      if (k !== 'constructor') Object.defineProperty(View.prototype, k, d);
+      if (k !== 'constructor') {
+        if (Object.hasOwn(View.prototype, k)) throw new Error(`two drawing files define ${k}`);
+        Object.defineProperty(View.prototype, k, d);
+      }
   };
 })();

@@ -631,6 +631,9 @@
   /* Other files add methods to Sim. Getters are copied as getters. */
   L.mixin = C => {
     for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(C.prototype)))
-      if (k !== 'constructor') Object.defineProperty(Sim.prototype, k, d);
+      if (k !== 'constructor') {
+        if (Object.hasOwn(Sim.prototype, k)) throw new Error(`two themes define ${k}`);
+        Object.defineProperty(Sim.prototype, k, d);
+      }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

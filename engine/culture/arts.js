@@ -258,7 +258,7 @@
         st: 'wait',
         t,
         n: 0,
-        items: [
+        deco: [
           ['post', m - 2, m - 2],
           ['post', m + 3, m - 2],
           ['post', m + 3, m + 3],
@@ -280,14 +280,14 @@
         F = s.fest;
       for (const c of s.cits) if (c.hands && !['setdeco', 'storedeco', 'bring', 'sell'].includes(c.act?.act)) c.hands = null;
       if (!F) return;
-      const up = F.items.filter(i => i.up).length,
+      const up = F.deco.filter(i => i.up).length,
         went = s.t - F.t;
       if (F.st === 'wait' && went >= 0) {
         F.st = 'prepare';
         F.t = s.t;
         this.log('event', 'A festival is coming today. People bring decorations to the square.');
         this.free();
-      } else if (F.st === 'prepare' && (up === F.items.length || went > 84 || (went > 54 && up > 8))) {
+      } else if (F.st === 'prepare' && (up === F.deco.length || went > 84 || (went > 54 && up > 8))) {
         if (up < 4) {
           F.st = 'clear';
           F.t = s.t;
@@ -381,7 +381,7 @@
             label: 'Dancing in the square',
             why: 'It is a festival'
           });
-        const tb = F.items.filter(i => i.up && ['table', 'cake'].includes(i.k));
+        const tb = F.deco.filter(i => i.up && ['table', 'cake'].includes(i.k));
         if (tb.length && s.res.food >= 1) {
           const q = this.one(tb);
           push({
@@ -401,7 +401,7 @@
       if (!home) return;
       const base = 34 - gloom - (T('lazy') ? 12 : 0) + (T('kind') || T('sociable') ? 3 : 0);
       if (F.st === 'prepare') {
-        const i = F.items.findIndex((q, i) => !q.up && !taken(i));
+        const i = F.deco.findIndex((q, i) => !q.up && !taken(i));
         if (i >= 0)
           push({
             act: 'fetchdeco',
@@ -410,12 +410,12 @@
             x: home.x,
             y: home.y,
             score: base - D(home) * 0.15,
-            label: `Fetch ${DECO[F.items[i].k]} for the festival`,
+            label: `Fetch ${DECO[F.deco[i].k]} for the festival`,
             why: 'The square needs decorating'
           });
       }
       if (F.st === 'clear') {
-        const L1 = F.items
+        const L1 = F.deco
           .map((q, i) => [q, i])
           .filter(([q, i]) => q.up && !taken(i))
           .sort((a, b) => D(a[0]) - D(b[0]))[0];
@@ -434,7 +434,7 @@
     festFinish(c, a) {
       const s = this.s,
         F = s.fest,
-        q = F?.items[a.cs],
+        q = F?.deco[a.cs],
         go = o => {
           if (!this.start(c, o)) {
             c.act = null;
@@ -549,14 +549,18 @@
   L.checkArts = s => {
     const n = v => typeof v === 'number',
       F = s.fest;
+    if (F?.items && !F.deco) {
+      F.deco = F.items; // towns saved when decorations were called items
+      delete F.items;
+    }
     if (
       F &&
       !(
         ['wait', 'prepare', 'party', 'clear'].includes(F.st) &&
         n(F.t) &&
-        Array.isArray(F.items) &&
-        F.items.length < 30 &&
-        F.items.every(i => i && Object.prototype.hasOwnProperty.call(DECO, i.k) && n(i.x) && n(i.y)) &&
+        Array.isArray(F.deco) &&
+        F.deco.length < 30 &&
+        F.deco.every(i => i && Object.prototype.hasOwnProperty.call(DECO, i.k) && n(i.x) && n(i.y)) &&
         (F.st !== 'party' || Array.isArray(F.who))
       )
     )
