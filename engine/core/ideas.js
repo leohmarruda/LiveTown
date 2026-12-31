@@ -401,12 +401,25 @@ const VERBS = {
   chat: 'talk,chat,speak,befriend,visit,converse,fale',
   go: 'go,walk,run,move,come,travel,leave,vá,ande,corra'
 };
-function ruleOrder(sim, c, text) {
-  // reads an order without Claude
-  return String(text)
+/* One order can name several things, one after another. */
+const orderParts = text =>
+  String(text)
     .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
     .filter(x => x.trim())
-    .slice(0, 4)
+    .slice(0, 4);
+/* A theme reads the parts it knows. `read` gives a step or nothing; what it does not know goes to those before it. */
+const orderRule = read => {
+  const next = L.ruleOrder;
+  L.ruleOrder = (sim, c, text) => {
+    const parts = orderParts(text),
+      own = parts.map(t => read(sim, c, t));
+    if (!own.some(Boolean)) return next(sim, c, text);
+    return parts.flatMap((t, i) => own[i] || next(sim, c, t));
+  };
+};
+function ruleOrder(sim, c, text) {
+  // reads an order without Claude
+  return orderParts(text)
     .map(t => {
       const T = sim.find(t, c),
         target = T?.person?.name || T?.object?.card.name || '',
@@ -807,6 +820,7 @@ Object.assign(L, {
   eventOf,
   ruleEvent,
   ruleOrder,
+  orderRule,
   rideOf,
   petOf,
   checkPet,

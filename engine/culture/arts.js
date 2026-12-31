@@ -512,19 +512,10 @@ const ASK = [
   ['sculpt', /\b(sculpt|sculpture|carve|esculpa|esculpir)\b/i]
 ];
 L.ORDERS.push(...ART);
-const rule = L.ruleOrder;
-L.ruleOrder = (sim, c, text) => {
-  const parts = String(text)
-      .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
-      .filter(x => x.trim())
-      .slice(0, 4),
-    hit = t => ASK.find(a => a[1].test(t));
-  if (!parts.some(hit)) return rule(sim, c, text);
-  return parts.flatMap(t => {
-    const k = hit(t);
-    return k ? [{ act: k[0], target: '', what: t }] : rule(sim, c, t);
-  });
-};
+L.orderRule((sim, c, t) => {
+  const k = ASK.find(a => a[1].test(t));
+  return k && { act: k[0], target: '', what: t };
+});
 const resolve = Sim.prototype.resolve;
 Sim.prototype.resolve = function (c, st) {
   if (!ART.includes(st.act)) return resolve.call(this, c, st);

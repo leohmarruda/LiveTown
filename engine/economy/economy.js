@@ -738,19 +738,10 @@ const ASK = [
   ['shop', /\b(shop|shopping|buy (some )?(food|wood|firewood|groceries)|go to the market|compras|comprar)\b/i]
 ];
 L.ORDERS.push('sell', 'shop');
-const rule = L.ruleOrder;
-L.ruleOrder = (sim, c, text) => {
-  const P = String(text)
-      .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
-      .filter(x => x.trim())
-      .slice(0, 4),
-    hit = t => !/vendor|vendedor/i.test(t) && ASK.find(a => a[1].test(t));
-  if (!P.some(hit)) return rule(sim, c, text);
-  return P.flatMap(t => {
-    const k = hit(t);
-    return k ? [{ act: k[0], target: '' }] : rule(sim, c, t);
-  });
-};
+L.orderRule((sim, c, t) => {
+  const k = !/vendor|vendedor/i.test(t) && ASK.find(a => a[1].test(t));
+  return k && { act: k[0], target: '' };
+});
 const resolve = Sim.prototype.resolve;
 Sim.prototype.resolve = function (c, st) {
   if (!['sell', 'shop'].includes(st.act)) return resolve.call(this, c, st);

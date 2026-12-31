@@ -164,21 +164,12 @@ const ASK =
     /\b(throw away|throw out|get rid of|dispose of|take down|take apart|dismantle|demolish|tear down|knock down|scrap|remove|discard|jogue fora|jogar fora|joga fora|livre-se d\w+|desmonte|desmontar|demola|demolir|remova|remover|derrube|derrubar)\b/i,
   TREE = /\b(trees?|árvores?|bush|arbusto)\b/i;
 L.ORDERS.push('discard');
-const rule = L.ruleOrder;
-L.ruleOrder = (sim, c, text) => {
-  const P = String(text)
-      .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
-      .filter(x => x.trim())
-      .slice(0, 4),
-    hit = t => ASK.test(t) && !TREE.test(t) && !/\b(clothes|shirt|roupas?)\b/i.test(t);
-  if (!P.some(hit)) return rule(sim, c, text);
-  return P.flatMap(t => {
-    if (!hit(t)) return rule(sim, c, t);
-    const r = veh(sim, t, c),
-      o = sim.find(t, c)?.object;
-    return [{ act: 'discard', target: o ? o.card.name : r ? r.name : '' }];
-  });
-};
+L.orderRule((sim, c, t) => {
+  if (!ASK.test(t) || TREE.test(t) || /\b(clothes|shirt|roupas?)\b/i.test(t)) return;
+  const r = veh(sim, t, c),
+    o = sim.find(t, c)?.object;
+  return { act: 'discard', target: o ? o.card.name : r ? r.name : '' };
+});
 const KIND = {
   horse: /\b(horse|cavalo)\b/i,
   wagon: /\b(wagon|cart|carroça)\b/i,

@@ -343,16 +343,7 @@ Object.assign(Sim.prototype, {
 });
 const WORD = /\b(cut|chop|fell|corte|cortar|derrube)\b.*\b(tree|trees|wood|bush|árvore|lenha|madeira)\b/i;
 L.ORDERS.push('chop');
-const rule = L.ruleOrder;
-L.ruleOrder = (sim, c, text) => {
-  const P = String(text)
-    .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
-    .filter(x => x.trim())
-    .slice(0, 4);
-  return P.some(t => WORD.test(t))
-    ? P.flatMap(t => (WORD.test(t) ? [{ act: 'chop', target: '' }] : rule(sim, c, t)))
-    : rule(sim, c, text);
-};
+L.orderRule((sim, c, t) => WORD.test(t) && { act: 'chop', target: '' });
 const resolve = Sim.prototype.resolve;
 Sim.prototype.resolve = function (c, st) {
   if (st.act !== 'chop') return resolve.call(this, c, st);

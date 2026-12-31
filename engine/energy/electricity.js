@@ -589,18 +589,10 @@ const ASK = [
   ['fixline', /(fix|repair|mend|restore|consert\w*|arrum\w*).*(line|pole|power|electric|poste|luz|energia)/i]
 ];
 L.ORDERS.push(...ASK.map(a => a[0]));
-const rule = L.ruleOrder;
-L.ruleOrder = (sim, c, text) => {
-  const parts = String(text)
-    .split(/\s*(?:,|;|\.)?\s+(?:and then|then|and|depois|e então|e)\s+|\s*[;.]\s+/i)
-    .filter(x => x.trim())
-    .slice(0, 4);
-  if (!parts.some(t => ASK.some(a => a[1].test(t)))) return rule(sim, c, text);
-  return parts.flatMap(t => {
-    const k = ASK.find(a => a[1].test(t));
-    return k ? [{ act: k[0], target: '' }] : rule(sim, c, t);
-  });
-};
+L.orderRule((sim, c, t) => {
+  const k = ASK.find(a => a[1].test(t));
+  return k && { act: k[0], target: '' };
+});
 const resolve = Sim.prototype.resolve;
 Sim.prototype.resolve = function (c, st) {
   const k = st.act;
