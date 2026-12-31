@@ -92,7 +92,7 @@ Object.assign(Sim.prototype, {
       });
     }
     s.trees0 = s.decor.filter(d => d.k === 'tree').length;
-    s.floraV = 1;
+    this.floraV = 1; // tells the view to redraw; not saved
   },
   room(i) {
     // could a tree stand on this tile without closing a way, crowding a house or a road?
@@ -169,7 +169,7 @@ Object.assign(Sim.prototype, {
         ch = 1;
       }
     } // seeds on the wind, so the ground is never bare for good
-    if (ch) s.floraV = (s.floraV || 0) + 1;
+    if (ch) this.floraV = (this.floraV || 0) + 1;
     // trees: saplings grow for four days before they block the way
     let re = 0;
     s.decor = s.decor.filter(d => {
@@ -334,7 +334,7 @@ Object.assign(Sim.prototype, {
       const b = s.flora?.find(p => p.k === 'bush' && this.plantAge(p) > 5 && Math.hypot(p.x - c.x, p.y - c.y) < 3);
       if (b && this.rnd() < 0.4) {
         s.flora = s.flora.filter(p => p !== b);
-        s.floraV++;
+        this.floraV = (this.floraV || 0) + 1;
         this.yieldTo(c, 'wood', 1);
       }
     }

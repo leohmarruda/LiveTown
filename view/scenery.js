@@ -151,8 +151,8 @@ V.mixin(
         this.flS = s;
         this.flV = null;
       }
-      if (!s.flora || (this.flV === s.floraV && s.t - this.flT < 60 && this.flC === Math.round((s.sky.cover || 0) * 4))) return;
-      this.flV = s.floraV;
+      if (!s.flora || (this.flV === this.sim.floraV && s.t - this.flT < 60 && this.flC === Math.round((s.sky.cover || 0) * 4))) return;
+      this.flV = this.sim.floraV;
       this.flT = s.t;
       this.flC = Math.round((s.sky.cover || 0) * 4);
       const p = this.pal,
