@@ -6,6 +6,6 @@ const root = import.meta.dirname,
   out = path.join(root, 'dist');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
-for (const f of ['index.html', 'style.css', 'app', 'engine', 'view'])
+for (const f of ['index.html', 'style.css', 'app', 'engine', 'view', 'vendor'])
   fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 console.log('dist/ is ready');

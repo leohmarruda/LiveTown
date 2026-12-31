@@ -249,3 +249,8 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - About 8,600 good saves, each with one field damaged, were opened and run for two days. 13 kinds of damaged file were accepted and then crashed the game, or saved a town that could not be reopened. All are fixed and in `test-fast.js`.
 - A file with script in every free text was opened in the page: no element was injected, nothing ran, no errors.
 - Not tried: files with several fields damaged at once, or very large but well-formed files.
+
+## 2026-12-31: AI connection and trial
+- Checked in a headless browser with stand-in replies for all four companies: each is reached with its own shape of request, and a wrong trial code is refused.
+- Not checked with real keys: whether DeepSeek and other models write usable town cards, ideas and orders.
+- OpenAI has no default model; the player types its name.

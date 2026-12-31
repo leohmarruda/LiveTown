@@ -193,3 +193,11 @@
 - **Status:** approved (Leo); prepared, not deployed
 - **Decision:** a static site built into `dist/`. No Claude on it for now: that would need a server function holding a key, with a limit on use (spec §13 and §14)
 - **To undo:** Easy
+
+## ADR-029: Players bring a key; a trial runs on the owner's
+- **Date:** 2026-12-31
+- **Status:** approved (Leo)
+- **Decision:** a player picks Claude, OpenAI or OpenRouter and gives their own key, which goes from the browser to that company. The free trial goes through `api/ai.js` to DeepSeek with Leo's key, behind an access code, with limits on request and reply. Three.js is now kept in `vendor/`, so no other company's script runs on a page that holds keys
+- **Not used:** `../llmcall`, which is Python; the game calls from the browser
+- **Risk accepted:** anyone with the code can use the trial for other requests; the prepaid balance bounds the loss
+- **To undo:** Easy

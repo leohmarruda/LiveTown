@@ -57,4 +57,6 @@ Before undoing an update, make sure that towns saved since then still open in th
    - connect the GitHub repository to a Vercel project, so each push to the main branch goes live; or
    - from this folder, `npx vercel` for a trial address, then `npx vercel --prod`. Both ask you to sign in.
 
-On such a site there is no Claude: built-in rules answer. Towns are kept in each visitor's browser and can be saved as files. The page loads Three.js from jsdelivr and fonts from Google, so those two services see each visitor's address.
+On such a site, built-in rules answer until a player connects their own key (Claude, OpenAI or OpenRouter) or enters the trial code.
+
+**The free trial.** In the Vercel project, under Settings, Environment Variables, add `DEEPSEEK_API_KEY` (your key) and `TRIAL_CODE` (a long word you give to friends), then redeploy. Without both, the trial is off. Keep only a small prepaid balance on the DeepSeek account: that is the real limit on spending. To shut the trial off, or if the code spreads, change or delete `TRIAL_CODE` and redeploy. Towns are kept in each visitor's browser and can be saved as files. The page loads Three.js from jsdelivr and fonts from Google, so those two services see each visitor's address.

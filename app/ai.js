@@ -7,23 +7,45 @@ const set = s => {
   AI.state = s;
   AI.onState && AI.onState();
 };
-/* On claude.ai, Claude comes with the page. A copy on your own computer can use an Anthropic API key instead. */
-const LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname),
-  KEPT = 'livetown-key';
-AI.MODELS = {
-  'claude-sonnet-5-6': 'Claude Sonnet 5.6',
-  'claude-opus-5-6': 'Claude Opus 5.6',
-  'claude-haiku-5-5': 'Claude Haiku 5.5'
+/* On claude.ai, Claude comes with the page. Anywhere else the player chooses who answers and gives their own key,
+   which goes from the browser straight to that company. The trial goes through our server (api/ai.js) with a code. */
+const KEPT = 'livetown-key';
+AI.PROVIDERS = {
+  anthropic: {
+    name: 'Claude (Anthropic)',
+    url: 'https://api.anthropic.com/v1/messages',
+    models: {
+      'claude-sonnet-5-6': 'Claude Sonnet 5.6',
+      'claude-opus-5-6': 'Claude Opus 5.6',
+      'claude-haiku-5-5': 'Claude Haiku 5.5'
+    }
+  },
+  openai: { name: 'ChatGPT (OpenAI)', url: 'https://api.openai.com/v1/chat/completions', model: '', cap: 'max_completion_tokens' },
+  openrouter: {
+    name: 'OpenRouter',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'deepseek/deepseek-v4.1-flash-1214',
+    suggest: ['deepseek/deepseek-v4.1-flash-1214', 'deepseek/deepseek-v4.1-flash-1017', 'anthropic/claude-sonnet-5.6'],
+    cap: 'max_tokens'
+  },
+  trial: { name: 'Free trial (access code)', url: '/api/ai' }
 };
 AI.key = null;
+AI.provider = 'anthropic';
 AI.model = 'claude-sonnet-5-6';
-AI.connect = (key, model, keep) => {
-  if (!LOCAL) return;
+const usable = (provider, model) => {
+  const P = AI.PROVIDERS[provider];
+  if (P.models) return P.models[model] ? model : Object.keys(P.models)[0];
+  return String(model || P.model || '').trim().slice(0, 100);
+};
+AI.connect = (provider, key, model, keep) => {
+  if (window.claude || !Object.hasOwn(AI.PROVIDERS, provider)) return;
   AI.key = key;
-  if (AI.MODELS[model]) AI.model = model;
+  AI.provider = provider;
+  AI.model = usable(provider, model);
   AI.fn = { json: direct };
   try {
-    if (keep) localStorage.setItem(KEPT, JSON.stringify({ key, model: AI.model }));
+    if (keep) localStorage.setItem(KEPT, JSON.stringify({ provider, key, model: AI.model }));
     else localStorage.removeItem(KEPT);
   } catch {}
   set('on');
@@ -35,33 +57,50 @@ AI.disconnect = () => {
   } catch {}
   set('off');
 };
+/* what to send to the chosen company */
+function request(prompt) {
+  const P = AI.PROVIDERS[AI.provider],
+    messages = [{ role: 'user', content: prompt }],
+    headers = { 'content-type': 'application/json' };
+  if (AI.provider === 'trial') return [P.url, headers, { code: AI.key, prompt }];
+  if (AI.provider === 'anthropic')
+    return [
+      P.url,
+      {
+        ...headers,
+        'x-api-key': AI.key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      { model: AI.model, max_tokens: 16000, stream: true, messages }
+    ];
+  return [P.url, { ...headers, authorization: `Bearer ${AI.key}` }, { model: AI.model, [P.cap]: 16000, stream: true, messages }];
+}
+/* one line of the reply as it arrives: Anthropic has one shape, the others share another */
+function piece(e) {
+  const c = e.choices?.[0];
+  return {
+    error: e.type === 'error' || !!e.error,
+    text: e.delta?.type === 'text_delta' ? e.delta.text : c?.delta?.content || '',
+    refused: e.delta?.stop_reason === 'refusal' || c?.finish_reason === 'content_filter'
+  };
+}
 async function direct(prompt, { signal, onText } = {}) {
   const fail = code => {
     throw { code };
   };
   let res;
+  const [url, headers, body] = request(prompt);
   try {
-    res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      signal,
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': AI.key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({ model: AI.model, max_tokens: 16000, stream: true, messages: [{ role: 'user', content: prompt }] })
-    });
+    res = await fetch(url, { method: 'POST', signal, headers, body: JSON.stringify(body) });
   } catch {
     fail(signal?.aborted ? 'cancelled' : 'unreachable');
   }
-  if (!res.ok)
-    fail(
-      { 401: 'bad_key', 403: 'bad_key', 402: 'no_credit', 404: 'no_model', 429: 'rate_limited' }[res.status] || 'unreachable'
-    );
+  const bad = { 401: 'bad_key', 403: 'bad_key', 402: 'no_credit', 404: 'no_model', 429: 'rate_limited' }[res.status];
+  if (!res.ok) fail(AI.provider === 'trial' && res.status === 404 ? 'unreachable' : bad || 'unreachable');
   let text = '',
     rest = '',
-    stop = '';
+    refused = false;
   const read = res.body.getReader(),
     dec = new TextDecoder();
   try {
@@ -72,13 +111,13 @@ async function direct(prompt, { signal, onText } = {}) {
       const lines = rest.split('\n');
       rest = lines.pop();
       for (const l of lines) {
-        if (!l.startsWith('data:')) continue;
-        const e = JSON.parse(l.slice(5));
-        if (e.type === 'error') fail('unreachable');
-        if (e.delta?.stop_reason) stop = e.delta.stop_reason;
-        if (e.delta?.type === 'text_delta') {
-          text += e.delta.text;
-          onText?.({ text, delta: e.delta.text });
+        if (!l.startsWith('data:') || l.includes('[DONE]')) continue;
+        const e = piece(JSON.parse(l.slice(5)));
+        if (e.error) fail('unreachable');
+        if (e.refused) refused = true;
+        if (e.text) {
+          text += e.text;
+          onText?.({ text, delta: e.text });
         }
       }
     }
@@ -86,7 +125,7 @@ async function direct(prompt, { signal, onText } = {}) {
     if (e?.code && typeof e.code === 'string') throw e;
     fail(signal?.aborted ? 'cancelled' : 'unreachable');
   }
-  if (stop === 'refusal') fail('refused');
+  if (refused) fail('refused');
   try {
     return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
   } catch {
@@ -99,10 +138,10 @@ async function direct(prompt, { signal, onText } = {}) {
   } catch {
     AI.fn = null;
   }
-  if (!AI.fn && LOCAL) {
+  if (!AI.fn && !window.claude) {
     try {
       const k = JSON.parse(localStorage.getItem(KEPT));
-      if (k?.key) return AI.connect(k.key, k.model, true);
+      if (k?.key) return AI.connect(k.provider || 'anthropic', k.key, k.model, true);
     } catch {}
   }
   set(AI.fn ? 'on' : 'off');
@@ -116,9 +155,9 @@ AI.why = e =>
     invalid_json: 'Claude’s answer could not be read',
     session_expired: 'Your sign-in has expired',
     cancelled: 'Stopped',
-    bad_key: 'The API key was not accepted',
+    bad_key: 'The key or access code was not accepted',
     no_credit: 'The API account has no credit left',
-    no_model: 'This key cannot use the chosen model'
+    no_model: 'This key cannot use the chosen model. Check its name'
   })[e?.code] || 'Claude could not be reached';
 async function ask(prompt, opt = {}) {
   if (!AI.fn) throw { code: 'not_granted' };

@@ -3,14 +3,30 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { POST } from './api/ai.js';
 
 // `node serve.js dist` serves what will be uploaded
 const root = path.resolve(import.meta.dirname, process.argv[2] || '.'),
   port = Number(process.env.PORT) || 8080,
   TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 
+/* the trial, as Vercel runs it: set DEEPSEEK_API_KEY and TRIAL_CODE before starting to try it here */
+async function trial(req, res) {
+  const parts = [];
+  let size = 0;
+  for await (const p of req) {
+    if ((size += p.length) > 2e5) return res.writeHead(413).end();
+    parts.push(p);
+  }
+  const out = await POST(new Request('http://localhost/api/ai', { method: 'POST', body: Buffer.concat(parts) }));
+  res.writeHead(out.status, Object.fromEntries(out.headers));
+  for await (const chunk of out.body || []) res.write(chunk);
+  res.end();
+}
+
 http
-  .createServer((req, res) => {
+  .createServer(async (req, res) => {
+    if (req.url === '/api/ai' && req.method === 'POST') return trial(req, res);
     let file = '';
     try {
       file = path.join(root, decodeURIComponent(req.url.split('?')[0]));

@@ -3,7 +3,7 @@
 A community game in the browser: a small town whose people live by their own needs, memories and laws, and which players and characters are to change using AI.
 
 ## Run it on your computer
-Run `node serve.js` and open http://localhost:8080. Opening `index.html` straight from disk no longer works, because browsers do not load JavaScript modules that way. The page needs the internet for the 3D library and the fonts. There is nothing to install or build.
+Run `node serve.js` and open http://localhost:8080. To have an AI write ideas, open the menu, choose AI connection and give a key for Claude, OpenAI or OpenRouter. Opening `index.html` straight from disk no longer works, because browsers do not load JavaScript modules that way. The page needs the internet for the 3D library and the fonts. There is nothing to install or build.
 
 To let Claude design things in this copy, open the menu (three lines, top right) and choose **API key**. The key is sent only to Anthropic, and what Claude answers is charged to it. Without a key, built-in rules do the work.
 

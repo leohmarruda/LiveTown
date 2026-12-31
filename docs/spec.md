@@ -134,7 +134,8 @@ A linter, a remote copy of the repository, and an API key for the request set. T
 |---|---|---|---|
 | A town file from someone else carries harmful data | script or breakage in the page | check every field, escape text, try to break it on purpose | Phase 1 |
 | A player's words steer the AI into unsuitable content | content the game should not show | the AI only picks from declared parts; names and lines pass the word filter; content limits are in the engine | Phase 2 |
-| An API key kept in a local copy is read by another user of that browser | someone else spends it | stored only if asked, never in town files | exists |
+| An API key kept in the browser is read by another user of it, or by a script on the page | someone else spends it | stored only if asked, never in town files; no other company's script on the page | exists |
+| The trial code spreads | the owner pays for strangers | size limits, small prepaid balance, change the code | exists |
 
 A friend's saved town can contain names and lines they typed. No data is collected by us.
 

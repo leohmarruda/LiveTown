@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/**', 'dist/**'] },
+  { ignores: ['node_modules/**', 'dist/**', 'vendor/**'] },
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
@@ -13,7 +13,7 @@ export default [
     }
   },
   { files: ['engine/**', 'view/**', 'app/**'], languageOptions: { globals: { ...globals.browser, THREE: 'readonly' } } },
-  { files: ['*.js', 'docs/**'], languageOptions: { globals: globals.node } },
+  { files: ['*.js', 'docs/**', 'api/**'], languageOptions: { globals: globals.node } },
   // the long test file counts things it does not always print
   { files: ['test.js'], rules: { 'no-unused-vars': 'off' } }
 ];
