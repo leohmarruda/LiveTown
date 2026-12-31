@@ -1,11 +1,15 @@
 # LiveTown
 
-A community game in the browser: a small town whose people live by their own needs, memories and laws, and which players and characters are to change using AI.
+A community game in the browser: a small town whose people live by their own needs, memories and laws, and which players and characters are to change using AI. From a handful of neighbours to a crowd of 100, each town runs on its own, can be saved as a file and shared with friends.
+
+![A winter town seen from above, with its people, houses and the town panel](docs/screenshot.png)
+
+Made by **Leo H M Arruda** ([leohmarruda.dev](https://leohmarruda.dev)), with Claude as a coding assistant. Plain JavaScript and Three.js, with no framework and no build step to play it locally.
 
 ## Run it on your computer
-Run `node serve.js` and open http://localhost:8080. To have an AI write ideas, open the menu, choose AI connection and give a key for Claude, OpenAI or OpenRouter. Opening `index.html` straight from disk no longer works, because browsers do not load JavaScript modules that way. The page needs the internet for the 3D library and the fonts. There is nothing to install or build.
+Run `node serve.js` and open http://localhost:8080. There is nothing to install. Opening `index.html` straight from disk does not work, because browsers do not load JavaScript modules that way. The fonts come from Google Fonts; everything else is in this repository.
 
-To let Claude design things in this copy, open the menu (three lines, top right) and choose **API key**. The key is sent only to Anthropic, and what Claude answers is charged to it. Without a key, built-in rules do the work.
+To have an AI write ideas, open the menu (three lines, top right), choose **AI connection** and give a key for Claude, OpenAI or OpenRouter. The key goes only to that company, and what it answers is charged to it. Without a key, built-in rules do the work.
 
 ## The documents
 | File | Holds |
@@ -58,3 +62,6 @@ The files are JavaScript modules. `engine/index.js` lists the engine's files in 
 `npm run test:fast` runs the linter and checks the basics in a few seconds (run `npm install` once first). `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.
 
 The tests need only Node.js; the linter is a development package. They cover the simulation. Drawing and the panel have to be looked at in a browser.
+
+## Licence
+[MIT](LICENSE), copyright 2026 Leo H M Arruda. `vendor/three.min.js` is Three.js, also MIT, by its own authors.

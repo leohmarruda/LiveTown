@@ -1,4 +1,6 @@
 {
+  "author": "Leo H M Arruda (https://leohmarruda.dev)",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "devDependencies": {

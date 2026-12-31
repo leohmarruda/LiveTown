@@ -194,7 +194,7 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 | Only women pregnant, animals, emotions, compass | Nonbinary citizens no longer conceive; feelings change choices and posture; four view directions (the brief says a fixed camera) | Visibly joyful 23% of the time, angry 10%, fearful 7%, sad 0.2% |
 | Collisions; download and upload | People avoid each other; saves are JSON and are checked before use | 0.02% of close pairs overlap |
 | Car stealing, running over, gender, smoother ground | Cars have owners; children and pregnant people are never run over | 40 of 40 orders carried out, 31 hit, 9 deaths |
-| Romance, marriage, sex, rape, pregnancy, babies | Sex off-screen, only when both adults want it. **Rape and any sexual coercion: declined by Claude, not built** | 61 marriages and 93 births in 24 towns over 25 days |
+| Romance, marriage, sex, rape, pregnancy, babies | Sex off-screen, only when both adults want it. **By design the game has no sexual coercion of any kind** | 61 marriages and 93 births in 24 towns over 25 days |
 | Transport and swimming | Horse, wagon, car, bike | 80 of 80 orders carried out |
 | Fights with fists, knives, guns | Health, weapons cost metal; no gore; children never fight | 40 ordered fights each: 0, 10 and 18 deaths |
 | People can kill each other | Death is permanent; the last three cannot be killed | 27 of 40 ordered attempts succeed |
