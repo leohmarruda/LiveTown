@@ -129,5 +129,21 @@ const town = (seed, days) => {
     }
   }
 }
+{
+  // the page asks an AI for ideas only while the town still allows it
+  const s = town(3, 0),
+    c = s.s.cits[0];
+  s.allowAiIdeas(1);
+  s.s.want = c.id;
+  ok(s.takeIdeaRequest() === c && s.s.want === null && s.s.aiIdeas === 0, 'a wish for an idea uses one up');
+  s.s.want = c.id;
+  ok(s.takeIdeaRequest() === null && s.s.want === null, 'no idea beyond the allowance');
+  s.allowAiIdeas(3);
+  s.stopAiIdeas();
+  ok(s.s.aiIdeas === 0, 'ideas can be stopped');
+  s.s.recur = [{ id: 1 }, { id: 2 }];
+  s.cancelRecurring(1);
+  ok(s.s.recur.length === 1 && s.s.recur[0].id === 2, 'one recurring event is cancelled');
+}
 console.log(bad ? bad + ' failures' : 'all ok');
 process.exitCode = bad ? 1 : 0;
