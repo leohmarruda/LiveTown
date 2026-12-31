@@ -20,8 +20,8 @@ A community game in the browser, fun before realism. You make things and give th
 |---|---|---|
 | Town with residents, needs, relationships, laws, economy | Core | Built |
 | Make things, characters, animals, events in plain words | Core | Built |
-| Items: how a power is got, passed on and ended | Core | Not built |
-| Four powers: orders, dance, read thoughts, love | Core | Built as fixed rules, not yet as items |
+| Items: how a power is got, passed on and ended | Core | First one built (crown of thoughts): got by wearing, ended by taking off. No passing on yet |
+| Four powers: orders, dance, read thoughts, love | Core | Built as fixed rules. Reading thoughts also built as an item; orders, dance and love not yet |
 | Attach a power to a thing, in plain words or from a list | Core | Not built |
 | See who did what because of it | Core | Partly: words over heads, town log |
 | Undo: remove an item and end its effects | Core | Not built (all rules can be removed, effects stay) |
@@ -119,7 +119,7 @@ Because every power has an end, removing an item also removes what it did to peo
 | Between | Contract |
 |---|---|
 | `app/ai.js` → engine | returns an item as data; `checkItem` accepts it or gives reasons; up to 3 repairs |
-| modules → items | `does: { name: { says, start, step, end } }` |
+| modules → items | `powers: { name: { says, step, end } }` (a `start` will be added when a power needs one) |
 | saved file → engine | everything is checked on opening; anything malformed is dropped |
 
 **Tests of the AI:** a set of 20 requests with the item expected, starting from `rule-requests.md`. Run when the prompt or model changes. The pass mark is to be set after the first run.
@@ -207,7 +207,7 @@ For a task: it does what this document says, tests pass, histories are identical
 - A deed that only exists through a typed law disappears from town life if that law is rejected or repealed.
 - Drawing holds 60 frames a second with 100 people on one laptop (Intel Iris Xe). Weaker devices are not measured.
 - A town of 100 is held up by gentler rules (ADR-027): without them it loses two thirds of its people in its first winter.
-- The API key has been tested with a stand-in server, not with a real key.
+- With real keys, only the free trial has been tried (2026-12-31). The other providers have been tested with stand-in replies.
 - Parameters are chosen by hand, not fitted to data.
 - Text on the page is in English only.
 - The page needs the internet for the 3D library and the fonts, also as a local copy.

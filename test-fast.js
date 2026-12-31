@@ -50,6 +50,32 @@ const town = (seed, days) => {
   ok(!L.checkRule({ name: 'x', when: 'used', then: [{ do: 'explode' }] }).rule, 'an unknown behaviour is refused');
 }
 {
+  // an item: put on by using its thing, and everything it did to its holder is taken back with it
+  const m = town(6, 1),
+    item = m.bringItem('crown');
+  ok(item && !m.bringItem('crown'), 'the crown comes once');
+  let worn = null;
+  const told = () => (worn ? worn.mem.filter(x => x.item === item.id).length : 0);
+  for (let i = 0; i < 20 * L.DAY && !told(); i++) {
+    m.step();
+    worn = item.holder == null ? null : m.c(item.holder);
+  }
+  ok(worn, 'somebody puts the crown on');
+  ok(told() > 0, 'the wearer learns what people think ' + told());
+  const d = L.openSave(L.writeSave({ sims: [m.s], cur: 0, sel: null }));
+  ok(d.sims[0].items?.[0].holder === item.holder, 'items are saved with the town');
+  const notes = Object.entries(item.learned).map(([id, n]) => [id, (worn.rel[id] || 0) - n.rel]);
+  ok(m.removeItem(item.id) && !m.s.items.length, 'the item can be removed');
+  ok(!told() && notes.every(([id, v]) => Math.abs((worn.rel[id] || 0) - Math.max(-100, Math.min(100, v))) < 1e-9), 'what it showed is forgotten');
+  const bad = { items: [{ name: '<b>x</b>', power: 'explode', id: 1, thing: 2 }, null, 7] };
+  L.checkItems(bad);
+  ok(!bad.items.length, 'a damaged item is dropped');
+  const k = town(6, 1);
+  k.bringItem('crown');
+  for (let i = 0; i < 30 * L.DAY; i++) k.step();
+  ok(k.s.items.length === 1, 'the stand is not thrown away while unused');
+}
+{
   // a town saved when festival decorations were called items
   const s = town(2, 1).s;
   s.fest = { st: 'wait', t: s.t + 99, n: 0, items: [['post', 1, 1]].map(([k, x, y]) => ({ k, x, y })) };

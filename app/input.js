@@ -223,6 +223,14 @@ document.addEventListener('click', e => {
     sim.s.aiIdeas = 3;
     b.blur();
     panel();
+  } else if (d.act === 'bringcrown') {
+    sim.bringItem('crown');
+    b.blur();
+    panel(true);
+  } else if (d.act === 'dropitem') {
+    sim.removeItem(+d.id);
+    b.blur();
+    panel(true);
   } else if (d.act === 'tryrules') {
     sim.addStarterRules();
     b.blur();

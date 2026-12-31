@@ -9,14 +9,28 @@ const TEXT = {
     remove: 'Remove the rules',
     bring: 'Bring in the strange things',
     intro: 'Four strange things, each with a rule that changes what people do.',
-    acted: 'Acted {n} times.'
+    acted: 'Acted {n} times.',
+    items: 'Items',
+    crownIntro: 'A crown that lets its wearer hear what people think and hide. Taking it off makes them forget all of it.',
+    bringCrown: 'Bring in the crown of thoughts',
+    minds: 'Whoever puts it on hears what people think and hide. Taking it off makes them forget all of it.',
+    wornBy: '{name} is wearing it.',
+    onStand: 'Waiting on its stand.',
+    removeItem: 'Remove the item'
   },
   pt: {
     rules: 'Regras',
     remove: 'Remover as regras',
     bring: 'Trazer as coisas estranhas',
     intro: 'Quatro coisas estranhas, cada uma com uma regra que muda o que as pessoas fazem.',
-    acted: 'Agiu {n} vezes.'
+    acted: 'Agiu {n} vezes.',
+    items: 'Itens',
+    crownIntro: 'Uma coroa que faz quem a usa ouvir o que as pessoas pensam e escondem. Ao tirá-la, esquece tudo.',
+    bringCrown: 'Trazer a coroa dos pensamentos',
+    minds: 'Quem a coloca ouve o que as pessoas pensam e escondem. Ao tirá-la, esquece tudo.',
+    wornBy: '{name} a está usando.',
+    onStand: 'Esperando no seu suporte.',
+    removeItem: 'Remover o item'
   }
 };
 const chosen = () => {

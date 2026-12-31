@@ -7,6 +7,15 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 - All measurements use the **built-in rules**. Claude's own replies have never been measured.
 - A figure describes the version of its day. Later changes may have moved it.
 
+## 2026-12-31
+
+### The first item: a crown of thoughts | Moderate | engine, view, app, test, spec, decisions
+- **Asked by Leo:** start Phase 2 with a crown whose wearer knows everyone's thoughts and secrets, and forgets them on taking it off.
+- **Built:** `engine/items/`; a `powers` part in a theme's `module.js`; the power to read minds in Relationships; a box for items in the Things tab, in English and Portuguese. The text of the thoughts themselves is English only, like the rest of the engine.
+- **How it plays:** the wearer reads one mind every three hours and reacts to what they learn. After three pieces of bad news, or five days, they take it off; the same person leaves it alone for four days.
+- **Found:** things unused for six days were thrown away even when a rule needed them. Things with a rule or an item are now kept.
+- **Measured:** over 30 days in three towns, wearers kept the crown about one or two days. One headless browser run showed it worn and removed, without errors.
+
 ## 2026-12-30
 
 ### From demo to game | Major | decisions, spec, model, proposal, assumptions, plan, patterns, modding, review, engine

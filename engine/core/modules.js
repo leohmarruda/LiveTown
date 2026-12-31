@@ -32,6 +32,7 @@ L.STEP = [
   'stepCrown',
   'stepTruth',
   'stepSmitten',
+  'stepItems',
   'stepRules'
 ];
 /* Themes that add their own choices, and themes that settle their own actions. The first that says yes ends the search. */

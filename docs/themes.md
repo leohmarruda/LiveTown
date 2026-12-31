@@ -18,6 +18,7 @@ Made from the code by `node docs/themes.js`; do not edit by hand. Variables can 
 | [Conflict](#conflict) | Theft, threats, fights and killings. |
 | [Art and festivals](#art-and-festivals) | What people make and celebrate together. |
 | [Rules](#rules) | New behaviour written as data: when something happens, if something holds, then ask for changes. |
+| [Items](#items) | Things that give whoever has them a power, and take it back when they let go. |
 
 ## Weather, fire and events
 What happens to the town without anybody deciding it. Folder: `engine/environment/`.
@@ -447,3 +448,24 @@ New behaviour written as data: when something happens, if something holds, then 
 | rules that wait for the morning act (`stepRules`) | in the morning |
 
 **Works with:** needs and life course (reads and asks to change needs); mind (reads and asks to change feelings and memories); relationships (reads and asks to change trust and affection); economy (asks to move coins between a person and the town); buildings and inventions (acts when a thing is used).
+
+## Items
+Things that give whoever has them a power, and take it back when they let go. Folder: `engine/items/`.
+
+| Assets | What they are |
+|---|---|
+| items | up to 20 a town |
+
+| Properties | What they hold |
+|---|---|
+| town: s.items | each item: its thing, who has it, and what its power has done |
+
+| Variable | Usual | Range | Meaning |
+|---|---|---|---|
+
+
+| Dynamics | When |
+|---|---|
+| whoever has an item uses its power (`stepItems`) | every step |
+
+**Works with:** buildings and inventions (an item is put on by using its thing); relationships (offers the power to read thoughts).

@@ -3,6 +3,13 @@ import { L } from '../core/ns.js';
 
 L.module({
   id: 'relations',
+  powers: {
+    minds: {
+      says: 'they hear what people think and hide, and forget all of it when they take it off',
+      step: (sim, c, item) => sim.readMind(c, item),
+      end: (sim, c, item) => sim.forgetMinds(c, item)
+    }
+  },
   does: {
     reveal: { says: 'they learn what somebody really thinks of them', run: (sim, a) => sim.lookInTheWell(a) },
     enchant: { says: 'they slip a love potion to the one they fancy, who trails after them for a day', run: (sim, a) => sim.slipPotion(a) }

@@ -423,7 +423,7 @@ V.mixin(
           !!c.married,
           c.gender,
           c.baby ? '' : this.sim.feeling(c) || '',
-          !!c.spells?.crown
+          !!c.spells?.crown || this.sim.wearing(c)
         ].join();
       }
     } // rebuild the figure when this changes
@@ -455,7 +455,7 @@ V.mixin(
               accent: '#c9574a',
               features: (c.look2?.features || []).filter(f => !['cape', 'pack', 'crown', 'staff'].includes(f))
             }
-          : c.spells?.crown
+          : c.spells?.crown || this.sim.wearing(c)
             ? { ...c.look2, features: [...(c.look2?.features || []).filter(f => f !== 'crown'), 'crown'] }
             : c.look2 || {},
         g = new T.Group(),

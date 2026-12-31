@@ -3,7 +3,7 @@
    never make them a couple or anything more (decisions.md, ADR-010). */
 import { L } from '../core/ns.js';
 
-const { DAY, romance, isChild } = L;
+const { DAY, romance, isChild, clamp } = L;
 const first = c => c.name.split(' ')[0];
 L.mixin(
   class {
@@ -49,6 +49,71 @@ L.mixin(
           this.bubble(b, 'Who told you that?');
         }
       }
+    }
+    /* The crown of thoughts: one mind every few hours, anybody's in town. What is learnt changes what the wearer
+       feels, and each change is noted, so that taking the crown off can take it back. Too much bad news, or too
+       many days, and they take it off themselves. */
+    readMind(a, item) {
+      const s = this.s;
+      if (s.t < item.next || a.act?.aff === 'sleep') return;
+      item.next = s.t + 36;
+      if (item.bad >= 3 || s.t - item.since >= 5 * DAY) return void this.takeOff(item);
+      const others = s.cits.filter(c => c !== a && this.partaker(c) && !isChild(c));
+      if (!others.length) return;
+      const fresh = others.filter(c => !item.learned[c.id]),
+        b = this.one(fresh.length ? fresh : others),
+        hidden = this.lovers(b).find(k => this.secret(b, k)),
+        mine = b.rel[a.id] || 0,
+        worst = others.filter(c => c !== b && (b.rel[c.id] || 0) <= -30).sort((p, q) => b.rel[p.id] - b.rel[q.id])[0];
+      let thought,
+        feel = 0,
+        weight = 5;
+      if (hidden) {
+        const betrayed = b.partner === a.id;
+        thought = `${first(b)} is secretly seeing ${betrayed || hidden !== a ? first(hidden) : 'me'}`;
+        feel = betrayed ? -40 : -6;
+        weight = 8;
+      } else if (b.spells?.smitten?.on === a.id) thought = `${first(b)} is only mad about me because of a potion`;
+      else if (mine >= 40) {
+        thought = `${first(b)} is very fond of me`;
+        feel = 12;
+      } else if (mine <= -20) {
+        thought = `${first(b)} cannot stand me`;
+        feel = -15;
+      } else if (worst) {
+        thought = `${first(b)} secretly loathes ${first(worst)}`;
+        feel = -4;
+      } else {
+        const need = Object.keys(b.needs).sort((p, q) => b.needs[p] - b.needs[q])[0];
+        thought = `${first(b)} is longing for ${need}`;
+        feel = 4;
+      }
+      const note = item.learned[b.id] || (item.learned[b.id] = { rel: 0, trust: 0 }),
+        rel = a.rel[b.id] || 0,
+        trust = this.trust(a, b);
+      if (feel) this.relate(a, b, feel);
+      note.rel += (a.rel[b.id] || 0) - rel;
+      note.trust += this.trust(a, b) - trust;
+      this.remember(a, `${thought}.`, weight);
+      a.mem[a.mem.length - 1].item = item.id;
+      this.bubble(a, `${thought}!`, 30);
+      this.log('rule', `Under the ${item.name}, ${first(a)} learns that ${thought}.`, [a.id, b.id]);
+      if (feel <= -15) {
+        item.bad++;
+        this.bubble(b, 'How do you know that?!');
+        this.relate(b, a, -6); // being read is not forgiven, crown or no crown
+      }
+    }
+    forgetMinds(a, item) {
+      a.mem = a.mem.filter(m => m.item !== item.id);
+      for (const [id, note] of Object.entries(item.learned)) {
+        if (note.rel) a.rel[id] = clamp((a.rel[id] || 0) - note.rel, -100, 100);
+        if (note.trust) this.trusting(a, this.c(+id) || { id: +id }, -note.trust);
+      }
+      if (item.learned[a.madAt]?.rel < 0) delete a.madAt;
+      this.bubble(a, 'What was I just thinking about?', 60);
+      this.remember(a, `I wore the ${item.name} and cannot remember what it showed me.`, 6);
+      this.log('rule', `${first(a)} takes off the ${item.name}, and everything it showed them is gone.`, [a.id]);
     }
     slipPotion(a) {
       if (!this.partaker(a) || isChild(a)) return false;

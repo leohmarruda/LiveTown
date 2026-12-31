@@ -610,7 +610,7 @@ L.mixin(
         return;
       }
       if (P.includes('hot') && P.includes('flammable') && this.rnd() < 0.00012 * this.ease()) this.ignite(o);
-      if (o.source !== 'founding' && s.t - o.last > DAY * 6) {
+      if (o.source !== 'founding' && s.t - o.last > DAY * 6 && !this.ruled(o)) {
         o.gone = 1;
         this.log('invent', `Nobody uses ${o.card.name} any more. It is taken down and forgotten.`);
       }
@@ -838,6 +838,7 @@ L.mixin(
       c.lastUse = o.id + a.aff;
       this.tryLaw(c, a.aff, `chose to ${a.aff} at ${o.card.name}`);
       this.happened('used', { a: c, thing: o.id, aff: a.aff });
+      this.usedItem(c, o);
     }
   }
 );

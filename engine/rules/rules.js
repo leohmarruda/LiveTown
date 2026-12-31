@@ -126,9 +126,10 @@ L.mixin(
     }
     /* A thing with a rule draws people who have not met it today, and nobody throws it away */
     ruled(o) {
-      return !!this.s.rules?.some(r => r.thing === o.id);
+      return !!this.s.rules?.some(r => r.thing === o.id) || !!this.s.items?.some(i => i.thing === o.id);
     }
     curiosity(c, o) {
+      if (this.s.items?.some(i => i.thing === o.id && this.wants(c, i))) return 14;
       const r = this.s.rules?.find(r => r.thing === o.id);
       return r && this.partaker(c) && !(r.day === this.day && (r.met.includes(c.id) || r.n >= r.perDay)) ? 14 : 0;
     }

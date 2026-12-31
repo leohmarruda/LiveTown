@@ -5,6 +5,7 @@ const { L, esc, live, list, set, state, tossRow, thing, box, t: say } = App;
 
 App.SHELL.things = () =>
   `<div id="p-sel"></div>` +
+  box(say('items'), '', '<div id="p-items"></div>') +
   box(say('rules'), '', '<div id="p-rules"></div>') +
   box('Inventions', 'things', '<div id="p-things"></div>') +
   box('Vehicles', '', '<div id="p-rides"></div><button data-tab="world" style="margin-top:10px">Add one</button>') +
@@ -21,6 +22,14 @@ App.FILL.things = sim => {
   const s = sim.s,
     o = sim.o(App.selObj);
   set('p-sel', o ? thing(sim, o) : '');
+  const I = s.items || [];
+  set(
+    'p-items',
+    I.map(i => {
+      const c = sim.c(i.holder);
+      return `<p class="sm"><b>${esc(i.name)}</b><br><span class="mut">${say(i.power)} ${c ? say('wornBy', { name: esc(c.name.split(' ')[0]) }) : say('onStand')}</span></p><button data-act="dropitem" data-id="${i.id}">${say('removeItem')}</button>`;
+    }).join('') + (I.length ? '' : `<p class="mut sm">${say('crownIntro')}</p><button data-act="bringcrown">${say('bringCrown')}</button>`)
+  );
   const R = s.rules || [];
   set(
     'p-rules',

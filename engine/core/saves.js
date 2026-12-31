@@ -153,6 +153,7 @@ function openSave2(text) {
     L.checkSociety(s);
     L.checkEconomy(s);
     L.checkRules(s);
+    L.checkItems(s);
     L.checkSpells(s);
     for (const o of s.objs) delete o.line;
     for (const d of s.decor) {

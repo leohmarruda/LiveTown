@@ -36,6 +36,8 @@ import './core/orders.js';
 import './core/actions.js';
 import './rules/module.js';
 import './rules/rules.js';
+import './items/module.js';
+import './items/items.js';
 import './core/saves.js';
 import './mind/personality.js';
 import './law/enforcement.js';
