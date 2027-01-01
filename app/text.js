@@ -15,7 +15,7 @@ const TEXT = {
     bringCrown: 'Bring in the crown of thoughts',
     minds: 'Whoever puts it on hears what people think and hide. Taking it off makes them forget all of it.',
     wornBy: '{name} is wearing it.',
-    onStand: 'Waiting on its stand.',
+    unworn: 'Nobody is wearing it.',
     removeItem: 'Remove the item'
   },
   pt: {
@@ -29,7 +29,7 @@ const TEXT = {
     bringCrown: 'Trazer a coroa dos pensamentos',
     minds: 'Quem a coloca ouve o que as pessoas pensam e escondem. Ao tirá-la, esquece tudo.',
     wornBy: '{name} a está usando.',
-    onStand: 'Esperando no seu suporte.',
+    unworn: 'Ninguém a está usando.',
     removeItem: 'Remover o item'
   }
 };

@@ -7,6 +7,13 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 - All measurements use the **built-in rules**. Claude's own replies have never been measured.
 - A figure describes the version of its day. Later changes may have moved it.
 
+## 2027-01-01
+
+### The crown without a stand | Moderate | engine, view, app, test, spec, decisions
+- **Asked by Leo:** make the crown clearly visible, drop the stand, go to the wearer from the tab, and have wearers be surprised and think about what they learn.
+- **Built:** ADR-032; a large crown over the wearer; surprise and a thought at each mind read, forgotten with the crown.
+- **Measured:** fast tests pass. One headless browser run showed the crown, the click and a thought, without errors. The long tests were not run.
+
 ## 2026-12-31
 
 ### The first item: a crown of thoughts | Moderate | engine, view, app, test, spec, decisions

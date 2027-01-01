@@ -727,6 +727,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       }
       if (!m) {
         m = { g: this.person(c), r: r0, u: this.look(c) };
+        if (this.sim.wearing(c)) m.g.add(this.itemCrown());
         m.g.rotation.order = 'YXZ';
         this.scene.add(m.g);
         this.citM.set(c.id, m);

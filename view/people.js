@@ -228,7 +228,9 @@ export class People {
         S.add(l, new T.HemisphereLight('#ffffff', '#a59a90', 0.7));
         this.pc = new T.PerspectiveCamera(24, 1, 0.1, 30);
       }
+      this.forPortrait = true; // small enough to keep the crown on the head
       const g = kind === 'pet' ? this.animal(q) : kind === 'wild' ? this.wildMesh(q) : this.person(q);
+      this.forPortrait = false;
       g.position.set(0, 0, 0);
       g.rotation.y = kind === 'person' ? 0.32 : 0.75;
       this.ps.add(g);
@@ -426,6 +428,16 @@ export class People {
       ].join();
     }
   } // rebuild the figure when this changes
+  // the crown that is an item: big and held above the head, so it is seen from far off
+  itemCrown() {
+    const B = new Build().add('cyl', [0.46, 0.13, 0.46], [0, 1.2, 0], '#ffc42e');
+    for (let i = 0; i < 6; i++) {
+      const x = Math.cos(i * 1.047) * 0.2,
+        z = Math.sin(i * 1.047) * 0.2;
+      B.add('cone', [0.12, 0.22, 0.12], [x, 1.37, z], '#ffc42e').add('sph', [0.07, 0.07, 0.07], [x, 1.5, z], '#e8434f');
+    }
+    return new T.Mesh(B.geo(), this.mat);
+  }
   person(c) {
     if (c.baby) {
       const g = new T.Group(),
@@ -454,7 +466,7 @@ export class People {
             accent: '#c9574a',
             features: (c.look2?.features || []).filter(f => !['cape', 'pack', 'crown', 'staff'].includes(f))
           }
-        : c.spells?.crown || this.sim.wearing(c)
+        : c.spells?.crown || (this.forPortrait && this.sim.wearing(c))
           ? { ...c.look2, features: [...(c.look2?.features || []).filter(f => f !== 'crown'), 'crown'] }
           : c.look2 || {},
       g = new T.Group(),
@@ -594,6 +606,7 @@ export class People {
     if (
       // nothing on the head in these cases
       Q.features?.some(f => ['crown', 'horns', 'ears', 'antenna', 'mane'].includes(f)) ||
+      this.sim.wearing(c) ||
       (k === 'wanderer' && wr === 'plain') ||
       u ||
       slick

@@ -830,7 +830,6 @@ mixin(
       c.lastUse = o.id + a.aff;
       this.tryLaw(c, a.aff, `chose to ${a.aff} at ${o.card.name}`);
       this.happened('used', { a: c, thing: o.id, aff: a.aff });
-      this.usedItem(c, o);
     }
   }
 );

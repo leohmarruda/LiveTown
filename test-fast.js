@@ -50,10 +50,11 @@ const town = (seed, days) => {
   ok(!L.checkRule({ name: 'x', when: 'used', then: [{ do: 'explode' }] }).rule, 'an unknown behaviour is refused');
 }
 {
-  // an item: put on by using its thing, and everything it did to its holder is taken back with it
+  // an item: goes straight onto somebody, and everything it did to its holder is taken back with it
   const m = town(6, 1),
     item = m.bringItem('crown');
   ok(item && !m.bringItem('crown'), 'the crown comes once');
+  ok(item.holder != null && !m.s.objs.some(o => o.card.name === item.name), 'it goes on a head, with no stand');
   let worn = null;
   const told = () => (worn ? worn.mem.filter(x => x.item === item.id).length : 0);
   for (let i = 0; i < 20 * L.DAY && !told(); i++) {
@@ -73,7 +74,11 @@ const town = (seed, days) => {
   const k = town(6, 1);
   k.bringItem('crown');
   for (let i = 0; i < 30 * L.DAY; i++) k.step();
-  ok(k.s.items.length === 1, 'the stand is not thrown away while unused');
+  ok(k.s.items.length === 1, 'the crown stays in town');
+  const first = k.s.items[0].holder;
+  k.takeOff(k.s.items[0]);
+  for (let i = 0; i < 40; i++) k.step();
+  ok(k.s.items[0].holder != null && k.s.items[0].holder !== first, 'once taken off, it goes to somebody else');
 }
 {
   // a town saved when festival decorations were called items

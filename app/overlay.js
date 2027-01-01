@@ -232,7 +232,7 @@ export function overlay() {
     items.push([
       c.px + (c.x - c.px) * ui.acc,
       c.py + (c.y - c.py) * ui.acc,
-      1.2 * (c.size || 1) + 0.15,
+      1.2 * (c.size || 1) + (mind ? 0.6 : 0.15),
       crown ? '♛' : mind ? '♕' : '',
       b && b.until > s.t ? b.text : '',
       1
@@ -248,7 +248,7 @@ export function overlay() {
     items.push([
       sc.px + (sc.x - sc.px) * ui.acc,
       sc.py + (sc.y - sc.py) * ui.acc,
-      1.2 * (sc.size || 1) + 0.15,
+      1.2 * (sc.size || 1) + (sim.wearing(sc) ? 0.6 : 0.15),
       sc.name,
       sc.bubble?.until > s.t ? sc.bubble.text : fresh ? (y.say && c1(y.say)) || c1(y.thought) : mu ? c1(mu) : sc.act?.label || '',
       0

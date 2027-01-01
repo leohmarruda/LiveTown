@@ -65,27 +65,42 @@ mixin(
         mine = b.rel[a.id] || 0,
         worst = others.filter(c => c !== b && (b.rel[c.id] || 0) <= -30).sort((p, q) => b.rel[p.id] - b.rel[q.id])[0];
       let thought,
+        gasp, // the surprise
+        after, // and what they make of it
         feel = 0,
         weight = 5;
       if (hidden) {
         const betrayed = b.partner === a.id;
         thought = `${first(b)} is secretly seeing ${betrayed || hidden !== a ? first(hidden) : 'me'}`;
         feel = betrayed ? -40 : -6;
+        gasp = 'No!';
+        after = betrayed ? 'All this time, and I had no idea.' : hidden === a ? 'So it is not only in my head.' : 'I was not supposed to know that.';
         weight = 8;
-      } else if (b.spells?.smitten?.on === a.id) thought = `${first(b)} is only mad about me because of a potion`;
-      else if (mine >= 40) {
+      } else if (b.spells?.smitten?.on === a.id) {
+        thought = `${first(b)} is only mad about me because of a potion`;
+        gasp = 'A potion?!';
+        after = 'So none of it was real.';
+      } else if (mine >= 40) {
         thought = `${first(b)} is very fond of me`;
         feel = 12;
+        gasp = 'Oh!';
+        after = 'I never guessed. That warms me.';
       } else if (mine <= -20) {
         thought = `${first(b)} cannot stand me`;
         feel = -15;
+        gasp = 'What?!';
+        after = 'What did I ever do to deserve that?';
       } else if (worst) {
         thought = `${first(b)} secretly loathes ${first(worst)}`;
         feel = -4;
+        gasp = 'Really?!';
+        after = 'And they smile at each other every day.';
       } else {
         const need = Object.keys(b.needs).sort((p, q) => b.needs[p] - b.needs[q])[0];
         thought = `${first(b)} is longing for ${need}`;
         feel = 4;
+        gasp = 'Huh!';
+        after = 'You would never know it to look at them.';
       }
       const note = item.learned[b.id] || (item.learned[b.id] = { rel: 0, trust: 0 }),
         rel = a.rel[b.id] || 0,
@@ -95,7 +110,9 @@ mixin(
       note.trust += this.trust(a, b) - trust;
       this.remember(a, `${thought}.`, weight);
       a.mem[a.mem.length - 1].item = item.id;
-      this.bubble(a, `${thought}!`, 30);
+      this.bubble(a, `${gasp} ${thought}! ${after}`, 40);
+      this.muse(a, 'thought', `${thought}. ${after}`);
+      a.muse[a.muse.length - 1].item = item.id;
       this.log('rule', `Under the ${item.name}, ${first(a)} learns that ${thought}.`, [a.id, b.id]);
       if (feel <= -15) {
         item.bad++;
@@ -105,6 +122,7 @@ mixin(
     }
     forgetMinds(a, item) {
       a.mem = a.mem.filter(m => m.item !== item.id);
+      if (a.muse) a.muse = a.muse.filter(m => m.item !== item.id);
       for (const [id, note] of Object.entries(item.learned)) {
         if (note.rel) a.rel[id] = clamp((a.rel[id] || 0) - note.rel, -100, 100);
         if (note.trust) this.trusting(a, this.c(+id) || { id: +id }, -note.trust);

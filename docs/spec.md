@@ -20,7 +20,7 @@ A community game in the browser, fun before realism. You make things and give th
 |---|---|---|
 | Town with residents, needs, relationships, laws, economy | Core | Built |
 | Make things, characters, animals, events in plain words | Core | Built |
-| Items: how a power is got, passed on and ended | Core | First one built (crown of thoughts): got by wearing, ended by taking off. No passing on yet |
+| Items: how a power is got, passed on and ended | Core | First one built (crown of thoughts): goes onto a head by itself, ended by taking off, then goes to another. No stand |
 | Four powers: orders, dance, read thoughts, love | Core | Built as fixed rules. Reading thoughts also built as an item; orders, dance and love not yet |
 | Attach a power to a thing, in plain words or from a list | Core | Not built |
 | See who did what because of it | Core | Partly: words over heads, town log |
