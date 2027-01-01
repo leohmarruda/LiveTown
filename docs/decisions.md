@@ -194,13 +194,6 @@
 - **Decision:** a static site built into `dist/`. No Claude on it for now: that would need a server function holding a key, with a limit on use (spec §13 and §14)
 - **To undo:** Easy
 
-## ADR-030: The first item, built beside the rules
-- **Date:** 2026-12-31
-- **Status:** built on a branch; Leo has not played it
-- **Decision:** items are kept in `s.items` beside `s.rules`, not in their place, until all four powers are items. A power is code in a theme, with a step and an end; the end takes back what the power did to its holder's own memories, affection and trust. What others came to feel stays
-- **Choices to check:** the wearer takes the crown off themselves after three pieces of bad news or five days; the player removes it from the Things tab
-- **To undo:** Easy
-
 ## ADR-029: Players bring a key; a trial runs on the owner's
 - **Date:** 2026-12-31
 - **Status:** approved (Leo)
@@ -216,3 +209,10 @@
 - **Why:** dependencies were hidden, and behaviour depended on the order in which files happened to load
 - **Kept:** themes still add their own methods to `Sim` and `View`; two files that define the same name are still refused
 - **To undo:** Costly: it touched nearly every file
+
+## ADR-031: The first item, built beside the rules
+- **Date:** 2026-12-31
+- **Status:** built on a branch; Leo has not played it
+- **Decision:** items are kept in `s.items` beside `s.rules`, not in their place, until all four powers are items. A power is code in a theme, with a step and an end; the end takes back what the power did to its holder's own memories, affection and trust. What others came to feel stays
+- **Choices to check:** the wearer takes the crown off themselves after three pieces of bad news or five days; the player removes it from the Things tab
+- **To undo:** Easy

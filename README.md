@@ -24,7 +24,7 @@ To have an AI write ideas, open the menu (three lines, top right), choose **AI c
 | [`assumption-log.md`](docs/assumption-log.md) | What is assumed and untested, and the known risks |
 | [`decisions.md`](docs/decisions.md) | Decisions, who made them, and how hard they are to undo |
 | [`patterns.md`](docs/patterns.md) | Where the code follows the framework's defaults and where not |
-| [`dev-plan.md`](docs/dev-plan.md) | Proposed next phases. Nothing in it is approved |
+| [`dev-plan.md`](docs/dev-plan.md) | The phases, where each stands and the next tasks |
 | [`ops.md`](docs/ops.md) | What to do when something breaks, and past incidents |
 | [`modding.md`](docs/modding.md) | Design: how players and characters change the town with AI. Not built |
 | [`framework-review.md`](docs/framework-review.md) | What the development framework asks for that is missing |

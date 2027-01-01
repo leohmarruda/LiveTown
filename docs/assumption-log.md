@@ -13,7 +13,7 @@
 | B3 | The AI turns a sentence into the rule the player meant | Players do not trust it | 20 of those wishes, translated and checked by hand | Before the rule interface is designed | Leo | Untested |
 | B4 | Cost and waiting per rule are acceptable | Friends stop, strangers cannot be let in | Record tokens and seconds during B3 | With B3 | Claude | Untested |
 | B5 | It runs smoothly on friends' devices | It cannot be shared | Open the demo on 3 devices at 1× and 10× | Before the specification | Leo | Untested |
-| B6 | The AI can put blocks together into behaviour as amusing as hand-written ones | The game is only as varied as what is written by hand | 10 requests expressed in blocks by the AI, on paper; Leo judges | Before the rule system is built | Claude | Untested |
+| B6 | The AI can put blocks together into behaviour as amusing as hand-written ones | The game is only as varied as what is written by hand | 10 requests expressed in blocks by the AI, on paper; Leo judges | Before the rule system is built | Claude | Split accepted (ADR-022); amusement not judged |
 
 **B1, first try (2026-12-30).** Leo found the five ready-made rules neither fun nor interesting. They mostly add or subtract hidden numbers. B1 stays untested for rules that visibly change what people do.
 
@@ -24,6 +24,8 @@
 **B6, paper test (2026-12-30).** On Leo's 11 wishes (`rule-requests.md`), how a thing is got, passed on and ended combines freely; new powers have to be written in code. Not marked Valid or Invalid until Leo accepts that split.
 
 **B6 (2026-12-30).** Leo approved the split with the specification (ADR-022): powers are written in code and the rest is combined.
+
+**B6, what is still open.** The split is accepted, which meets "B6 accepted" for Phase 2 in the roadmap (`spec.md`, §16) [proposed reading]. Whether combined behaviour is as amusing as hand-written behaviour has not been judged by Leo.
 
 ## Known risks
 The project is now on the Standard tier, so each is to become a decision and a task in the specification.
