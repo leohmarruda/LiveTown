@@ -1,6 +1,6 @@
 /* LiveTown, items: a power, and how it is got and ended (spec.md, §9).
    The first set is small: an item goes onto somebody's head by itself, and its power ends when they take it off. */
-import { str, NOTHERE, isChild, firstName as first, DAY } from '../core/tables.js';
+import { str, NOTHERE, isChild, firstName as first, DAY, N } from '../core/tables.js';
 import { mixin } from '../core/sim.js';
 import { moduleParts } from '../core/modules.js';
 
@@ -39,6 +39,8 @@ export const checkItems = s => {
         next: num(i.next),
         bad: num(i.bad),
         learned,
+        at: i.at && int(i.at.x) !== null && int(i.at.y) !== null && i.at.x >= 0 && i.at.x < 64 && i.at.y >= 0 && i.at.y < 64 ? { x: i.at.x, y: i.at.y } : null,
+        told: (Array.isArray(i.told) ? i.told : []).slice(-20).map(k => str(k, 12)),
         shy: i.shy && int(i.shy.id) !== null ? { id: i.shy.id, until: num(i.shy.until) } : null
       };
     })
@@ -61,17 +63,18 @@ mixin(
         kind = ITEMS[key],
         items = s.items || [];
       if (!kind || items.length >= MOST || items.some(i => i.name === kind.name)) return null;
-      const item = { id: s.nid++, name: kind.name, power: kind.power, holder: null, since: 0, next: 0, bad: 0, learned: {}, shy: null };
+      const item = { id: s.nid++, name: kind.name, power: kind.power, holder: null, since: 0, next: 0, bad: 0, learned: {}, shy: null, at: null, told: [] };
       s.items = [...items, item];
       this.log('rule', `The ${item.name} appears in town.`, []);
       this.passOn(item);
       return item;
     }
     /* An item nobody has goes to somebody who would take it */
-    passOn(i) {
-      const willing = this.s.cits.filter(c => this.wants(c, i));
+    passOn(i, to) {
+      const willing = to ? [to] : this.s.cits.filter(c => this.wants(c, i));
       if (!willing.length) return;
       const c = this.one(willing);
+      i.at = null;
       i.holder = c.id;
       i.since = this.s.t;
       i.next = this.s.t + 6;
@@ -82,10 +85,27 @@ mixin(
       c.muse[c.muse.length - 1].item = i.id;
       this.log('rule', `${first(c)} puts on the ${i.name}.`, [c.id]);
     }
+    /* Lying on the ground: whoever passes picks it up, and now and then somebody goes to look */
+    seekItem(i) {
+      const s = this.s,
+        willing = s.cits.filter(c => this.wants(c, i) && c.act?.aff !== 'sleep'),
+        far = c => Math.hypot(c.x - i.at.x, c.y - i.at.y),
+        near = willing.filter(c => far(c) <= 1.5);
+      if (near.length) this.passOn(i, this.one(near));
+      else if (s.t - i.next > DAY) this.passOn(i); // nobody can get to it
+      else if ((s.t - i.next) % 24 === 0) {
+        const c = willing.filter(c => !c.order && !c.carry).sort((p, q) => far(p) - far(q))[0];
+        if (c) this.start(c, { act: 'go', x: i.at.x, y: i.at.y, label: 'Going to see what is shining there', why: 'Something was left on the ground' }, true);
+      }
+    }
     /* The holder lets go: whatever the power did to them is taken back */
     takeOff(i) {
       const c = this.c(i.holder);
       i.holder = null;
+      if (c && i.at) {
+        const f = this.freeNear(i.at.y * N + i.at.x); // not inside a building, where nobody would see it
+        i.at = { x: f % N, y: (f / N) | 0 };
+      }
       if (c) {
         powers()[i.power].end(this, c, i);
         i.shy = { id: c.id, until: this.s.t + 4 * DAY };
@@ -106,9 +126,14 @@ mixin(
       for (const i of this.s.items || []) {
         if (i.holder != null) {
           const c = this.c(i.holder);
-          if (c) powers()[i.power].step(this, c, i);
-          else this.takeOff(i);
-        } else if (this.s.t >= i.next) this.passOn(i);
+          if (c) {
+            i.at = { x: Math.round(c.x), y: Math.round(c.y) }; // where it would fall
+            powers()[i.power].step(this, c, i);
+          } else this.takeOff(i);
+        } else if (this.s.t >= i.next) {
+          if (i.at) this.seekItem(i);
+          else this.passOn(i);
+        }
       }
     }
   }

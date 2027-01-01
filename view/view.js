@@ -714,6 +714,27 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
         p.scale.setScalar((0.26 + u * 0.85) * (p.big || 1));
         p.material.opacity = Math.max(0, Math.min(1, u * 8) * p.life * 0.62);
       } else p.material.opacity = 0;
+    // an item put down lies where it was left
+    const down = new Set((s.items || []).filter(i => i.holder == null && i.at).map(i => i.id));
+    this.downM = this.downM || new Map();
+    for (const [id, m] of this.downM)
+      if (!down.has(id) || m.parent !== this.scene) {
+        m.removeFromParent();
+        m.geometry.dispose();
+        this.downM.delete(id);
+      }
+    for (const i of s.items || [])
+      if (down.has(i.id) && !this.downM.has(i.id)) {
+        const m = this.itemCrown();
+        m.position.set(i.at.x - N / 2 + 0.5, 0, i.at.y - N / 2 + 0.5);
+        this.scene.add(m);
+        this.downM.set(i.id, m);
+      }
+    // it hovers and turns, so that it is found among people and carts
+    for (const m of this.downM.values()) {
+      m.position.y = -0.5 + (this.reduced ? 0 : Math.sin(this.time * 3) * 0.12);
+      m.rotation.y = this.reduced ? 0 : this.time;
+    }
     const live = new Set();
     this.ring.visible = false;
     for (const c of s.fallen?.length ? [...s.cits, ...s.fallen.map(f => f.c)] : s.cits) {

@@ -16,6 +16,7 @@ const TEXT = {
     minds: 'Whoever puts it on hears what people think and hide. Taking it off makes them forget all of it.',
     wornBy: '{name} is wearing it.',
     unworn: 'Nobody is wearing it.',
+    lying: 'It is lying where it was left.',
     removeItem: 'Remove the item'
   },
   pt: {
@@ -30,6 +31,7 @@ const TEXT = {
     minds: 'Quem a coloca ouve o que as pessoas pensam e escondem. Ao tirá-la, esquece tudo.',
     wornBy: '{name} a está usando.',
     unworn: 'Ninguém a está usando.',
+    lying: 'Está no chão, onde a deixaram.',
     removeItem: 'Remover o item'
   }
 };

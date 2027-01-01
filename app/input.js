@@ -211,6 +211,9 @@ document.addEventListener('click', e => {
     sim.bringItem('crown');
     b.blur();
     panel(true);
+  } else if (d.act === 'finditem') {
+    const i = sim.s.items?.find(i => i.id === +d.id);
+    if (i?.at) ui.view && ui.view.focus(i.at.x, i.at.y, 9);
   } else if (d.act === 'dropitem') {
     sim.removeItem(+d.id);
     b.blur();

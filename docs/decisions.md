@@ -223,3 +223,10 @@
 - **Decision:** an item goes straight onto the head of a grown-up who would take it, and to another a moment after it is taken off. It replaces "put on by using its thing" in ADR-031
 - **Chosen by Claude, to check:** who gets it is random; the player can no longer order somebody to put it on
 - **To undo:** Easy
+
+## ADR-033: A crown that can be given up
+- **Date:** 2027-01-01
+- **Status:** approved (Leo: more surprises; people may leave it for others)
+- **Decision:** what is heard comes from many kinds of secret, with liking and disliking made rare. After unwelcome news the wearer may leave the crown on the ground, where somebody else picks it up
+- **Chosen by Claude, to check:** 4 in 10 chance of giving it up after unwelcome news; no kind of news again within three; animals’ thoughts included
+- **To undo:** Easy

@@ -77,8 +77,9 @@ const town = (seed, days) => {
   ok(k.s.items.length === 1, 'the crown stays in town');
   const first = k.s.items[0].holder;
   k.takeOff(k.s.items[0]);
-  for (let i = 0; i < 40; i++) k.step();
-  ok(k.s.items[0].holder != null && k.s.items[0].holder !== first, 'once taken off, it goes to somebody else');
+  ok(k.s.items[0].holder == null && k.s.items[0].at, 'taken off, it lies on the ground');
+  for (let i = 0; i < 2 * L.DAY && k.s.items[0].holder == null; i++) k.step();
+  ok(k.s.items[0].holder != null && k.s.items[0].holder !== first, 'somebody else picks it up');
 }
 {
   // a town saved when festival decorations were called items

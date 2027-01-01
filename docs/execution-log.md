@@ -9,6 +9,11 @@ Moved out of `spec.md` on 2026-12-27, because the framework (§3.6) keeps change
 
 ## 2027-01-01
 
+### The crown: more surprising thoughts, and giving it up | Moderate | engine, view, app, test, decisions
+- **Asked by Leo:** thoughts were dull (mostly who dislikes whom); wearers might not want the crown and leave it for others.
+- **Built:** ADR-033.
+- **Measured:** over 10 days in five towns the crown was left about 20 times and nearly always picked up again. Dreams and what animals think are still the commonest news; affairs, crushes and debts are rare. The long tests were not run.
+
 ### The crown without a stand | Moderate | engine, view, app, test, spec, decisions
 - **Asked by Leo:** make the crown clearly visible, drop the stand, go to the wearer from the tab, and have wearers be surprised and think about what they learn.
 - **Built:** ADR-032; a large crown over the wearer; surprise and a thought at each mind read, forgotten with the crown.

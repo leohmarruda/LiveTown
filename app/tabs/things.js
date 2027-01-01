@@ -28,9 +28,9 @@ FILL.things = sim => {
     'p-items',
     I.map(i => {
       const c = sim.c(i.holder);
-      const body = `<b>${esc(i.name)}</b><br><span class="sm mut">${say(i.power)} ${c ? say('wornBy', { name: esc(c.name.split(' ')[0]) }) : say('unworn')}</span>`;
+      const body = `<b>${esc(i.name)}</b><br><span class="sm mut">${say(i.power)} ${c ? say('wornBy', { name: esc(c.name.split(' ')[0]) }) : say(i.at ? 'lying' : 'unworn')}</span>`;
       // clicking a worn item goes to whoever has it
-      return `${c ? `<button class="li" data-cit="${c.id}">${body}</button>` : `<p class="sm">${body}</p>`}<button data-act="dropitem" data-id="${i.id}">${say('removeItem')}</button>`;
+      return `${c ? `<button class="li" data-cit="${c.id}">${body}</button>` : i.at ? `<button class="li" data-act="finditem" data-id="${i.id}">${body}</button>` : `<p class="sm">${body}</p>`}<button data-act="dropitem" data-id="${i.id}">${say('removeItem')}</button>`;
     }).join('') + (I.length ? '' : `<p class="mut sm">${say('crownIntro')}</p><button data-act="bringcrown">${say('bringCrown')}</button>`)
   );
   const R = s.rules || [];
