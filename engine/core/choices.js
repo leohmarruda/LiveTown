@@ -1,13 +1,10 @@
 /* LiveTown, how a person decides what to do next. */
-import { L } from './ns.js';
+import { NEEDS, AFF, TRAITS, JOBS, isChild, cap, LEVELS, N } from './tables.js';
+import { mixin } from './sim.js';
+import { CHOICES } from './modules.js';
 
-const { NEEDS, AFF, TRAITS, JOBS, isChild, cap, LEVELS } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
-L.mixin(
+mixin(
   class {
     /* choices: everything the world allows this citizen right now */
     options(c, all) {
@@ -133,7 +130,7 @@ L.mixin(
           label: 'Lie down for a while',
           why: `Rest is at ${Math.round(c.needs.rest)}`
         });
-      for (const f of L.CHOICES) this[f](c, push, ph);
+      for (const f of CHOICES) this[f](c, push, ph);
       if (st) {
         const o = this.goalOption(c, st);
         if (o && ph !== 'night') push(o);

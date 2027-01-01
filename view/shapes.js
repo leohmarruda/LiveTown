@@ -1,5 +1,4 @@
 /* LiveTown, graphics: simple solids merged into one mesh, building parts and signs. */
-import { V } from './ns.js';
 
 const T = window.THREE;
 
@@ -399,11 +398,11 @@ function signTexture(card, pal, done) {
   return tex;
 }
 /* Takes something out of the picture and frees its shapes on the graphics card */
-V.drop = g => {
+function drop(g) {
   g.parent?.remove(g);
   g.traverse(o => {
     o.geometry?.dispose();
     if (o.isInstancedMesh) o.dispose();
   });
-};
-Object.assign(V, { MATCOL, Build, s_, P0, shade, drawPart, signTexture });
+}
+export { MATCOL, Build, s_, P0, shade, drawPart, signTexture, drop };

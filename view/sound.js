@@ -15,7 +15,7 @@ let ctx = null,
   logN = 0,
   due = {},
   voices = 0,
-  V = null;
+  drawing = null;
 try {
   on = localStorage.getItem(KEY) !== 'off';
 } catch {}
@@ -397,12 +397,12 @@ let gust = 1,
   damp = 0;
 const place = (x, y, far = 1) => {
   // louder near the middle of the view and when zoomed in; left and right follow the screen
-  if (!V || !V.w) return null;
-  const p = V.screen(x, y, 0.4),
-    dx = (p[0] / V.w) * 2 - 1,
-    dy = (p[1] / V.h) * 2 - 1,
+  if (!drawing || !drawing.w) return null;
+  const p = drawing.screen(x, y, 0.4),
+    dx = (p[0] / drawing.w) * 2 - 1,
+    dy = (p[1] / drawing.h) * 2 - 1,
     d = Math.hypot(dx, dy),
-    v = clamp(1.35 - d * 0.75, 0, 1) * clamp(Math.sqrt(10 / V.zoom), 0.4, 1.15) * far;
+    v = clamp(1.35 - d * 0.75, 0, 1) * clamp(Math.sqrt(10 / drawing.zoom), 0.4, 1.15) * far;
   return v > 0.05 ? { v, p: clamp(dx, -1, 1) * 0.7, dx, dy } : null;
 };
 const all = { v: 1, p: 0 },
@@ -418,7 +418,7 @@ const all = { v: 1, p: 0 },
   };
 function frame(sim, view, speed, paused) {
   if (!ctx || !on || ctx.state !== 'running') return;
-  V = view;
+  drawing = view;
   const s = sim.s,
     now = performance.now() / 1000;
   if (sim !== sim0) {

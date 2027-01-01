@@ -1,14 +1,14 @@
 /* LiveTown, interface: the comparison of two futures. */
-import { App } from '../ns.js';
+import { L } from '../../engine/index.js';
+import { when, live, ui } from '../state.js';
+import { set, diff, box, SHELL, FILL } from '../panel.js';
 
-const { L, when, live, set, diff, box } = App;
-
-App.SHELL.futures = () =>
+SHELL.futures = () =>
   box('What differs', '', '<div id="p-cmp"></div>') +
   '<button data-act="keep" style="margin-top:14px">Keep only this one</button>';
-App.FILL.futures = () => {
-  if (App.sims.length < 2) return;
-  const [a, b] = App.sims,
+FILL.futures = () => {
+  if (ui.sims.length < 2) return;
+  const [a, b] = ui.sims,
     f = s => [
       ['Mood', s.avgMood(), 0, 100],
       ['Feeling between families', s.feud(), -100, 100],

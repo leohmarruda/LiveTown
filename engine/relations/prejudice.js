@@ -1,11 +1,10 @@
 /* LiveTown, prejudice between the groups, and blaming others. */
-import { L } from '../core/ns.js';
+import { clamp, isChild, hasTrait as T, isPerson as person } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp, isChild } = L;
-const { hasTrait: T, isPerson: person } = L;
 const hash = (c, k) => Math.abs((c.look * 991 * k) % 1);
 
-L.mixin(
+mixin(
   class {
     /* Prejudice: a feeling about a whole group. Good contact wears it down, harm feeds it, children take it from their parents. */
     biasTo(c, g) {

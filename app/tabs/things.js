@@ -1,9 +1,10 @@
 /* LiveTown, interface: the Things tab: inventions and vehicles. */
-import { App } from '../ns.js';
+import { L } from '../../engine/index.js';
+import { esc, live, ui } from '../state.js';
+import { list, set, state, tossRow, thing, box, SHELL, FILL } from '../panel.js';
+import { t as say } from '../text.js';
 
-const { L, esc, live, list, set, state, tossRow, thing, box, t: say } = App;
-
-App.SHELL.things = () =>
+SHELL.things = () =>
   `<div id="p-sel"></div>` +
   box(say('items'), '', '<div id="p-items"></div>') +
   box(say('rules'), '', '<div id="p-rules"></div>') +
@@ -18,9 +19,9 @@ App.SHELL.things = () =>
       .map(([k, v]) => `<p class="sm"><b>${L.cap(k)}</b> ${v}</p>`)
       .join('')}</details>`
   );
-App.FILL.things = sim => {
+FILL.things = sim => {
   const s = sim.s,
-    o = sim.o(App.selObj);
+    o = sim.o(ui.selObj);
   set('p-sel', o ? thing(sim, o) : '');
   const I = s.items || [];
   set(
@@ -66,7 +67,7 @@ App.FILL.things = sim => {
       s.rides || [],
       r => {
         const c = sim.c(r.rider);
-        return `<button class="li" data-look="${r.id}"><b>${esc(r.name)}</b><br><span class="sm mut">${r.owner && sim.c(r.owner) ? `Belongs to ${esc(sim.c(r.owner).name)}${r.holder && sim.c(r.holder) ? `, <span class="bad">stolen by ${esc(sim.c(r.holder).name)}</span>` : ''}. ` : 'Shared. '}${c ? esc(c.name) + ' is using it' : 'Parked'}. ${r.trips} trip${r.trips === 1 ? '' : 's'}, ${L.RIDES[r.kind].says}</span></button>${App.seen === r.id ? (App.tossing === 'r' + r.id ? tossRow('r', r.id, r.kind === 'horse' ? 'Send it away' : 'Throw it away', `${r.kind === 'horse' ? 'It goes to a farm outside town.' : ''}${r.owner && sim.c(r.owner) ? ` ${esc(sim.c(r.owner).name)} owns it and will miss it.` : ''}${c ? ` ${esc(c.name)} has to walk from here.` : ''}`, `${r.kind === 'horse' ? 'Send away' : 'Throw away'} ${esc(r.name)}?`) : `<div class="row" style="margin:0 0 10px"><button data-toss="r${r.id}">${r.kind === 'horse' ? 'Send away' : 'Throw away'}</button></div>`) : ''}`;
+        return `<button class="li" data-look="${r.id}"><b>${esc(r.name)}</b><br><span class="sm mut">${r.owner && sim.c(r.owner) ? `Belongs to ${esc(sim.c(r.owner).name)}${r.holder && sim.c(r.holder) ? `, <span class="bad">stolen by ${esc(sim.c(r.holder).name)}</span>` : ''}. ` : 'Shared. '}${c ? esc(c.name) + ' is using it' : 'Parked'}. ${r.trips} trip${r.trips === 1 ? '' : 's'}, ${L.RIDES[r.kind].says}</span></button>${ui.seen === r.id ? (ui.tossing === 'r' + r.id ? tossRow('r', r.id, r.kind === 'horse' ? 'Send it away' : 'Throw it away', `${r.kind === 'horse' ? 'It goes to a farm outside town.' : ''}${r.owner && sim.c(r.owner) ? ` ${esc(sim.c(r.owner).name)} owns it and will miss it.` : ''}${c ? ` ${esc(c.name)} has to walk from here.` : ''}`, `${r.kind === 'horse' ? 'Send away' : 'Throw away'} ${esc(r.name)}?`) : `<div class="row" style="margin:0 0 10px"><button data-toss="r${r.id}">${r.kind === 'horse' ? 'Send away' : 'Throw away'}</button></div>`) : ''}`;
       },
       'None yet.'
     )

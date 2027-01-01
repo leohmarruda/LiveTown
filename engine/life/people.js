@@ -1,27 +1,10 @@
 /* LiveTown, who lives here: arrivals, deaths, needs, daily rhythm, memories, goals and feelings. */
-import { L } from '../core/ns.js';
+import { clamp, DAY, NEEDS, TRAITS, GENDERS, genderOf, kin, OLD, N, M } from '../core/tables.js';
+import { checkCard } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-const {
-  clamp,
-  DAY,
-  NEEDS,
-  TRAITS,
 
-  GENDERS,
-  genderOf,
-  kin,
-
-  OLD,
-  checkCard
-} = L;
-let N = L.N,
-  M = L.mid();
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-});
-
-L.mixin(
+mixin(
   class {
     addCitizen(d, home) {
       const s = this.s,

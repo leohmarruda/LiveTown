@@ -1,9 +1,8 @@
 /* LiveTown, the crown: whoever wears it gives orders, and may have it snatched. Rules reach it through `does` in this theme's module.js. */
-import { L } from '../core/ns.js';
+import { clamp, isChild, firstName as first } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp, isChild } = L;
-const { firstName: first } = L;
-L.mixin(
+mixin(
   class {
     crownable(c) {
       return this.partaker(c) && !isChild(c);

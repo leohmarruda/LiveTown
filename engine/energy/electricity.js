@@ -1,14 +1,8 @@
 /* LiveTown, electricity: lines from outside town, bills, solar panels and turbines.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { Sim } from '../core/sim.js';
+import { isChild, clamp, ORDERS, N } from '../core/tables.js';
 
-const { Sim, isChild, clamp } = L;
-let N = L.N,
-  C = N + 1;
-L.sizers.push(n => {
-  N = n;
-  C = n + 1;
-});
 const able = c => !isChild(c) && !['beast', 'bird', 'spirit'].includes(c.body);
 const GEN = {
   solar: { name: 'solar panels', a: 'solar panels', price: 22, metal: 8, wood: 0 },
@@ -76,7 +70,7 @@ Object.assign(Sim.prototype, {
     const T = s.tiles,
       old = new Map(P.poles.map(p => [p.id, p])),
       node = new Map(),
-      ok = new Float32Array(C * C).fill(-1);
+      ok = new Float32Array((N + 1) * (N + 1)).fill(-1);
     for (let y = 1; y < N; y++)
       for (let x = 1; x < N; x++) {
         const q = [(y - 1) * N + x - 1, (y - 1) * N + x, y * N + x - 1, y * N + x],
@@ -90,7 +84,7 @@ Object.assign(Sim.prototype, {
           (oc[1] && oc[1] === oc[2])
         )
           continue;
-        ok[y * C + x] = 1 + (road ? 0 : 0.7) + (oc.some(Boolean) ? 0.5 : 0);
+        ok[y * (N + 1) + x] = 1 + (road ? 0 : 0.7) + (oc.some(Boolean) ? 0.5 : 0);
       }
     const gap = (o, x, y) =>
         Math.hypot(Math.max(o.x - x, 0, x - o.x - o.card.size), Math.max(o.y - y, 0, y - o.y - o.card.size)),
@@ -99,8 +93,8 @@ Object.assign(Sim.prototype, {
         const q = old.get(i);
         node.set(i, {
           id: i,
-          x: i % C,
-          y: (i / C) | 0,
+          x: i % (N + 1),
+          y: (i / (N + 1)) | 0,
           a,
           up: ready ? 1 : q ? q.up : 0,
           ...(ready || (q && !q.plan) ? {} : { plan: 1 })
@@ -110,8 +104,8 @@ Object.assign(Sim.prototype, {
       bd = 1e9;
     for (let i = 0; i < ok.length; i++)
       if (ok[i] > 0) {
-        const x = i % C,
-          y = (i / C) | 0;
+        const x = i % (N + 1),
+          y = (i / (N + 1)) | 0;
         if (y > 2) continue;
         const d = Math.abs(x - N / 2 - 2) + y * 1.5;
         if (d < bd) {
@@ -128,9 +122,9 @@ Object.assign(Sim.prototype, {
         if (d && d < 3.7) J.push([x, y, d]);
       }
     for (const o of W) {
-      const D = new Float64Array(C * C).fill(1e9),
-        F = new Int32Array(C * C).fill(-1),
-        done = new Uint8Array(C * C),
+      const D = new Float64Array((N + 1) * (N + 1)).fill(1e9),
+        F = new Int32Array((N + 1) * (N + 1)).fill(-1),
+        done = new Uint8Array((N + 1) * (N + 1)),
         open = new Set();
       for (const i of node.keys()) {
         D[i] = 0;
@@ -147,8 +141,8 @@ Object.assign(Sim.prototype, {
           }
         open.delete(i);
         done[i] = 1;
-        const x = i % C,
-          y = (i / C) | 0;
+        const x = i % (N + 1),
+          y = (i / (N + 1)) | 0;
         if (gap(o, x, y) < 1.3) {
           end = i;
           break;
@@ -156,7 +150,7 @@ Object.assign(Sim.prototype, {
         for (const [a, b, l] of J) {
           const X = x + a,
             Y = y + b,
-            k = Y * C + X;
+            k = Y * (N + 1) + X;
           if (X < 1 || Y < 1 || X >= N || Y >= N || ok[k] < 0 || done[k]) continue;
           const v = d + ok[k] + l * 0.5;
           if (v < D[k]) {
@@ -588,13 +582,13 @@ const ASK = [
   ['turbine', /turbine|turbina|windmill/i],
   ['fixline', /(fix|repair|mend|restore|consert\w*|arrum\w*).*(line|pole|power|electric|poste|luz|energia)/i]
 ];
-L.ORDERS.push(...ASK.map(a => a[0]));
-L.orderRule((sim, c, t) => {
+ORDERS.push(...ASK.map(a => a[0]));
+export const readOrderElectricity = (sim, c, t) => {
   const k = ASK.find(a => a[1].test(t));
   return k && { act: k[0], target: '' };
-});
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+};
+export const resolveElectricity = resolve =>
+  function (c, st) {
   const k = st.act;
   if (!ASK.some(a => a[0] === k)) return resolve.call(this, c, st);
   const s = this.s,
@@ -628,10 +622,10 @@ Sim.prototype.resolve = function (c, st) {
       : { act: k, cs: p.id, ...this.poleSpot(p), label: 'Repair the power line', why };
 };
 // used when a saved town is opened
-L.checkPower = s => {
+export const checkPower = s => {
   const n = v => typeof v === 'number',
     P = s.power,
-    max = C * C;
+    max = (N + 1) * (N + 1);
   if (
     P &&
     !(
@@ -646,8 +640,8 @@ L.checkPower = s => {
           Number.isInteger(p.id) &&
           p.id >= 0 &&
           p.id < max &&
-          p.x === p.id % C &&
-          p.y === ((p.id / C) | 0) &&
+          p.x === p.id % (N + 1) &&
+          p.y === ((p.id / (N + 1)) | 0) &&
           (p.a == null || Number.isInteger(p.a))
       )
     )
@@ -665,4 +659,4 @@ L.checkPower = s => {
       delete o.pw;
     else if (o.pw?.last && !['use', 'made', 'sold'].every(k => n(o.pw.last[k]))) delete o.pw.last;
 };
-Object.assign(L, { CAP });
+export { CAP };

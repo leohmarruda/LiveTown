@@ -1,10 +1,9 @@
 /* LiveTown, interface: the side panel, how it updates, and its building blocks. */
-import { App } from './ns.js';
-
-const { L, $, esc, S, when, live } = App;
+import { L } from '../engine/index.js';
+import { $, esc, S, when, live, ui } from './state.js';
 
 /* ---------- panel ---------- */
-const shapes = m => {
+export const shapes = m => {
   const n = m.name.split(' ')[0];
   return {
     cheated: `Finds it hard to trust ${n}, who was unfaithful`,
@@ -20,7 +19,7 @@ const shapes = m => {
     scared: 'Avoids the place where they heard gunshots'
   }[m.k];
 };
-function pyramid(sim, c) {
+export function pyramid(sim, c) {
   const F = sim.focus(c),
     txt = ['Food and rest', 'Safety', 'Belonging', 'Esteem', 'Purpose'];
   return `<div class="pyr" role="list">${L.LEVELS.map((l, i) => i)
@@ -68,7 +67,7 @@ const TIPS = {
   things: 'Things that citizens or you have invented. Characters you create are under People.',
   lab: 'Measured in this world since it was founded.'
 };
-const tip = k => `<button type="button" class="tipb" data-tip="${k}" aria-expanded="false" aria-label="Explanation">i</button>`;
+export const tip = k => `<button type="button" class="tipb" data-tip="${k}" aria-expanded="false" aria-label="Explanation">i</button>`;
 {
   const box = document.createElement('div');
   box.id = 'tip';
@@ -132,9 +131,10 @@ const tip = k => `<button type="button" class="tipb" data-tip="${k}" aria-expand
   });
   document.addEventListener('scroll', hide, true);
 }
-App.SHELL = {}; // what each tab is made of: app/tabs/*.js
-App.FILL = {};
-const box = (title, k, h) => `<section class="box">${title ? `<h3>${title}${k ? tip(k) : ''}</h3>` : ''}${h}</section>`;
+export const SHELL = {}; // what each tab is made of: app/tabs/*.js
+export const FILL = {};
+export const FILLED = {}; // what a tab still has to do once it is on the page
+export const box = (title, k, h) => `<section class="box">${title ? `<h3>${title}${k ? tip(k) : ''}</h3>` : ''}${h}</section>`;
 const TABS = {
   town: ['Town', '<path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/>'],
   person: [
@@ -155,23 +155,23 @@ const TABS = {
     '<path d="M7.500 18.500a4 4 0 0 1-.4-8 5.300 5.300 0 0 1 10.200 1 3.600 3.600 0 0 1-.3 7z"/><path d="M17 5.500l1.500-1.500M20 9h2M12.500 3V1.500"/>'
   ]
 };
-function tabsUI() {
-  if (App.tab === 'futures' && App.sims.length < 2) App.tab = 'town';
-  const two = App.sims.length > 1;
+export function tabsUI() {
+  if (ui.tab === 'futures' && ui.sims.length < 2) ui.tab = 'town';
+  const two = ui.sims.length > 1;
   $('fut').hidden = !two;
   if (two)
     $('fut').innerHTML =
-      `<b>Two futures</b><div class="seg" role="group" aria-label="Which future you see"><button data-fut="0" aria-pressed="${App.cur === 0}">A</button><button data-fut="1" aria-pressed="${App.cur === 1}">B</button></div><button data-tab="futures" id="tab-futures" aria-pressed="${App.tab === 'futures'}">Compare</button>`;
+      `<b>Two futures</b><div class="seg" role="group" aria-label="Which future you see"><button data-fut="0" aria-pressed="${ui.cur === 0}">A</button><button data-fut="1" aria-pressed="${ui.cur === 1}">B</button></div><button data-tab="futures" id="tab-futures" aria-pressed="${ui.tab === 'futures'}">Compare</button>`;
   $('tabs').innerHTML = Object.entries(TABS)
     .map(
       ([k, [v, icon]]) =>
-        `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${App.tab === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${k === 'person' ? '<img id="tabpic" alt="" hidden>' : ''}<span>${v}</span></button>`
+        `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${ui.tab === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${k === 'person' ? '<img id="tabpic" alt="" hidden>' : ''}<span>${v}</span></button>`
     )
     .join('');
 }
-const bar = (n, v, lo) =>
+export const bar = (n, v, lo) =>
   `<div class="bar"><span>${n}</span><i><b class="${v < (lo ?? 30) ? 'lo' : ''}" style="width:${L.clamp(v)}%"></b></i><span>${Math.round(v)}</span></div>`;
-const list = (a, f, e) => (a.length ? a.map(f).join('') : `<p class="mut">${e}</p>`);
+export const list = (a, f, e) => (a.length ? a.map(f).join('') : `<p class="mut">${e}</p>`);
 // Update in place, so buttons keep their identity and focus while the city runs
 function morph(a, b) {
   if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return a.replaceWith(b);
@@ -190,7 +190,7 @@ function kids(a, b) {
   B.forEach((n, i) => (A[i] ? morph(A[i], n) : a.append(n)));
   A.slice(B.length).forEach(n => n.remove());
 }
-function set(id, h) {
+export function set(id, h) {
   const e = $(id);
   if (!e || e._h === h) return;
   e._h = h;
@@ -200,16 +200,16 @@ function set(id, h) {
 }
 let shape = ''; // a small picture of whoever is selected, on their page and on the People tab
 function pics(sim, c) {
-  const w = App.selPet && (sim.s.wild || []).find(q => q.id === App.selPet),
-    p = App.selPet && sim.s.pets.find(q => q.id === App.selPet),
-    u = !App.view
+  const w = ui.selPet && (sim.s.wild || []).find(q => q.id === ui.selPet),
+    p = ui.selPet && sim.s.pets.find(q => q.id === ui.selPet),
+    u = !ui.view
       ? ''
       : w
-        ? App.view.portrait('wild', w)
+        ? ui.view.portrait('wild', w)
         : p
-          ? App.view.portrait('pet', p)
+          ? ui.view.portrait('pet', p)
           : c
-            ? App.view.portrait('person', c)
+            ? ui.view.portrait('person', c)
             : '';
   setTimeout(() => {
     for (const id of ['p-pic', 'tabpic']) {
@@ -224,45 +224,45 @@ function pics(sim, c) {
     }
   }, 0);
 }
-function panel(force) {
+export function panel(force) {
   const sim = S(),
-    c = sim.c(App.sel);
-  if (App.down && !force) return;
+    c = sim.c(ui.sel);
+  if (ui.down && !force) return;
   pics(sim, c);
   const want =
-    App.tab +
-    (App.tab === 'person' ? (App.selPet ? 'pet' + App.selPet : c ? c.id + c.mode : '') : '') +
-    App.cur +
-    App.sims.length;
+    ui.tab +
+    (ui.tab === 'person' ? (ui.selPet ? 'pet' + ui.selPet : c ? c.id + c.mode : '') : '') +
+    ui.cur +
+    ui.sims.length;
   const P = $('panel');
   if (force || want !== shape) {
     const keep = shape === want ? P.scrollTop : 0;
     shape = want;
-    P.innerHTML = App.SHELL[App.tab](sim, c);
+    P.innerHTML = SHELL[ui.tab](sim, c);
     P.scrollTop = keep;
   }
-  App.FILL[App.tab](sim, c);
-  if (App.tab === 'laws') App.lawForm();
+  FILL[ui.tab](sim, c);
+  FILLED[ui.tab]?.();
 }
-const EVENTS = {
+export const EVENTS = {
   festival: 'Festival',
   stranger: 'Stranger arrives',
   drought: 'Food shortage',
   fire: 'Start a fire',
   treasure: 'Find treasure'
 };
-const diff = (a, b) => {
+export const diff = (a, b) => {
   const t = new Set(b.s.log.map(l => l.text));
   return list(
     a.s.log
-      .filter(l => l.t > (App.sims[1].s.split || 0) && !t.has(l.text))
+      .filter(l => l.t > (ui.sims[1].s.split || 0) && !t.has(l.text))
       .slice(-6)
       .reverse(),
     l => `<p class="sm"><span class="mut">${when(l.t)}</span> ${esc(l.text)}</p>`,
     'No difference yet.'
   );
 };
-const state = (sim, o) =>
+export const state = (sim, o) =>
   o.status === 'site'
     ? o.wait
       ? `Waiting for ${o.wait.join(' and ')}`
@@ -272,7 +272,7 @@ const state = (sim, o) =>
       : (o.hp < 92 ? `${o.burnt && o.hp < 75 ? 'Burnt' : 'Damaged'}, ${Math.max(1, Math.round(o.hp))}% standing. ` : '') +
         `Used ${o.n} time${o.n === 1 ? '' : 's'} by ${Object.keys(o.uses).length} ${Object.keys(o.uses).length === 1 ? 'person' : 'people'}; known to ${sim.known(o)}`;
 const rx = q => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function named(text) {
+export function named(text) {
   // names of people who live here become links to their page
   const C = S()
     .s.cits.filter(c => c.name && text.includes(c.name))
@@ -288,7 +288,7 @@ function named(text) {
     )
     .join('');
 }
-const authors = sim =>
+export const authors = sim =>
   sim.s.cits
     .filter(c => !L.isChild(c) && !['beast', 'bird'].includes(c.body))
     .map(c => `<option value="${c.id}">${esc(c.name)}, ${esc(c.job)}</option>`)
@@ -302,7 +302,7 @@ const spark = h => {
     ).join(' ');
   return `<svg viewBox="0 0 88 25" width="88" height="25" aria-hidden="true" style="vertical-align:middle"><polyline points="${P}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 };
-function marketUI(sim) {
+export function marketUI(sim) {
   const s = sim.s,
     M = sim.mk,
     H = s.objs.filter(o => o.card.home && o.pan),
@@ -323,12 +323,12 @@ function marketUI(sim) {
       : '')
   );
 }
-const pantry = (sim, o) =>
+export const pantry = (sim, o) =>
   o?.card.home && o.pan
     ? `<p class="sm" style="margin-top:4px"><b>Pantry</b> ${o.pan.food < 1 ? '<b class="bad">empty</b>' : `${Math.round(o.pan.food)} meals`}, <b>woodpile</b> ${o.pan.wood < 0.3 ? (o.cold ? '<b class="bad">empty, and the house is cold</b>' : 'empty') : Math.max(1, Math.round(o.pan.wood))}.</p>`
     : '';
 const GENS = w => [w.solar && 'solar panels', w.turbine && 'a wind turbine'].filter(Boolean).join(' and ');
-function powerTown(sim) {
+export function powerTown(sim) {
   const s = sim.s,
     P = s.power;
   if (!P) return '<p class="mut">None yet.</p>';
@@ -356,7 +356,7 @@ function powerTown(sim) {
 )}${row('Price for a usual day', `${P.rate} coin${P.rate === 1 ? '' : 's'}`)}</table>
   <div class="chips" style="margin-top:10px"><button data-power="down" ${P.rate <= 1 ? 'disabled' : ''}>Lower the price</button><button data-power="up" ${P.rate >= 12 ? 'disabled' : ''}>Raise the price</button><button data-power="knock">Knock down a pole</button></div>`;
 }
-function powerHome(sim, o, own) {
+export function powerHome(sim, o, own) {
   const w = o.pw;
   if (!w) return '';
   if (!o.card.home) return `<p class="sm"><b>Electricity</b> ${sim.onLine(o) ? 'On the town line.' : 'The line is dead.'}</p>`;
@@ -364,8 +364,6 @@ function powerHome(sim, o, own) {
     d = w.last;
   return `${own ? '' : pantry(sim, o)}<${own ? 'h3' : 'p'}>${own ? 'Electricity</h3>' : '<b>Electricity</b></p>'}<p class="sm" style="margin-top:4px">${w.on ? '' : '<b class="bad">No light. </b>'}${g ? `Has ${g}${sim.onLine(o) && !w.cut ? ', and the town line when that is not enough' : ''}.` : w.cut ? 'Cut off.' : sim.onLine(o) ? 'Buys it from the town.' : 'The town line is dead.'} ${w.due > 0 ? `Owes ${w.due} coin${w.due > 1 ? 's' : ''}${w.cut ? '' : w.late > 1 ? `, unpaid for ${w.late} days` : ''}.` : ''}${d ? ` Yesterday: bought ${d.use}${g ? `, made ${d.made}, sold ${d.sold}` : ''} units.` : ''}</p>${g ? bar('Battery', (w.bat / L.CAP) * 100, 10) : ''}${own ? '' : `<div class="chips">${w.solar ? '' : '<button data-gen="solar">Give it solar panels</button>'}${w.turbine ? '' : '<button data-gen="turbine">Give it a wind turbine</button>'}</div>`}`;
 }
-App.seen = null;
-App.tossing = null;
 // what the player is about to throw away
 function loses(sim, o) {
   // what goes with it, said before it happens
@@ -397,11 +395,11 @@ function loses(sim, o) {
     .join(' ');
 }
 const stillThere = o => !o.gone && o.status !== 'ruin';
-const tossRow = (k, id, t, say, ask) =>
-  App.tossing === k + id
+export const tossRow = (k, id, t, say, ask) =>
+  ui.tossing === k + id
     ? `<div class="toss"><p><b>${ask}</b> ${say} This cannot be undone.</p><div class="row"><button data-act="toss" class="danger">${t}</button><button data-act="keepit">Keep it</button></div></div>`
     : '';
-function thing(sim, o) {
+export function thing(sim, o) {
   const c = o.card,
     w = sim.c(o.owner),
     src = {
@@ -423,27 +421,5 @@ function thing(sim, o) {
       : ''
   }${o.names?.length ? `<p><b>Remembers</b> ${o.names.map(esc).join(', ')}.</p>` : ''}<div class="chips">${c.aff.map(a => `<span>${L.cap(a)}</span>`).join('')}</div>
   <p class="sm" style="margin-top:10px">${c.props.map(p => `<b>${L.cap(p)}</b> ${L.PROPS[p]}.`).join(' ')}</p><p class="sm mut">${c.price ? `Costs ${c.price} coin${c.price > 1 ? 's' : ''} to use${o.earned ? ` and has earned ${o.earned}` : ''}. ` : 'Free to use. '}${live(o) && cost ? `Built from ${cost}. ` : ''}${src}${o.tries && o.tries < 9 ? `, repaired ${o.tries} time${o.tries > 1 ? 's' : ''}` : o.tries === 9 ? ', then simplified by code' : ''}.${o.notes?.length ? ' ' + esc(L.cap(o.notes.join('; '))) + '.' : ''}</p>
-  ${o.trial?.ok ? `<p class="sm mut">Glitch test: ${esc(o.trial.who)} tried it in a copy of the city. ${o.trial.uses.map(u => `${L.cap(u.a)}${u.gained.length ? ' gave ' + u.gained.map(g => `${g[0]} +${g[1]}`).join(', ') : ' paid a wage'}`).join('; ')}.</p>` : ''}<div class="row"><button data-act="look">Show in city</button>${c.props.includes('flammable') && !c.props.includes('wet') && o.status === 'open' && !o.fire ? '<button data-act="burn">Set on fire</button>' : ''}${o.status === 'open' && !o.fire && o.hp < 92 ? '<button data-act="mend">Ask someone to repair it</button>' : ''}${w ? `<button data-cit="${w.id}">See ${esc(w.name.split(' ')[0])}</button>` : ''}${stillThere(o) && App.tossing !== 'o' + o.id ? `<button data-toss="o${o.id}">Throw away</button>` : ''}</div>${stillThere(o) ? tossRow('o', o.id, 'Throw it away', loses(sim, o), `Throw away ${esc(c.name)}?`) : ''}</section>`;
+  ${o.trial?.ok ? `<p class="sm mut">Glitch test: ${esc(o.trial.who)} tried it in a copy of the city. ${o.trial.uses.map(u => `${L.cap(u.a)}${u.gained.length ? ' gave ' + u.gained.map(g => `${g[0]} +${g[1]}`).join(', ') : ' paid a wage'}`).join('; ')}.</p>` : ''}<div class="row"><button data-act="look">Show in city</button>${c.props.includes('flammable') && !c.props.includes('wet') && o.status === 'open' && !o.fire ? '<button data-act="burn">Set on fire</button>' : ''}${o.status === 'open' && !o.fire && o.hp < 92 ? '<button data-act="mend">Ask someone to repair it</button>' : ''}${w ? `<button data-cit="${w.id}">See ${esc(w.name.split(' ')[0])}</button>` : ''}${stillThere(o) && ui.tossing !== 'o' + o.id ? `<button data-toss="o${o.id}">Throw away</button>` : ''}</div>${stillThere(o) ? tossRow('o', o.id, 'Throw it away', loses(sim, o), `Throw away ${esc(c.name)}?`) : ''}</section>`;
 }
-Object.assign(App, {
-  shapes,
-  pyramid,
-  tip,
-  box,
-  tabsUI,
-  bar,
-  list,
-  set,
-  panel,
-  EVENTS,
-  diff,
-  state,
-  named,
-  authors,
-  marketUI,
-  pantry,
-  powerTown,
-  powerHome,
-  tossRow,
-  thing
-});

@@ -153,6 +153,7 @@ Until strangers are invited, less than the Standard tier asks: a message to the 
 |---|---|---|---|
 | 1. Safety net | changes are checked quickly | now | linter, fast tests, hostile save files tried (all done); remote |
 | 2. Item contract | the four powers work as items, with undo | Phase 1; B6 accepted | removing an item ends its powers; 20 requests run |
+| 2b. UI and UX review and redesign **[proposed]** | the screens are reviewed and redesigned, new ones included | Phase 1; can run beside Phase 2 | findings listed; wireframes approved, keyboard and screen reader considered; existing screens match them |
 | 3. Make and place | a player makes an item and puts it somewhere; library steps 1 to 3 | wireframes approved | Leo does it without help |
 | 4. Friends | three friends try it, in their language | Phase 3; Portuguese for new screens | success definition measured |
 | 5. Next modules | qualities, then body | Phase 4 results | per module |

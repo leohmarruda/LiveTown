@@ -1,14 +1,15 @@
 /* LiveTown, interface: the Town tab: how the town is doing and what is happening. */
-import { App } from '../ns.js';
+import { L } from '../../engine/index.js';
+import { AI } from '../ai.js';
+import { $, esc, when } from '../state.js';
+import { list, set, named, box, SHELL, FILL } from '../panel.js';
 
-const { L, AI, $, esc, when, list, set, named, box } = App;
-
-App.SHELL.town = () =>
+SHELL.town = () =>
   `<h2 id="p-t"></h2><p class="mut" id="p-pr" style="margin:6px 0 0"></p>
     ${box('', '', '<div class="big" id="p-big"></div>')}<div id="p-now-ev"></div>
     ${box('Chronicle', '', '<div id="p-log"></div>')}
     <div id="p-ideas" hidden>${box('Citizens’ own ideas', 'ideas', '<p class="mut sm" id="p-idea"></p><div id="p-ideab"></div>')}</div>`;
-App.FILL.town = sim => {
+FILL.town = sim => {
   const s = sim.s,
     w = s.card,
     f = Math.round(sim.feud()),

@@ -1,7 +1,7 @@
 /* LiveTown, theme: mind. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'mind',
   shares: Object.fromEntries(
     ['joyful', 'sad', 'angry', 'fearful'].map(k => [

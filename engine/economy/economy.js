@@ -1,12 +1,11 @@
 /* LiveTown, the economy of food and wood: homes own what they keep, producers sell, one market sets a price, and people follow the money.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, clamp, cap, JOBS, AFF, MATS, ORDERS } from '../core/tables.js';
+import { Sim, mixin } from '../core/sim.js';
 
-const { DAY, Sim, isChild, clamp } = L,
-    G = ['food', 'wood'],
+const G = ['food', 'wood'],
     person = c => !['beast', 'bird', 'spirit', 'robot'].includes(c.body),
     r1 = v => Math.round(v * 100) / 100;
-const { cap, JOBS, AFF, MATS } = L;
 
 const MEALS = 1.7,
   YIELD = { food: 8.2, wood: 6.6 }; // meals a person eats in a day; what a worker is first expected to bring in, until the town learns better
@@ -314,7 +313,7 @@ Object.assign(Sim.prototype, {
       if (m.p < 1.2 && m.hist.slice(-12).some(v => v > 1.8) && was >= 1.2)
         this.log('event', g === 'food' ? 'Food is affordable again.' : 'Firewood is affordable again.');
       {
-        const W = s.cits.filter(c => !isChild(c) && !c.retired && L.JOBS[c.job] === g).length;
+        const W = s.cits.filter(c => !isChild(c) && !c.retired && JOBS[c.job] === g).length;
         m.yld = r1((m.yld ?? YIELD[g]) * 0.8 + 0.2 * (W ? Math.min(20, (m.got || 0) / W) : (m.yld ?? YIELD[g])));
         m.got = 0;
       }
@@ -419,7 +418,7 @@ Object.assign(Sim.prototype, {
     if (
       s.spots.food &&
       !this.night &&
-      L.JOBS[c.job] !== 'food' &&
+      JOBS[c.job] !== 'food' &&
       !c.retired &&
       p.food < N1.food * 0.5 &&
       broke &&
@@ -569,7 +568,7 @@ Object.assign(Sim.prototype, {
     return false;
   }
 });
-L.mixin(
+mixin(
   class {
     /* A person’s own work */
     workChoices(c, push, X) {
@@ -598,7 +597,7 @@ L.mixin(
           label: `Work as a ${c.job}`,
           why:
             r === 'food' || r === 'wood'
-              ? `${cap(r)} sells for ${L.coin(this.mk[r].p)}`
+              ? `${cap(r)} sells for ${coin(this.mk[r].p)}`
               : r && s.res[r] < 20
                 ? `The town is short of ${r}`
                 : `Has ${c.money} coins`
@@ -721,12 +720,12 @@ function N0(m, c, g) {
   return m.need(c)[g] * 0.5;
 } // even those who cannot pay still need something, and stand in line for it
 const coin = p => `${Math.round(p * 10) / 10} coin${Math.round(p * 10) === 10 ? '' : 's'}`;
-const coins = Sim.prototype.coins;
-Sim.prototype.coins = function () {
+export const coinsEconomy = coins =>
+  function () {
   return coins.call(this) + (this.s.mk?.purse || 0);
 };
-const wage = Sim.prototype.wage;
-Sim.prototype.wage = function (c, n) {
+export const wageEconomy = wage =>
+  function (c, n) {
   const m = c.money;
   wage.call(this, c, n);
   const v = c.money - m;
@@ -737,13 +736,13 @@ const ASK = [
   ['sell', /\b(sell|venda|vender)\b/i],
   ['shop', /\b(shop|shopping|buy (some )?(food|wood|firewood|groceries)|go to the market|compras|comprar)\b/i]
 ];
-L.ORDERS.push('sell', 'shop');
-L.orderRule((sim, c, t) => {
+ORDERS.push('sell', 'shop');
+export const readOrderEconomy = (sim, c, t) => {
   const k = !/vendor|vendedor/i.test(t) && ASK.find(a => a[1].test(t));
   return k && { act: k[0], target: '' };
-});
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+};
+export const resolveEconomy = resolve =>
+  function (c, st) {
   if (!['sell', 'shop'].includes(st.act)) return resolve.call(this, c, st);
   const o = this.stall(),
     why = 'You asked for it';
@@ -766,7 +765,7 @@ Sim.prototype.resolve = function (c, st) {
       }
     : { act: 'shop', obj: o.id, x: o.x, y: o.y, label: 'Go shopping', why };
 };
-L.checkEconomy = s => {
+export const checkEconomy = s => {
   const n = v => typeof v === 'number' && Number.isFinite(v),
     two = o => o && typeof o === 'object' && n(o.food) && n(o.wood) && o.food >= 0 && o.wood >= 0,
     M = s.mk;
@@ -799,4 +798,4 @@ L.checkEconomy = s => {
     for (const f of ['odd', 'earn', 'made', 'swap']) if (c[f] != null && !n(c[f])) delete c[f];
   }
 };
-Object.assign(L, { coin });
+export { coin };

@@ -1,12 +1,8 @@
 /* LiveTown, soil and plants: what grows where, how plants and trees grow, seed and die, and cutting them for wood.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, clamp, ORDERS, isChild, N } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
 
-const { DAY, Sim, clamp } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 // on = where it likes to grow, life and grow in days, seeds = how readily it spreads, wood = what cutting it gives
 const PLANT = {
   grass: { on: [0, 1, 2], life: 12, grow: 2, seeds: 0.3 },
@@ -294,7 +290,7 @@ Object.assign(Sim.prototype, {
   },
   natureOptions(c, push, ph) {
     const s = this.s;
-    if (L.isChild(c) || c.retired || ph === 'night' || ['beast', 'bird'].includes(c.body) || ['storm'].includes(this.sky))
+    if (isChild(c) || c.retired || ph === 'night' || ['beast', 'bird'].includes(c.body) || ['storm'].includes(this.sky))
       return;
     if (s.res.wood < 16 && !this.thin() && !(c.did.chop > 1)) {
       const p = this.chopSpot(c, 14);
@@ -342,18 +338,18 @@ Object.assign(Sim.prototype, {
   }
 });
 const WORD = /\b(cut|chop|fell|corte|cortar|derrube)\b.*\b(tree|trees|wood|bush|árvore|lenha|madeira)\b/i;
-L.ORDERS.push('chop');
-L.orderRule((sim, c, t) => WORD.test(t) && { act: 'chop', target: '' });
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+ORDERS.push('chop');
+export const readOrderPlants = (sim, c, t) => WORD.test(t) && { act: 'chop', target: '' };
+export const resolvePlants = resolve =>
+  function (c, st) {
   if (st.act !== 'chop') return resolve.call(this, c, st);
-  if (L.isChild(c)) return { error: `${c.name} is too young to use an axe.` };
+  if (isChild(c)) return { error: `${c.name} is too young to use an axe.` };
   const p = this.chopSpot(c);
   return p
     ? { act: 'chop', x: p.x, y: p.y, label: 'Cut down a tree', why: 'You asked for it' }
     : { error: 'There is no grown tree they can reach.' };
 };
-L.checkNature = s => {
+export const checkNature = s => {
   const n = v => typeof v === 'number';
   if (
     s.flora &&
@@ -375,6 +371,6 @@ L.checkNature = s => {
       (d.k !== 'stump' || n(d.t))
   );
 };
-L.stumpSize = d => ({ h: 0.13 + d.r * 0.09, w: 0.17 + d.h * 0.09 }); // how high it stands and how wide the cut is
-L.rockSize = d => (d.r < 0.5 ? 0.34 + d.r * 0.5 : 0.62 + (d.r - 0.5) * 0.8); // most rocks are small, a few are big
-Object.assign(L, { PLANT });
+export const stumpSize = d => ({ h: 0.13 + d.r * 0.09, w: 0.17 + d.h * 0.09 }); // how high it stands and how wide the cut is
+export const rockSize = d => (d.r < 0.5 ? 0.34 + d.r * 0.5 : 0.62 + (d.r - 0.5) * 0.8); // most rocks are small, a few are big
+export { PLANT };

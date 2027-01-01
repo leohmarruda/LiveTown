@@ -1,15 +1,14 @@
 /* LiveTown, feelings and fear. */
-import { L } from '../core/ns.js';
+import { clamp, FEELS, isChild, DAY, hasTrait as T, isPerson as person } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp, FEELS, isChild, DAY } = L;
-const { hasTrait: T, isPerson: person } = L;
 const FEAR = {
   fire: { k: 'blaze', v: 9, d: 5.5, say: 'the fire' },
   storm: { k: 'storm', v: 1.9, d: 0, say: 'the storm' },
   violence: { k: 'terror', v: 9, d: 5, say: 'the fighting' }
 };
 
-L.mixin(
+mixin(
   class {
     /* Feelings: they rise from what happens to a person, fade over hours, and change what they do and how they move */
     feel(c, k, v) {

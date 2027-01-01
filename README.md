@@ -45,7 +45,7 @@ The demo on the web: https://claude.ai/artifact/R7Eb1sUZXXbuEAWAWMQEmt
 | `view/` | Drawing and sound; only reads the engine | `engine/` |
 | `app/` | The page: menu, panel (`tabs/` has one file per tab), saving, input. `ai.js` is the only file that talks to Claude | `engine/`, `view/` |
 
-The files are JavaScript modules. `engine/index.js` lists the engine's files in the order they load, and `app/boot.js`, which the page loads, adds the drawing and the interface. A test fails if a file is missing from these lists, or if a folder uses one it should not.
+The files are JavaScript modules, and each one imports what it uses. `engine/index.js` puts the engine together: it loads every theme and offers it all to the page and the tests as one object, `L`. `app/boot.js`, which the page loads, imports the tabs, the input handlers and the main loop, and they import the rest. A test fails if a file is never loaded, or if a folder uses one it should not.
 
 ## The themes
 `engine/core/` runs the town. Every other folder is one theme, and its `module.js` lists the five parts: assets, properties, variables, dynamics and integrations. `docs/themes.md` shows them all on one page; make it again with `node docs/themes.js`.
@@ -58,7 +58,9 @@ The files are JavaScript modules. `engine/index.js` lists the engine's files in 
 
 **Add something people can do.** Write a method in the theme's folder that offers the choice and one that carries out the result, then name them in `L.CHOICES` and `L.RESULTS` in `core/modules.js`. Something that runs by itself goes in `L.STEP`. The order there is the order in which things happen.
 
-**Add a file.** Import it in `engine/index.js` (engine) or `app/boot.js` (drawing and interface), after what it needs. Start from the first lines of `engine/town/dispose.js`.
+**Add a file.** Import what it uses at its top. For the engine, also add it to the imports and to `parts` in `engine/index.js`. Start from the first lines of `engine/town/dispose.js`. A page file needs nothing more than being imported by another one.
+
+**Change what a shared method does.** Where a theme adds to a method others also change, such as `resolve` or `coins`, it exports a function that wraps the earlier one, and `engine/index.js` lists it in `WRAPS`. The last in a list is asked first.
 
 ## Test
 `npm run test:fast` runs the linter and checks the basics in a few seconds (run `npm install` once first). `node test.js` takes 10 minutes to an hour, depending on the computer, and prints `all ok` at the end.

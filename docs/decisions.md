@@ -162,7 +162,7 @@
 ## ADR-024: Keep the stack, move to JavaScript modules
 - **Date:** 2026-12-30
 - **Status:** approved (modules, by Leo)
-- **Decision:** plain JavaScript and Three.js, no rewrite and no build step. The files are ES modules. Each layer keeps one shared object (`L`, `V`, `App`) that its files add to
+- **Decision:** plain JavaScript and Three.js, no rewrite and no build step. The files are ES modules. Each layer keeps one shared object (`L`, `V`, `App`) that its files add to (replaced by ADR-030)
 - **Cost:** `index.html` no longer opens straight from disk; `node serve.js` serves it on this computer. Towns saved by a copy opened from disk are not seen at the new address: download them from the old version and open the file in the new one
 - **Later:** type checking of the JavaScript as it is (`tsc --checkJs`); upgrading Three.js, now possible
 - **Not chosen:** Godot or Unity (sharing through a link gets harder); another web 3D library (no clear gain); TypeScript (needs a build step)
@@ -208,3 +208,11 @@
 - **Not used:** `../llmcall`, which is Python; the game calls from the browser
 - **Risk accepted:** anyone with the code can use the trial for other requests; the key's daily limit bounds the loss
 - **To undo:** Easy
+
+## ADR-030: Files import what they use
+- **Date:** 2026-12-31
+- **Status:** approved (Leo)
+- **Decision:** the shared objects `V` and `App` are gone and nothing inside the engine reaches through `L`: every file imports what it uses. `engine/index.js` puts the engine together and offers it to the page and the tests as a read-only `L`. Changes a theme makes to a shared method are listed there in order. What the page remembers is one object, `ui`, in `app/state.js`
+- **Why:** dependencies were hidden, and behaviour depended on the order in which files happened to load
+- **Kept:** themes still add their own methods to `Sim` and `View`; two files that define the same name are still refused
+- **To undo:** Costly: it touched nearly every file

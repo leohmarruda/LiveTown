@@ -8,7 +8,7 @@
 | Module boundaries | One responsibility, arrows checked by a tool | One folder per theme; a test checks the arrows between the three folders | Follows. Arrows between themes are not checked: themes share one state |
 | Data access | Repository | None. The state is one plain object, stored as text | Not applicable: no database |
 | HTTP API | REST and OpenAPI | None | Not applicable |
-| Interface state | Start local | One shared object, `LGAPP`, for what is selected and shown | Deviation, no reason recorded |
+| Interface state | Start local | One object, `ui` in `app/state.js`, for what is selected and shown | Deviation, no reason recorded |
 | Error handling | Typed results inside; exceptions at the edges; never swallowed | Proposals and checks return `{ ok, why }`. Errors in drawing and in a step of the simulation are caught and written to the browser's console | **Deviation:** nobody is told. See `ops.md` |
 | Configuration | Environment variables | None needed. Simulation numbers are declared per theme, with limits | Not applicable |
 | Asynchronous code | async/await | Used for all calls to Claude | Follows |

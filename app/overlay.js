@@ -1,38 +1,38 @@
 /* LiveTown, interface: compass, sound button and speech bubbles. */
-import { App } from './ns.js';
 import { LGSound } from '../view/sound.js';
+import { L } from '../engine/index.js';
+import { $, esc, S, ui } from './state.js';
+import { tabsUI, panel } from './panel.js';
 
-const { L, $, esc, S, tabsUI, panel } = App;
-
-function speedUI() {
-  document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === App.speed));
+export function speedUI() {
+  document.querySelectorAll('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === ui.speed));
 }
 function showSelected(citizen, pet) {
-  App.sel = citizen;
-  App.selPet = pet;
-  App.selObj = null;
-  App.tab = 'person';
+  ui.sel = citizen;
+  ui.selPet = pet;
+  ui.selObj = null;
+  ui.tab = 'person';
   tabsUI();
   panel(true);
 }
-function meet(id, z) {
+export function meet(id, z) {
   const p = S()
     .s.pets.concat(S().s.wild || [])
     .find(p => p.id === +id);
   if (!p) return;
   showSelected(null, p.id);
   $('panel').scrollTop = 0;
-  App.view && App.view.focus(p.x, p.y, z || Math.min(App.view.zoom, 12));
+  ui.view && ui.view.focus(p.x, p.y, z || Math.min(ui.view.zoom, 12));
 }
-function follow(id, z) {
+export function follow(id, z) {
   const c = S().c(+id);
   if (!c) return;
   showSelected(c.id, null);
-  App.view && App.view.focus(c.x, c.y, z || Math.min(App.view.zoom, 14));
+  ui.view && ui.view.focus(c.x, c.y, z || Math.min(ui.view.zoom, 14));
 }
 
 /* ---------- loop ---------- */
-function sndUI() {
+export function sndUI() {
   const m = LGSound.muted,
     b = $('snd');
   b.setAttribute('aria-pressed', m);
@@ -42,15 +42,15 @@ function sndUI() {
   $('snd-x').style.display = m ? '' : 'none';
 }
 sndUI();
-function roseUI() {
-  const i = ((Math.round((App.view.azTo / Math.PI) * 2 - 0.5) % 4) + 4) % 4;
+export function roseUI() {
+  const i = ((Math.round((ui.view.azTo / Math.PI) * 2 - 0.5) % 4) + 4) % 4;
   $('rose').setAttribute(
     'aria-label',
     `Compass: looking ${['north-west', 'north-east', 'south-east', 'south-west'][i]}. Turn the view 90 degrees`
   );
 }
 // The compass lies on the ground plane: a brass-rimmed dial seen at an angle, with a raised, faceted star
-function drawRose(deg) {
+export function drawRose(deg) {
   const cv = $('rosec'),
     S0 = 116,
     k = Math.min(3, devicePixelRatio || 1);
@@ -203,14 +203,10 @@ function drawRose(deg) {
   } // a little glass
 }
 new ResizeObserver(() => $('stage').style.setProperty('--dh', $('dock').offsetHeight + 'px')).observe($('dock'));
-document.fonts?.ready.then(() => (App.shownNorth = null));
-App.shownNorth = null;
-App.last = 0;
-App.slow = 0;
-App.tickHtml = '';
+document.fonts?.ready.then(() => (ui.shownNorth = null));
 let pool = [];
 
-function bubs() {
+export function bubs() {
   $('over').innerHTML = '';
   pool = Array.from({ length: 16 }, () => {
     const d = document.createElement('div');
@@ -220,12 +216,12 @@ function bubs() {
     return d;
   });
 }
-function overlay() {
+export function overlay() {
   const sim = S(),
     s = sim.s,
     items = [],
     now = performance.now(),
-    sc = sim.c(App.sel);
+    sc = sim.c(ui.sel);
   // what somebody under a rule is saying, over every head, not only the chosen one
   for (const c of s.cits) {
     const b = c.bubble,
@@ -234,8 +230,8 @@ function overlay() {
     if (c === sc || (!(b && b.until > s.t) && !crown && !mind)) continue;
     if (items.length >= pool.length - (sc ? 1 : 0)) break; // keep a place for the chosen one
     items.push([
-      c.px + (c.x - c.px) * App.acc,
-      c.py + (c.y - c.py) * App.acc,
+      c.px + (c.x - c.px) * ui.acc,
+      c.py + (c.y - c.py) * ui.acc,
       1.2 * (c.size || 1) + 0.15,
       crown ? '♛' : mind ? '♕' : '',
       b && b.until > s.t ? b.text : '',
@@ -243,15 +239,15 @@ function overlay() {
     ]);
   }
   if (sc) {
-    const y = App.says[sc.id],
+    const y = ui.says[sc.id],
       fresh = y && now - y.at < 14000 && (y.say || y.thought),
       mu =
         !fresh && sc.muse?.length && s.t - sc.muse[sc.muse.length - 1].t < 14
           ? '“' + sc.muse[sc.muse.length - 1].text + '”'
           : '';
     items.push([
-      sc.px + (sc.x - sc.px) * App.acc,
-      sc.py + (sc.y - sc.py) * App.acc,
+      sc.px + (sc.x - sc.px) * ui.acc,
+      sc.py + (sc.y - sc.py) * ui.acc,
       1.2 * (sc.size || 1) + 0.15,
       sc.name,
       sc.bubble?.until > s.t ? sc.bubble.text : fresh ? (y.say && c1(y.say)) || c1(y.thought) : mu ? c1(mu) : sc.act?.label || '',
@@ -260,7 +256,7 @@ function overlay() {
   }
   for (const o of s.objs) {
     if (items.length > 4) break;
-    if (o.fire || o.status === 'site' || o.id === App.selObj)
+    if (o.fire || o.status === 'site' || o.id === ui.selObj)
       items.push([
         o.x + o.card.size / 2 - 0.5,
         o.y + o.card.size / 2 - 0.5,
@@ -277,11 +273,11 @@ function overlay() {
         1
       ]);
   }
-  const sp = App.selPet && (s.pets.find(p => p.id === App.selPet) || (s.wild || []).find(p => p.id === App.selPet));
+  const sp = ui.selPet && (s.pets.find(p => p.id === ui.selPet) || (s.wild || []).find(p => p.id === ui.selPet));
   if (sp)
     items.push([
-      sp.px + (sp.x - sp.px) * App.acc,
-      sp.py + (sp.y - sp.py) * App.acc,
+      sp.px + (sp.x - sp.px) * ui.acc,
+      sp.py + (sp.y - sp.py) * ui.acc,
       (sp.z || 0) + ({ cow: 1.15, bear: 1.2, wolf: 0.9, fox: 0.75 }[sp.kind] || 0.6),
       sp.name || L.cap(sp.kind),
       sp.name ? sim.petDoing(sp) : sim.wildDoing(sp),
@@ -290,8 +286,8 @@ function overlay() {
   for (const p of s.pets || [])
     if (items.length < 5 && p !== sp && p.st !== 'sleep' && s.t - (p.bark ?? -99) < 5)
       items.push([
-        p.px + (p.x - p.px) * App.acc,
-        p.py + (p.y - p.py) * App.acc,
+        p.px + (p.x - p.px) * ui.acc,
+        p.py + (p.y - p.py) * ui.acc,
         0.6,
         '',
         p.st === 'fight' ? 'Grrr!' : 'Woof!',
@@ -300,20 +296,20 @@ function overlay() {
   for (const e of s.events || [])
     if (e.card.reach === 'path' && items.length < 5)
       items.push([e.x, e.y, e.card.look === 'tornado' ? 6 : 3.4, '', e.card.name, 1]);
-  if (App.job && S() === App.job.sim && App.job.site && items.length < 5)
+  if (ui.job && S() === ui.job.sim && ui.job.site && items.length < 5)
     items.push([
-      App.job.site[0] + 0.5,
-      App.job.site[1] + 0.5,
+      ui.job.site[0] + 0.5,
+      ui.job.site[1] + 0.5,
       1.9,
       '',
-      App.job.name || `${App.job.c.name.split(' ')[0]}’s idea`,
+      ui.job.name || `${ui.job.c.name.split(' ')[0]}’s idea`,
       1
     ]);
   pool.forEach((d, i) => {
     const m = items[i];
     d.hidden = !m;
     if (!m) return;
-    const p = App.view.screen(m[0], m[1], m[2]),
+    const p = ui.view.screen(m[0], m[1], m[2]),
       h = (m[3] ? `<b>${esc(m[3])}</b>` : '') + esc(m[4]);
     d.className = 'bub' + (m[5] ? ' tag' : '');
     if (d._h !== h) {
@@ -324,4 +320,3 @@ function overlay() {
   });
 }
 const c1 = t => (t && t.length > 110 ? t.slice(0, 108) + '…' : t);
-Object.assign(App, { speedUI, meet, follow, sndUI, roseUI, drawRose, bubs, overlay });

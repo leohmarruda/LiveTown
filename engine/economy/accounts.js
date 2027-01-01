@@ -1,9 +1,9 @@
 /* LiveTown, the town's accounts, and fines as part of the economy. */
-import { L } from '../core/ns.js';
+import { clamp } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp } = L;
 const HARMS = ['steal', 'fight', 'kill', 'runover', 'lie', 'argue']; // deeds with somebody on the other side
-L.mixin(
+mixin(
   class {
     /* Every coin that reaches or leaves the treasury is noted by kind: more than nothing came in, less than nothing went out */
     book(kind, v) {
@@ -72,7 +72,7 @@ L.mixin(
     }
   }
 );
-L.checkAccounts = s => {
+export const checkAccounts = s => {
   const ok = o =>
     o && typeof o === 'object' && Object.entries(o).every(([k, v]) => /^[a-z ]{1,24}$/.test(k) && Number.isFinite(v));
   if (s.books && !(ok(s.books.now) && ok(s.books.last))) delete s.books;

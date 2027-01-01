@@ -1,17 +1,16 @@
 /* LiveTown, the vocabulary of the model: needs, uses, parts, trades, climates, goals and small helpers. */
-import { L } from './ns.js';
 
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
-let N = 26,
-  M = 12; // tiles per side; M and M + 1 are the two middle tiles, H is the middle
+// tiles per side of the town now being run; M and M + 1 are the two middle tiles, H is the middle
+export let N = 26,
+  M = 12,
+  H = 12.5;
 const SIZES = { small: 20, medium: 26, large: 36, crowd: 44 },
-  sizers = [],
   setSize = n => {
     n = n || 26;
     N = n;
     M = n / 2 - 1;
-    if (L) L.N = n;
-    for (const f of sizers) f(n);
+    H = n / 2 - 0.5;
   };
 const DAY = 288,
   YEAR = DAY * 2; /* two days are one year of life */ // tiles per side; ticks per day (1 tick = 5 minutes)
@@ -597,37 +596,6 @@ const SKYDO = {
 const WALLS = ['wood', 'stone', 'clay', 'cloth', 'metal', 'ice'],
   ROOFS = ['gable', 'flat', 'cone', 'dome'];
 
-function normLaw(l, card) {
-  if (!l || typeof l !== 'object') return null;
-  const deed = l.deed ? L.ownDeed(l.deed) : null,
-    act = deed
-      ? L.ownAct(deed)
-      : String(l.act || '')
-          .toLowerCase()
-          .trim();
-  if (!deed && !LAWACTS.includes(act)) return null;
-  const whoList = ['everyone', ...(card?.groups || []).map(g => g.toLowerCase()), ...Object.keys(JOBS), ...Object.keys(TRAITS)];
-  const who = String(l.who || 'everyone')
-    .toLowerCase()
-    .trim();
-  const w = whoList.find(x => x === who || x + 's' === who) || 'everyone';
-  const law = {
-    who: w,
-    modal: pick(l.modal, ['must not', 'must', 'may'], 'must not'),
-    act,
-    cond: pick(l.cond, CONDS, 'at any time'),
-    pen: pick(l.pen, PENS, 'pay a fine'),
-    fine: Math.round(num(l.fine, 1, 30, 6)),
-    ...(deed ? { deed } : {})
-  };
-  if (act === 'festival') {
-    law.who = 'everyone';
-    law.modal = 'must';
-    law.cond = 'every autumn';
-  } else if (law.cond === 'every autumn') law.cond = 'at any time';
-  if (law.modal === 'must' && DEEDS.includes(act) && act !== 'gift') law.modal = 'must not';
-  return law;
-}
 const GENDERS = ['woman', 'man', 'nonbinary'],
   FEM =
     ' sigrun tove dagny wren edda lumi ansa maren ada cleo esme greta ines kaya mara orla rosa tova vera yara sabine ilse tamsin zinnia odile isolde yusra beatriz nives dara fay hedy ida lea pia tess una zoe clara iara eli ',
@@ -844,69 +812,8 @@ const goalOf = (text, traits, look) =>
 
 /* ---------- Simulation ---------- */
 const card_size = w => w.size || 'medium';
-Object.assign(L, {
-  clamp,
-  SIZES,
-  sizers,
-  setSize,
-  DAY,
-  YEAR,
-  NEEDS,
-  MATS,
-  AFF,
-  PROPS,
-  SOFT,
-  MATP,
-  MATC,
-  PARTS,
-  COLORS,
-  TRAITS,
-  JOBS,
-  RIDES,
-  ARMS,
-  ORDERS,
-  PETS,
-  BREED,
-  WILD,
-  VISITORS,
-  FEELS,
-  LAWACTS,
-  CONDS,
-  PENS,
-  str,
-  num,
-  hex,
-  pick,
-  CLIMATES,
-  SEASONS,
-  SEASON,
-  SKIES,
-  SKYNAME,
-  AIR,
-  SKYDO,
-  WALLS,
-  ROOFS,
-  normLaw,
-  GENDERS,
-  genderOf,
-  kin,
-  isChild,
-  romance,
-  spared,
-  OLD,
-  BABYDAYS,
-  TERM,
-  NOTHERE,
-  cap,
-  firstName: c => c.name.split(' ')[0],
-  isPerson: c => !['beast', 'bird'].includes(c.body),
-  hasTrait: (c, x) => c.traits.includes(x),
-  LEVELS,
-  rise,
-  MARKS,
-  GOALS,
-  goalOf,
-  card_size
-});
-L.N = N;
-L.mid = () => M;
+export const firstName = c => c.name.split(' ')[0];
+export const isPerson = c => !['beast', 'bird'].includes(c.body);
+export const hasTrait = (c, x) => c.traits.includes(x);
+export { DEEDS, clamp, SIZES, setSize, DAY, YEAR, NEEDS, MATS, AFF, PROPS, SOFT, MATP, MATC, PARTS, COLORS, TRAITS, JOBS, RIDES, ARMS, ORDERS, PETS, BREED, WILD, VISITORS, FEELS, LAWACTS, CONDS, PENS, str, num, hex, pick, CLIMATES, SEASONS, SEASON, SKIES, SKYNAME, AIR, SKYDO, WALLS, ROOFS, GENDERS, genderOf, kin, isChild, romance, spared, OLD, BABYDAYS, TERM, NOTHERE, cap, LEVELS, rise, MARKS, GOALS, goalOf, card_size };
+export const mid = () => M;

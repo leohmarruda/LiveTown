@@ -263,3 +263,9 @@ Also fixed: citizens could get stuck between buildings and go hungry.
 - Checked in a headless browser with stand-in replies for all four companies: each is reached with its own shape of request, and a wrong trial code is refused.
 - Not checked with real keys: whether DeepSeek and other models write usable town cards, ideas and orders.
 - OpenAI has no default model; the player types its name.
+
+## 2026-12-31: refactor, and files import what they use (ADR-030)
+- Fixed: the chosen person's speech bubble was not drawn when 16 or more others had one.
+- Removed the shared objects `V` and `App` and the engine's use of `L`; removed one import cycle of five engine files, by moving the law normaliser to `engine/law/lawcard.js`.
+- Four towns of 9 to 100 people, and a reloaded copy of each, end byte for byte as before the change.
+- In headless Edge the tabs, a person's page, giving an order, the menu, inventing, branching and reloading work. Sound, motion and touch were not checked.

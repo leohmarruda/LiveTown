@@ -1,7 +1,7 @@
 /* LiveTown, theme: art and festivals. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'culture',
   does: { dance: { says: 'everybody within earshot drops what they are doing and dances', run: (sim, a, o) => sim.drumDance(a, o) } },
   name: 'Art and festivals',

@@ -1,11 +1,15 @@
 /* LiveTown, interface: starting, keeping the town in this browser, and files. */
-import { App } from './ns.js';
-import { V } from '../view/ns.js';
+import { View } from '../view/view.js';
+import { L } from '../engine/index.js';
+import { $, SIZE0, esc, KEY, OLDKEY, S, when, pack, ui, LOCAL } from './state.js';
+import { idle } from './invent.js';
+import { bubs, speedUI } from './overlay.js';
+import { tabsUI, panel } from './panel.js';
 
-const { L, Sim, DAY, $, SIZE0, esc, KEY, OLDKEY, S, when, pack } = App;
+const { Sim, DAY } = L;
 
 /* ---------- starting world ---------- */
-function firstWorld(size = 'medium') {
+export function firstWorld(size = 'medium') {
   const s = Sim.create({ ...L.normWorld(L.DEFAULT), size, pop: SIZE0[size] }, 11);
   for (let i = 0; i < 40; i++) s.step();
   const raw = {
@@ -62,7 +66,7 @@ function setAside(data) {
     held = true;
   }
 }
-function boot(d) {
+export function boot(d) {
   let lost = false,
     raw = null;
   claim();
@@ -75,94 +79,92 @@ function boot(d) {
   }
   try {
     if (d?.sims?.length) {
-      App.sims = d.sims.map(s => new Sim(s));
-      App.sims[0].avgMood();
-      App.cur = Math.min(d.cur | 0, App.sims.length - 1);
-      App.sel = d.sel ?? null;
-      App.tab = d.tab || 'town';
+      ui.sims = d.sims.map(s => new Sim(s));
+      ui.sims[0].avgMood();
+      ui.cur = Math.min(d.cur | 0, ui.sims.length - 1);
+      ui.sel = d.sel ?? null;
+      ui.tab = d.tab || 'town';
     }
   } catch {
-    App.sims = [];
+    ui.sims = [];
   }
-  if (!App.sims.length) {
+  if (!ui.sims.length) {
     if (raw) {
       setAside(raw);
       lost = true;
     }
-    App.sims = [firstWorld()];
-    App.cur = 0;
-    App.sel = S().s.cits.find(c => c.name.startsWith('Tove'))?.id ?? null;
+    ui.sims = [firstWorld()];
+    ui.cur = 0;
+    ui.sel = S().s.cits.find(c => c.name.startsWith('Tove'))?.id ?? null;
   }
   try {
-    App.view = new V.View($('cv'));
+    ui.view = new View($('cv'));
   } catch {
     $('tick').innerHTML = '<div>This browser cannot draw 3D graphics, so the city stays hidden. The panel still works.</div>';
   }
   adopt();
-  document.fonts?.ready.then(() => App.view && App.view.setSim(S()));
-  requestAnimationFrame(App.loop);
+  document.fonts?.ready.then(() => ui.view && ui.view.setSim(S()));
   setInterval(save, 8000);
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => document.hidden && save());
   if (lost)
-    App.idle(
+    idle(
       held
         ? 'The town kept in this browser could not be opened, and there is no room to copy it aside. It is left untouched, so this new town is not kept. Use Save in the menu.'
         : 'The town kept in this browser could not be opened, so a new one starts. The old data was set aside, not deleted.'
     );
 }
 /* The town being played lives in this browser: every 8 seconds, and whenever the page is hidden or closed */
-App.kept = null; // { at } after a save, { error } when this browser refuses, { away } when another tab keeps the town
-function save() {
-  const failed = App.kept?.error;
-  if (held) return void (App.kept = { error: 1 });
+ export function save() {
+  const failed = ui.kept?.error;
+  if (held) return void (ui.kept = { error: 1 });
   try {
     const owner = localStorage.getItem(OWNER);
     if (owner && owner !== TAB) {
-      if (!App.kept?.away)
-        App.idle('This town is open in another tab, so this tab is no longer kept. Reload to continue from the kept town.');
-      App.kept = { away: 1 };
+      if (!ui.kept?.away)
+        idle('This town is open in another tab, so this tab is no longer kept. Reload to continue from the kept town.');
+      ui.kept = { away: 1 };
       return;
     }
     localStorage.setItem(KEY, JSON.stringify(pack()));
-    App.kept = { at: Date.now() };
+    ui.kept = { at: Date.now() };
   } catch {
-    App.kept = { error: 1 };
-    if (!failed) App.idle('This browser does not let the page keep your town. Use Save in the menu before you close it.');
+    ui.kept = { error: 1 };
+    if (!failed) idle('This browser does not let the page keep your town. Use Save in the menu before you close it.');
   }
 }
-function adopt() {
-  App.view && App.view.setSim(S());
+export function adopt() {
+  ui.view && ui.view.setSim(S());
   const w = S().s.card;
   $('wname').textContent = w.name;
   document.documentElement.style.setProperty('--w', w.palette.accent);
   $('stage').style.background = w.palette.sky;
-  if (!S().c(App.sel)) App.sel = null;
-  App.selPet = null;
-  App.selObj = null;
-  App.bubs();
-  App.tabsUI();
-  App.panel(true);
+  if (!S().c(ui.sel)) ui.sel = null;
+  ui.selPet = null;
+  ui.selObj = null;
+  bubs();
+  tabsUI();
+  panel(true);
 }
-function openWorld(s) {
+export function openWorld(s) {
   s.s.auto = 1;
-  App.job?.ctl.abort();
-  App.sims = [s];
-  App.cur = 0;
-  App.sel = null;
-  App.tab = 'town';
-  App.busy = {};
-  App.says = {};
-  App.speed = 1;
-  App.speedUI();
+  ui.job?.ctl.abort();
+  ui.sims = [s];
+  ui.cur = 0;
+  ui.sel = null;
+  ui.tab = 'town';
+  ui.busy = {};
+  ui.says = {};
+  ui.speed = 1;
+  speedUI();
   $('dlg').close();
-  if (App.view) {
-    App.view.zoom = L.N;
-    App.view.at.set(0, 0, 0);
-    App.view.focus(L.N / 2, L.N / 2, L.N * 0.73);
+  if (ui.view) {
+    ui.view.zoom = L.N;
+    ui.view.at.set(0, 0, 0);
+    ui.view.focus(L.N / 2, L.N / 2, L.N * 0.73);
   }
   adopt();
-  App.idle();
+  idle();
   claim();
   save();
 }
@@ -185,14 +187,14 @@ const fileName = s =>
       .trim()
       .replace(/ +/g, '-') || 'town'
   ).toLowerCase()}-day-${Math.floor(s.t / DAY) + 1}.json`;
-async function download() {
+export async function download() {
   const filename = fileName(S().s),
     data = L.writeSave(pack());
-  if (!dl && !App.LOCAL && window.claude)
-    return App.idle(
+  if (!dl && !LOCAL && window.claude)
+    return idle(
       'Files cannot be saved in this view. Open the page in Claude, signed in, and try again. Your town is still kept in this browser.'
     );
-  App.idle('Preparing the file…');
+  idle('Preparing the file…');
   try {
     if (dl) await dl.save({ filename, data });
     else {
@@ -202,22 +204,22 @@ async function download() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     }
-    App.idle(`Saved as ${filename}.`);
+    idle(`Saved as ${filename}.`);
   } catch (e) {
-    App.idle(
+    idle(
       /declin|cancel|denied|abort/i.test((e?.code || '') + (e?.message || ''))
         ? 'Saving was cancelled.'
         : 'The file could not be saved. Try again.'
     );
   }
 }
-function loadDlg() {
+export function loadDlg() {
   const w = S().s.card;
   $('dbody').innerHTML =
     `<h2 id="dh">Load a saved town</h2><p>This replaces ${esc(w.name)}, the town you are playing now. If you want to keep it, close this and choose Save first.</p><label for="sv-up">Saved town (.json)</label><input type="file" id="sv-up" accept=".json,application/json"><p id="sv-m" role="status" class="mut" style="margin-top:12px"></p><button data-d="close" style="margin-top:8px">Close</button>`;
   if (!$('dlg').open) $('dlg').showModal();
 }
-async function upload(f) {
+export async function upload(f) {
   if (!f) return;
   const m = $('sv-m');
   m.className = 'mut';
@@ -230,23 +232,23 @@ async function upload(f) {
   try {
     const d = L.openSave(await f.text()),
       next = d.sims.map(s => new Sim(s));
-    App.job?.ctl.abort();
-    App.sims = next;
-    App.cur = d.cur;
-    App.sel = d.sel;
-    App.tab = 'town';
-    App.busy = {};
-    App.says = {};
-    App.speed = 1;
-    App.speedUI();
+    ui.job?.ctl.abort();
+    ui.sims = next;
+    ui.cur = d.cur;
+    ui.sel = d.sel;
+    ui.tab = 'town';
+    ui.busy = {};
+    ui.says = {};
+    ui.speed = 1;
+    speedUI();
     $('dlg').close();
-    if (App.view) {
-      App.view.zoom = L.N;
-      App.view.at.set(0, 0, 0);
-      App.view.focus(L.N / 2, L.N / 2, L.N * 0.73);
+    if (ui.view) {
+      ui.view.zoom = L.N;
+      ui.view.at.set(0, 0, 0);
+      ui.view.focus(L.N / 2, L.N / 2, L.N * 0.73);
     }
     adopt();
-    App.idle(`${S().s.card.name} is open, on ${when(S().s.t)}.`);
+    idle(`${S().s.card.name} is open, on ${when(S().s.t)}.`);
     claim();
     save();
   } catch (e) {
@@ -255,4 +257,3 @@ async function upload(f) {
     $('sv-up').value = '';
   }
 }
-Object.assign(App, { firstWorld, boot, adopt, openWorld, loadDlg, download, upload, save });

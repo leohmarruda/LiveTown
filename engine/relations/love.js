@@ -1,10 +1,9 @@
 /* LiveTown, falling in love. */
-import { L } from '../core/ns.js';
+import { DAY, firstName as first } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { DAY } = L;
-const { firstName: first } = L;
 
-L.mixin(
+mixin(
   class {
     /* Falling in love: sudden, one-sided at first, and only between adults who could be a couple */
     fall(c, k) {

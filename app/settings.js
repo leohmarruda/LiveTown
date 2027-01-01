@@ -1,14 +1,14 @@
 /* LiveTown, interface: the numbers behind each theme, which the player can change for this town. */
-import { App } from './ns.js';
+import { L } from '../engine/index.js';
+import { $, S, esc } from './state.js';
 
-const { L, $, S, esc } = App;
 const M = Object.values(L.MODULES),
   show = v => String(Math.round(v * 1000) / 1000).replace('-', '−'),
   row = (m, k, [usual, lo, hi, step, name, says]) => {
     const v = S().P[m.id][k];
     return `<div class="set${v === usual ? '' : ' own'}"><label for="set-${m.id}-${k}">${esc(name)}</label><output id="out-${m.id}-${k}">${show(v)}</output><input type="range" id="set-${m.id}-${k}" data-set="${m.id}.${k}" min="${lo}" max="${hi}" step="${step}" value="${v}" aria-describedby="say-${m.id}-${k}"><p class="sm mut" id="say-${m.id}-${k}">${esc(says)}. Usually ${show(usual)}.</p></div>`;
   };
-function settingsDlg() {
+export function settingsDlg() {
   const own = id => Object.keys(S().s.tune?.[id] || {}).length;
   const open = new Set([...document.querySelectorAll('.theme[open]')].map(e => e.dataset.theme));
   $('dbody').innerHTML =
@@ -35,7 +35,7 @@ function setOne(e) {
   e.parentNode.classList.toggle('own', S().P[id][k] !== L.MODULES[id].variables[k][0]);
   document.querySelector('[data-d=usual]').disabled = !S().s.tune;
 }
-function usual() {
+export function usual() {
   for (const m of M) for (const k in m.variables) S().setNumber(m.id, k, m.variables[k][0]);
   settingsDlg();
   $('dbody').querySelector('.go').focus();
@@ -43,4 +43,3 @@ function usual() {
 document.addEventListener('input', e => {
   if (e.target.dataset?.set) setOne(e.target);
 });
-Object.assign(App, { settingsDlg, usual });

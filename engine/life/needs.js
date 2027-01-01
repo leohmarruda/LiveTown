@@ -1,9 +1,10 @@
 /* LiveTown, needs, their order, and the hours of the day. */
-import { L } from '../core/ns.js';
+import { LEVELS, rise, isChild } from '../core/tables.js';
+import { OFFER } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-const { LEVELS, rise, isChild, OFFER } = L;
 
-L.mixin(
+mixin(
   class {
     /* Maslow */
     level(c, l) {

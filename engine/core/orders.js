@@ -1,15 +1,10 @@
 /* LiveTown, carrying out what the player asks. */
-import { L } from './ns.js';
+import { AFF, JOBS, RIDES, ARMS, ORDERS, FEELS, str, num, pick, kin, isChild, romance, spared, NOTHERE, cap, M, N } from './tables.js';
+import { OFFER } from './cards.js';
+import { mixin } from './sim.js';
 
-const { AFF, JOBS, RIDES, ARMS, ORDERS, FEELS, str, num, pick, kin, isChild, romance, spared, NOTHERE, cap, OFFER } = L;
-let N = L.N,
-  M = L.mid();
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-});
 
-L.mixin(
+mixin(
   class {
     /* Orders: a list of steps the citizen works through. Any verb with any target; what has no rule becomes an improvised act. */
     find(name, c) {

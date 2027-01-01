@@ -1,13 +1,14 @@
 /* LiveTown, what work pays, and changing trade. */
-import { L } from '../core/ns.js';
+import { isChild, DAY, JOBS } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
+import { medic } from '../health/health.js';
 
-const { isChild, DAY } = L;
 const G = ['food', 'wood'];
 const YIELD = { food: 8.2, wood: 6.6 };
 const person = c => !['beast', 'bird', 'spirit', 'robot'].includes(c.body);
 const r1 = v => Math.round(v * 100) / 100;
 
-L.mixin(
+mixin(
   class {
     pays(g) {
       const M = this.mk;
@@ -26,7 +27,7 @@ L.mixin(
         ),
         few = Math.max(1, Math.ceil(A.length / 12));
       let n = 0;
-      const kind = c => (L.JOBS[c.job] === 'food' ? 'food' : L.JOBS[c.job] === 'wood' ? 'wood' : 'other'),
+      const kind = c => (JOBS[c.job] === 'food' ? 'food' : JOBS[c.job] === 'wood' ? 'wood' : 'other'),
         count = k => A.filter(c => kind(c) === k).length;
       for (const c of A.sort(() => this.rnd() - 0.5)) {
         if (n >= few) break;
@@ -34,7 +35,7 @@ L.mixin(
         if ((c.swap || -9999) > s.t - DAY * 5) continue;
         if (
           now === 'other' &&
-          (L.medic(c) || c.id === s.clerk || c.id === s.warden || ['guard', 'priest', 'teacher'].includes(c.job)) &&
+          (medic(c) || c.id === s.clerk || c.id === s.warden || ['guard', 'priest', 'teacher'].includes(c.job)) &&
           this.pays(now) > 4
         )
           continue;
@@ -62,7 +63,7 @@ L.mixin(
                 : 'farmer'
               : best === 'wood'
                 ? 'woodcutter'
-                : ['mason', 'weaver', 'smith', 'miner'].sort((a, b) => s.res[L.JOBS[a]] - s.res[L.JOBS[b]])[0],
+                : ['mason', 'weaver', 'smith', 'miner'].sort((a, b) => s.res[JOBS[a]] - s.res[JOBS[b]])[0],
           old = c.job;
         c.job = job;
         c.swap = s.t;

@@ -1,30 +1,7 @@
 /* LiveTown, turning raw descriptions (from Claude, a file or the rules) into valid towns, things, characters and events. */
-import { L } from './ns.js';
+import { SIZES, NEEDS, MATS, AFF, SOFT, MATP, MATC, PARTS, COLORS, TRAITS, JOBS, str, num, hex, pick, CLIMATES, WALLS, ROOFS, GENDERS, cap, GOALS } from './tables.js';
+import { normLaw } from '../law/lawcard.js';
 
-const {
-  SIZES,
-  NEEDS,
-  MATS,
-  AFF,
-  SOFT,
-  MATP,
-  MATC,
-  PARTS,
-  COLORS,
-  TRAITS,
-  JOBS,
-  str,
-  num,
-  hex,
-  pick,
-  CLIMATES,
-  WALLS,
-  ROOFS,
-  normLaw,
-  GENDERS,
-  cap,
-  GOALS
-} = L;
 
 function whoText(w, card) {
   if (w === 'everyone') return 'Everyone';
@@ -608,24 +585,4 @@ function checkCardB(raw, s, o) {
   return r;
 }
 checkCard = checkCardB; // eslint-disable-line no-func-assign
-Object.assign(L, {
-  whoText,
-  LAWSAY,
-  lawSay,
-  DUTY,
-  lawText,
-  normWorld,
-  normParts,
-  checkCard,
-  simplify,
-  OFFER,
-  CPROPS,
-  BODIES,
-  FEATURES,
-  checkCharacter,
-  simplifyCharacter,
-  LOOKS,
-  checkEvent,
-  simplifyEvent,
-  Builtins
-});
+export { whoText, LAWSAY, lawSay, DUTY, lawText, normWorld, normParts, checkCard, simplify, OFFER, CPROPS, BODIES, FEATURES, checkCharacter, simplifyCharacter, LOOKS, checkEvent, simplifyEvent, Builtins };

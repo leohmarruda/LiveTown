@@ -1,14 +1,10 @@
 /* LiveTown, travelling vendors. */
-import { L } from '../core/ns.js';
+import { MATS, DAY, N } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
-const { MATS, DAY } = L;
 const VENDORS = ['Bastian', 'Marisol', 'Old Hendrik', 'Zahra', 'Tomé', 'Agnes', 'Ravi', 'Ludmila'];
 
-L.mixin(
+mixin(
   class {
     /* A travelling vendor comes when something runs short, sells it, and spends part of the money before leaving */
     callVendor(res) {

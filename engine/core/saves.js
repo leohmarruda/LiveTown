@@ -1,32 +1,21 @@
 /* LiveTown, writing and checking saved towns. */
-import { L } from './ns.js';
+import { clamp, SIZES, setSize, NEEDS, AFF, PROPS, PARTS, TRAITS, JOBS, RIDES, PETS, WILD, hex, pick, CLIMATES, SKIES, MARKS, GOALS, N, MATS } from './tables.js';
+import { LOOKS } from './cards.js';
+import { Sim } from './sim.js';
+import { NORMS, GOOD } from '../law/enforcement.js';
+import { checkTune } from './modules.js';
+import { checkAccounts } from '../economy/accounts.js';
+import { checkOwnLaws } from '../law/ownlaws.js';
+import { checkPower } from '../energy/electricity.js';
+import { checkHealth } from '../health/health.js';
+import { checkArts } from '../culture/arts.js';
+import { checkNature } from '../nature/plants.js';
+import { checkSociety } from '../relations/daily.js';
+import { checkEconomy } from '../economy/economy.js';
+import { checkRules, checkSpells } from '../rules/rules.js';
+import { checkItems } from '../items/items.js';
+import { ILL } from '../mind/personality.js';
 
-const {
-  clamp,
-  SIZES,
-  setSize,
-  NEEDS,
-  AFF,
-  PROPS,
-  PARTS,
-  TRAITS,
-  JOBS,
-  RIDES,
-  PETS,
-  WILD,
-  hex,
-  pick,
-  CLIMATES,
-  SKIES,
-  LOOKS,
-  MARKS,
-  GOALS,
-  Sim
-} = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
 /* Opening a saved town: the file may have been edited, so text is made inert, shapes are checked, and it must run before it is accepted */
 function openSave(text) {
@@ -101,17 +90,17 @@ function openSave2(text) {
     /* the stores and the places of work are written into while the town runs */
     for (const holder of [s, s.card]) {
       const had = record(holder.res) ? holder.res : {};
-      holder.res = Object.fromEntries(['food', ...L.MATS].map(k => [k, isN(had[k]) ? clamp(had[k], 0, 1e6) : holder === s ? 0 : 50]));
+      holder.res = Object.fromEntries(['food', ...MATS].map(k => [k, isN(had[k]) ? clamp(had[k], 0, 1e6) : holder === s ? 0 : 50]));
     }
     const place = p => Array.isArray(p) && p.length === 2 && p.every(v => int(v) && v >= 0 && v < N);
     s.spots = record(s.spots) ? Object.fromEntries(Object.entries(s.spots).filter(([, p]) => p === null || place(p))) : {};
     for (const k of ['norms', 'know', 'deeds', 'shamed']) if (s[k] && typeof s[k] !== 'object') delete s[k];
-    if (s.norms && !Object.keys(L.NORMS).every(k => isN(s.norms[k]))) delete s.norms;
+    if (s.norms && !Object.keys(NORMS).every(k => isN(s.norms[k]))) delete s.norms;
     if (
       s.talk &&
       !(
         Array.isArray(s.talk) &&
-        s.talk.every(r => r && int(r.who) && (L.NORMS[r.k] || L.GOOD[r.k]) && r.B && typeof r.B === 'object')
+        s.talk.every(r => r && int(r.who) && (NORMS[r.k] || GOOD[r.k]) && r.B && typeof r.B === 'object')
       )
     )
       delete s.talk;
@@ -143,18 +132,18 @@ function openSave2(text) {
     s.objs.forEach(o => {
       if (!o || typeof o !== 'object') bad();
     });
-    L.checkTune(s);
-    L.checkAccounts(s);
-    L.checkOwnLaws(s);
-    L.checkPower(s);
-    L.checkHealth(s);
-    L.checkArts(s);
-    L.checkNature(s);
-    L.checkSociety(s);
-    L.checkEconomy(s);
-    L.checkRules(s);
-    L.checkItems(s);
-    L.checkSpells(s);
+    checkTune(s);
+    checkAccounts(s);
+    checkOwnLaws(s);
+    checkPower(s);
+    checkHealth(s);
+    checkArts(s);
+    checkNature(s);
+    checkSociety(s);
+    checkEconomy(s);
+    checkRules(s);
+    checkItems(s);
+    checkSpells(s);
     for (const o of s.objs) delete o.line;
     for (const d of s.decor) {
       if (!d || typeof d !== 'object') bad();
@@ -219,7 +208,7 @@ function openSave2(text) {
         !(Array.isArray(c.trauma) && c.trauma.every(q => q && typeof q.what === 'string' && [q.x, q.y, q.t, q.v].every(isN)))
       )
         delete c.trauma;
-      if (c.ill && !(L.ILL[c.ill.k] && isN(c.ill.v) && isN(c.ill.since))) delete c.ill;
+      if (c.ill && !(ILL[c.ill.k] && isN(c.ill.v) && isN(c.ill.since))) delete c.ill;
       if (c.plan && !(typeof c.plan.x === 'string' && isN(c.plan.n))) delete c.plan;
       if (
         c.learn &&
@@ -306,4 +295,4 @@ function openSave2(text) {
 const SAVE = 1,
   writeSave = p =>
     JSON.stringify({ app: 'livetown', version: SAVE, saved: new Date().toISOString(), cur: p.cur, sel: p.sel, sims: p.sims });
-Object.assign(L, { openSave, writeSave });
+export { openSave, writeSave };

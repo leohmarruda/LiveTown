@@ -1,9 +1,9 @@
 /* LiveTown, getting rid of things: the player can remove anything that was built or parked, and people clear away what nobody needs.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, MATS, isChild, clamp, ORDERS } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
 
-const { DAY, MATS, Sim, isChild, clamp } = L,
-    person = c => !['beast', 'bird', 'spirit', 'robot'].includes(c.body);
+const person = c => !['beast', 'bird', 'spirit', 'robot'].includes(c.body);
 Object.assign(Sim.prototype, {
   uselessness(o) {
     // why somebody would want this gone, or nothing
@@ -163,13 +163,13 @@ Object.assign(Sim.prototype, {
 const ASK =
     /\b(throw away|throw out|get rid of|dispose of|take down|take apart|dismantle|demolish|tear down|knock down|scrap|remove|discard|jogue fora|jogar fora|joga fora|livre-se d\w+|desmonte|desmontar|demola|demolir|remova|remover|derrube|derrubar)\b/i,
   TREE = /\b(trees?|árvores?|bush|arbusto)\b/i;
-L.ORDERS.push('discard');
-L.orderRule((sim, c, t) => {
+ORDERS.push('discard');
+export const readOrderDispose = (sim, c, t) => {
   if (!ASK.test(t) || TREE.test(t) || /\b(clothes|shirt|roupas?)\b/i.test(t)) return;
   const r = veh(sim, t, c),
     o = sim.find(t, c)?.object;
   return { act: 'discard', target: o ? o.card.name : r ? r.name : '' };
-});
+};
 const KIND = {
   horse: /\b(horse|cavalo)\b/i,
   wagon: /\b(wagon|cart|carroça)\b/i,
@@ -186,8 +186,8 @@ const veh = (sim, t, c) => {
     )[0]
   );
 };
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+export const resolveDispose = resolve =>
+  function (c, st) {
   if (st.act !== 'discard') return resolve.call(this, c, st);
   const why = 'You asked for it';
   if (c.baby || isChild(c)) return { error: `${c.name} is too young for that.` };

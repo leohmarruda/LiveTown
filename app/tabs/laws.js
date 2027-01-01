@@ -1,10 +1,10 @@
 /* LiveTown, interface: the Laws tab. */
-import { App } from '../ns.js';
+import { L } from '../../engine/index.js';
+import { AI } from '../ai.js';
+import { $, esc, S, ui } from '../state.js';
+import { bar, list, set, authors, box, SHELL, FILLED, FILL } from '../panel.js';
 
-const { L, AI, $, esc, S, bar, list, set, authors, box } = App;
-
-App.repeal = null; // the law whose Repeal button was pressed
-App.SHELL.laws = sim =>
+SHELL.laws = sim =>
   `<div id="p-vote"></div>` +
   box(
     'Laws',
@@ -21,7 +21,7 @@ App.SHELL.laws = sim =>
   `<div id="p-cases"></div>` +
   box('Unwritten rules', 'norms', '<div id="p-norms"></div>');
 /* The form shows only what the chosen law needs */
-App.lawForm = () => {
+export const lawForm = () => {
   if (!$('lawf')) return;
   const own = $('l-act').value === 'other',
     may = $('l-modal').value === 'may',
@@ -31,10 +31,10 @@ App.lawForm = () => {
   $('l-cond').parentNode.hidden = $('l-modal').value === 'must';
   $('l-pen').parentNode.hidden = may;
   $('l-finel').hidden = may || !fine;
-  const d = App.lawRead;
+  const d = ui.lawRead;
   $('l-text').disabled = off;
-  $('l-go').disabled = off || !!App.lawBusy;
-  $('l-go').textContent = App.lawBusy ? 'The AI is reading it…' : own && !d ? 'Let the AI read it' : 'Put it to a vote';
+  $('l-go').disabled = off || !!ui.lawBusy;
+  $('l-go').textContent = ui.lawBusy ? 'The AI is reading it…' : own && !d ? 'Let the AI read it' : 'Put it to a vote';
   set(
     'l-read',
     !own
@@ -43,33 +43,34 @@ App.lawForm = () => {
         ? '<p class="sm bad">A rule in your own words needs AI, which is not available here.</p>'
         : d
           ? `<div class="say"><b>${esc(L.cap(L.whoText($('l-who').value, S().s.card)))} ${$('l-modal').value} ${esc(d.say)}</b><br><span class="sm">${$('l-modal').value === 'must' ? `Once a day each of them ${esc(d.does)}.` : d.covers.length ? `This includes what the town already knows as: ${d.covers.map(a => esc(L.LAWSAY[a] || a)).join('; ')}.` : ''} ${$('l-modal').value === 'must' ? '' : d.tempt > 0.6 ? 'Many will feel like doing it.' : d.tempt > 0.25 ? 'Some will feel like doing it.' : 'Few will feel like doing it.'}</span></div>`
-          : `<p class="sm mut">${esc(App.lawSay || 'The AI turns your words into something people here can do, see and forbid. You see its reading before the vote.')}</p>`
+          : `<p class="sm mut">${esc(ui.lawSay || 'The AI turns your words into something people here can do, see and forbid. You see its reading before the vote.')}</p>`
   );
 };
-App.readLaw = async () => {
+FILLED.laws = lawForm;
+export const readLaw = async () => {
   const text = $('l-text').value.trim();
-  if (!text) return void ((App.lawSay = 'Write what they must or must not do first.'), App.lawForm());
-  App.lawBusy = true;
-  App.lawForm();
+  if (!text) return void ((ui.lawSay = 'Write what they must or must not do first.'), lawForm());
+  ui.lawBusy = true;
+  lawForm();
   try {
     const r = await AI.law(S(), text, $('l-modal').value),
       d = r?.ok === false ? null : L.ownDeed(r);
-    App.lawRead = d;
-    App.lawSay = d ? '' : String(r?.why || 'That cannot be done or seen in this town. Try other words.').slice(0, 200);
+    ui.lawRead = d;
+    ui.lawSay = d ? '' : String(r?.why || 'That cannot be done or seen in this town. Try other words.').slice(0, 200);
   } catch (e) {
-    App.lawSay = AI.why(e) + '.';
+    ui.lawSay = AI.why(e) + '.';
   }
-  App.lawBusy = false;
-  App.lawForm();
+  ui.lawBusy = false;
+  lawForm();
 };
-App.FILL.laws = sim => {
+FILL.laws = sim => {
   const s = sim.s;
   set(
     'p-laws',
     list(
       s.laws,
       l =>
-        `<div class="li"><b>${esc(L.lawText(l, s.card))}</b><br><span class="sm mut">${l.written === false ? '<b>Not written down yet, so it does not count.</b> ' : ''}${l.day ? `Passed on day ${l.day}, ${l.yes} to ${l.no}` : 'Founding law'}. ${l.modal === 'may' ? 'A permission' : l.broken ? `Broken ${l.broken} time${l.broken === 1 ? '' : 's'}` : 'Never broken'}${l.kept ? `, enforced ${l.kept} time${l.kept === 1 ? '' : 's'}` : ''}${l.raised ? `, ${l.raised} coins in fines` : ''}.</span> ${App.repeal === l.id && !s.proposal ? `<label>Who proposes to repeal it?<select data-repeal="${l.id}"><option value="">Choose a person</option>${authors(sim)}</select></label><button data-act="norepeal" class="small">Cancel</button>` : `<button data-repealing="${l.id}" class="small" ${s.proposal ? 'disabled' : ''}>Repeal</button>`}</div>`,
+        `<div class="li"><b>${esc(L.lawText(l, s.card))}</b><br><span class="sm mut">${l.written === false ? '<b>Not written down yet, so it does not count.</b> ' : ''}${l.day ? `Passed on day ${l.day}, ${l.yes} to ${l.no}` : 'Founding law'}. ${l.modal === 'may' ? 'A permission' : l.broken ? `Broken ${l.broken} time${l.broken === 1 ? '' : 's'}` : 'Never broken'}${l.kept ? `, enforced ${l.kept} time${l.kept === 1 ? '' : 's'}` : ''}${l.raised ? `, ${l.raised} coins in fines` : ''}.</span> ${ui.repeal === l.id && !s.proposal ? `<label>Who proposes to repeal it?<select data-repeal="${l.id}"><option value="">Choose a person</option>${authors(sim)}</select></label><button data-act="norepeal" class="small">Cancel</button>` : `<button data-repealing="${l.id}" class="small" ${s.proposal ? 'disabled' : ''}>Repeal</button>`}</div>`,
       'There are no laws here.'
     )
   );

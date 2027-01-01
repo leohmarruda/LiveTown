@@ -1,7 +1,7 @@
 /* LiveTown, interface: the Money tab: market, town purse, store and electricity. */
-import { App } from '../ns.js';
-
-const { L, esc, bar, set, marketUI, powerTown, box } = App;
+import { L } from '../../engine/index.js';
+import { esc } from '../state.js';
+import { bar, set, marketUI, powerTown, box, SHELL, FILL } from '../panel.js';
 
 const KINDS = {
   taxes: 'Taxes',
@@ -36,12 +36,12 @@ function books(sim) {
       : '<p class="mut">No coins have moved yet today.</p>'
   }${owe.length ? `<h4>Owe the town a fine</h4>${owe.map(c => `<button class="li" data-cit="${c.id}"><b>${esc(c.name)}</b> <span class="mut">${c.debt} coin${c.debt === 1 ? '' : 's'}</span></button>`).join('')}` : ''}`;
 }
-App.SHELL.money = () =>
+SHELL.money = () =>
   box('Market', 'market', '<div id="p-mk"></div>') +
   box('Town money', 'books', '<div id="p-books"></div>') +
   box('Town store', 'store', '<div id="p-res"></div>') +
   box('Electricity', 'power', '<div id="p-pow"></div>');
-App.FILL.money = sim => {
+FILL.money = sim => {
   set('p-mk', marketUI(sim));
   set('p-books', books(sim));
   set('p-res', ['food', ...L.MATS].map(k => bar(L.cap(k), sim.s.res[k], 10)).join(''));

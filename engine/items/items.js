@@ -1,14 +1,15 @@
 /* LiveTown, items: a thing, a power, and how the power is got and ended (spec.md, §9).
    The first set is small: an item is got by wearing it, at its thing, and ends when it is taken off. */
-import { L } from '../core/ns.js';
+import { str, NOTHERE, isChild, firstName as first, DAY } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
+import { checkCard, simplify } from '../core/cards.js';
+import { moduleParts } from '../core/modules.js';
 
-const { str, NOTHERE, isChild } = L;
 const MOST = 20;
-const powers = () => L.moduleParts('powers');
-const { firstName: first } = L;
+const powers = () => moduleParts('powers');
 
 /* The ready-made ones */
-L.ITEMS = {
+export const ITEMS = {
   crown: {
     name: 'Crown of thoughts',
     power: 'minds',
@@ -16,7 +17,7 @@ L.ITEMS = {
   }
 };
 /* A saved town may come from anybody: keep only items of the right shape */
-L.checkItems = s => {
+export const checkItems = s => {
   if (s.items === undefined) return;
   const P = powers(),
     int = v => (Number.isInteger(v) ? v : null),
@@ -45,7 +46,7 @@ L.checkItems = s => {
     .slice(0, MOST);
 };
 
-L.mixin(
+mixin(
   class {
     wearing(c) {
       return !!this.s.items?.some(i => i.holder === c.id);
@@ -57,13 +58,13 @@ L.mixin(
     /* Brings a ready-made item into town, with the thing it belongs to */
     bringItem(key) {
       const s = this.s,
-        kind = L.ITEMS[key],
+        kind = ITEMS[key],
         items = s.items || [];
       if (!kind || items.length >= MOST || items.some(i => i.name === kind.name)) return null;
       let thing = s.objs.find(o => o.card.name === kind.card.name);
       if (!thing) {
-        let made = L.checkCard(kind.card, s);
-        if (made.errors.length) made = L.simplify(kind.card, s);
+        let made = checkCard(kind.card, s);
+        if (made.errors.length) made = simplify(kind.card, s);
         const spot = this.findSpot(made.card);
         if (!spot) return null;
         thing = this.place(made.card, spot, null, 'rules', true);
@@ -91,7 +92,7 @@ L.mixin(
       i.holder = null;
       if (c) {
         powers()[i.power].end(this, c, i);
-        i.shy = { id: c.id, until: this.s.t + 4 * L.DAY };
+        i.shy = { id: c.id, until: this.s.t + 4 * DAY };
       }
       i.learned = {};
       i.bad = 0;

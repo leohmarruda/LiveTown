@@ -1,7 +1,7 @@
 /* LiveTown, the cursed drum: whoever hears it drops what they are doing and dances. Rules reach it through `does` in this theme's module.js. */
-import { L } from '../core/ns.js';
+import { mixin } from '../core/sim.js';
 
-L.mixin(
+mixin(
   class {
     drumDance(a, o) {
       const at = o || a,

@@ -1,26 +1,11 @@
 /* LiveTown, laws in the player's own words. Claude turns the words into a deed the town can do, see and forbid; this file checks and runs it.
    deed: { say: 'whistle', does: 'whistles a tune', did: 'whistled', covers: known acts it includes, tempt: 0 to 1, likes, hates: traits } */
-import { L } from '../core/ns.js';
+import { isChild, cap } from '../core/tables.js';
+import { ownDeed, ownAct } from './lawcard.js';
+import { mixin } from '../core/sim.js';
 
-const { str, num, isChild, cap, LAWACTS, TRAITS, NOTHERE } = L,
-    own = act => typeof act === 'string' && act.startsWith('own ');
-L.ownDeed = raw => {
-  if (!raw || typeof raw !== 'object') return null;
-  const line = (v, n) =>
-      str(v, n)
-        .replace(/[<>“”"]/g, '')
-        .replace(/[.!]+$/, ''),
-    d = { say: line(raw.say, 60), does: line(raw.does, 80), did: line(raw.did, 80) };
-  if (!d.say || !d.does || !d.did || NOTHERE.test(`${d.say} ${d.does} ${d.did}`)) return null;
-  const some = (a, of, n) => [...new Set((Array.isArray(a) ? a : []).filter(x => of.includes(x)))].slice(0, n);
-  d.covers = some(raw.covers, LAWACTS, 6).filter(a => a !== 'festival');
-  d.tempt = Math.round(num(raw.tempt, 0, 1, 0.3) * 100) / 100;
-  d.likes = some(raw.likes, Object.keys(TRAITS), 4);
-  d.hates = some(raw.hates, Object.keys(TRAITS), 4).filter(t => !d.likes.includes(t));
-  return d;
-};
-L.ownAct = d => 'own ' + d.say.toLowerCase();
-L.mixin(
+const own = act => typeof act === 'string' && act.startsWith('own ');
+mixin(
   class {
     /* What only a law in the player's own words has brought to people's minds: some feel like doing it, allowed or not */
     ownChoices(c, push, { ph }) {
@@ -55,13 +40,13 @@ L.mixin(
     }
   }
 );
-L.checkOwnLaws = s => {
+export const checkOwnLaws = s => {
   const fix = l => {
     if (!l || (!own(l.act) && !l.deed)) return true;
-    const d = L.ownDeed(l.deed);
+    const d = ownDeed(l.deed);
     if (!d) return false;
     l.deed = d;
-    l.act = L.ownAct(d);
+    l.act = ownAct(d);
     return true;
   };
   s.laws = s.laws.filter(fix);

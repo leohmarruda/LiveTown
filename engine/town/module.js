@@ -1,7 +1,7 @@
 /* LiveTown, theme: buildings and inventions. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'town',
   triggers: { used: 'when somebody uses a thing' },
   name: 'Buildings and inventions',

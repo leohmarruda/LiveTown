@@ -1,13 +1,9 @@
 /* LiveTown, art and festivals: people make music, paint, dance and carve; and they set up, enjoy and clear away a festival.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, clamp, mid, ORDERS, str, N } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
+import { checkCard } from '../core/cards.js';
 
-const { DAY, Sim, isChild, clamp } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
-const { mid } = L;
 const first = c => c.name.split(' ')[0],
   hash = (c, k) => Math.abs((c.look * 997 * k) % 1),
   ART = ['music', 'paint', 'dance', 'sculpt'];
@@ -207,7 +203,7 @@ Object.assign(Sim.prototype, {
     }
     const m = this.one(['stone', 'stone', 'metal', 'wood']),
       z = 0.8 + this.rnd() * 0.35,
-      card = L.checkCard(
+      card = checkCard(
         {
           name: w,
           size: 1,
@@ -500,8 +496,8 @@ const DECO = {
   lamp: 'a lantern',
   drums: 'the drums'
 };
-const event = Sim.prototype.event;
-Sim.prototype.event = function (k) {
+export const eventArts = event =>
+  function (k) {
   return k === 'festival' ? this.holdFest() : event.call(this, k);
 };
 // orders: "paint", "play the piano", "dance", "carve a statue"
@@ -511,17 +507,17 @@ const ASK = [
   ['dance', /\b(dance|dances|dancing|dance|dançar|dança)\b/i],
   ['sculpt', /\b(sculpt|sculpture|carve|esculpa|esculpir)\b/i]
 ];
-L.ORDERS.push(...ART);
-L.orderRule((sim, c, t) => {
+ORDERS.push(...ART);
+export const readOrderArts = (sim, c, t) => {
   const k = ASK.find(a => a[1].test(t));
   return k && { act: k[0], target: '', what: t };
-});
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+};
+export const resolveArts = resolve =>
+  function (c, st) {
   if (!ART.includes(st.act)) return resolve.call(this, c, st);
   if (c.baby) return { error: `${c.name} is a baby.` };
   const p = this.artSpot(c, st.act) || [Math.round(c.x), Math.round(c.y)],
-    what = L.str(st.what, 80);
+    what = str(st.what, 80);
   return {
     act: st.act,
     x: p[0],
@@ -536,7 +532,7 @@ Sim.prototype.resolve = function (c, st) {
     why: 'You asked for it'
   };
 };
-L.checkArts = s => {
+export const checkArts = s => {
   const n = v => typeof v === 'number',
     F = s.fest;
   if (F?.items && !F.deco) {

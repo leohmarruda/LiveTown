@@ -1,11 +1,11 @@
 /* LiveTown, affection, trust, attraction and what follows from them. */
-import { L } from '../core/ns.js';
+import { AFF, cap, clamp, YEAR, kin, isChild, romance } from '../core/tables.js';
+import { OFFER } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-const { AFF, OFFER, cap } = L;
 
-const { clamp, YEAR, kin, isChild, romance } = L;
 
-L.mixin(
+mixin(
   class {
     /* How two people stand with each other: affection (c.rel), trust and attraction (c.bond[id] = {t, a}).
    Each drifts back to its own baseline unless something renews it: r(t) = b + (r0 - b) * e^(-lambda * t).
@@ -353,7 +353,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Couples, courtship, jokes, jealousy and envy */
     loveChoices(c, k, push, X) {

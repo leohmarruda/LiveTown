@@ -1,11 +1,12 @@
 /* LiveTown, theme: weather, fire and events. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
+import { DAY, SEASON } from '../core/tables.js';
 
-L.module({
+module({
   id: 'environment',
   shares: {
     night: { get: sim => +sim.night },
-    'first day of a season': { get: sim => +(Math.floor((sim.s.t + sim.s.sky.off) / L.DAY) % L.SEASON === 0) }
+    'first day of a season': { get: sim => +(Math.floor((sim.s.t + sim.s.sky.off) / DAY) % SEASON === 0) }
   },
   triggers: { morning: 'at 8 in the morning, once for each person' },
   name: 'Weather, fire and events',

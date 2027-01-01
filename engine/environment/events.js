@@ -1,17 +1,9 @@
 /* LiveTown, storms, quakes, parades and other events, and fire starting. */
-import { L } from '../core/ns.js';
+import { clamp, DAY, NEEDS, M, N, H } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp, DAY, NEEDS } = L;
-let N = L.N,
-  M = L.mid(),
-  H = L.N / 2 - 0.5;
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-  H = n / 2 - 0.5;
-});
 
-L.mixin(
+mixin(
   class {
     startEvent(card, src, by) {
       const s = this.s;
@@ -293,7 +285,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Taking shelter from what is happening */
     eventChoices(c, push, X) {

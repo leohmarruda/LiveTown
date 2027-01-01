@@ -1,12 +1,14 @@
 /* LiveTown, interface: from an idea to a thing, a character or an event. */
-import { App } from './ns.js';
-
-const { L, AI, $, S, sleep } = App;
+import { L } from '../engine/index.js';
+import { AI } from './ai.js';
+import { $, S, sleep, ui, mind } from './state.js';
+import { tabsUI, panel } from './panel.js';
+import { follow } from './overlay.js';
 
 /* ---------- from idea to object ---------- */
 const STEPS = ['Idea', 'Object card', 'World check', 'Glitch test', 'Construction'];
 function jobUI() {
-  const j = App.job;
+  const j = ui.job;
   $('steps').hidden = !j;
   if (j)
     $('steps').innerHTML = STEPS.map(
@@ -15,10 +17,9 @@ function jobUI() {
   $('invb').textContent = j ? 'Stop' : 'Invent it';
   if (j) $('jobt').textContent = j.text;
 }
-App.told = false;
 
-function idle(t) {
-  App.told = !!t;
+export function idle(t) {
+  ui.told = !!t;
   $('jobt').textContent =
     t ||
     (AI.state === 'on'
@@ -27,12 +28,12 @@ function idle(t) {
         ? 'AI is not available here, so built-in rules make things, characters and events from your words.'
         : 'Connecting to the AI…');
 }
-async function invent(text, citizen) {
-  if (App.job) return;
+export async function invent(text, citizen) {
+  if (ui.job) return;
   const sim = S(),
     c =
-      citizen || sim.c(App.sel) || sim.one(sim.s.cits.filter(k => k.traits.includes('curious')).concat(sim.s.cits.slice(0, 3)));
-  const j = (App.job = {
+      citizen || sim.c(ui.sel) || sim.one(sim.s.cits.filter(k => k.traits.includes('curious')).concat(sim.s.cits.slice(0, 3)));
+  const j = (ui.job = {
       sim,
       c,
       step: 0,
@@ -42,7 +43,7 @@ async function invent(text, citizen) {
     }),
     t0 = performance.now(),
     st = sim.s.stats,
-    on = () => App.sims.includes(sim) && !j.ctl.signal.aborted;
+    on = () => ui.sims.includes(sim) && !j.ctl.signal.aborted;
   jobUI();
   const site = sim.findSpot({ size: 2, water: false }, [13 + Math.random() * 5, 13 + Math.random() * 5]);
   j.kind =
@@ -69,17 +70,17 @@ async function invent(text, citizen) {
               : L.ruleInvention(sim, text),
     ghost = () => {
       if (['event', 'ride', 'animal'].includes(j.kind)) {
-        App.view && App.view.setGhost(null);
+        ui.view && ui.view.setGhost(null);
         j.site = null;
         return;
       }
       if (j.kind === 'character') {
-        App.view && App.view.setGhost(null);
+        ui.view && ui.view.setGhost(null);
         j.site = [12, 1];
         return;
       }
-      if (j.kind && App.view && S() === sim && site)
-        App.view.setGhost({ x: site[0], y: site[1], size: 2, parts: L.normParts(j.parts, 2, []) });
+      if (j.kind && ui.view && S() === sim && site)
+        ui.view.setGhost({ x: site[0], y: site[1], size: 2, parts: L.normParts(j.parts, 2, []) });
     };
   j.site = site;
   ghost();
@@ -331,12 +332,12 @@ async function invent(text, citizen) {
       const p = sim.addPet(res.card, [L.mid() + 1, L.mid()], res.card.type === 'dog' ? c : null);
       sim.log('love', `${p.name} the ${p.kind} arrives${p.owner ? ` with ${c.name}` : ''}. ${res.card.effect}`.trim(), [c.id]);
       if (S() === sim) {
-        App.tab = 'person';
-        App.sel = null;
-        App.selPet = p.id;
-        App.tabsUI();
-        App.panel(true);
-        App.view && App.view.focus(p.x, p.y, 8);
+        ui.tab = 'person';
+        ui.sel = null;
+        ui.selPet = p.id;
+        tabsUI();
+        panel(true);
+        ui.view && ui.view.focus(p.x, p.y, 8);
       }
       idle(`${note}${p.name} the ${p.kind} is here.`);
       throw { code: 'told' };
@@ -346,10 +347,10 @@ async function invent(text, citizen) {
       const r = sim.addRide(res.card, [L.mid() + 1, L.mid() - 1], c);
       sim.log('event', `${r.name} is in town. ${res.card.effect}`.trim());
       if (S() === sim) {
-        App.tab = 'things';
-        App.tabsUI();
-        App.panel(true);
-        App.view && App.view.focus(r.x, r.y, 9);
+        ui.tab = 'things';
+        tabsUI();
+        panel(true);
+        ui.view && ui.view.focus(r.x, r.y, 9);
       }
       idle(`${note}“${r.name}” is ready. In a test trip across town it was ${trial.speed} times faster than walking.`);
       throw { code: 'told' };
@@ -358,13 +359,13 @@ async function invent(text, citizen) {
       count();
       const e = sim.startEvent(res.card, byAI ? 'claude' : 'rules', null);
       if (S() === sim) {
-        App.tab = 'town';
-        App.tabsUI();
-        App.panel(true);
-        if (App.view) App.view.focus(L.N / 2, L.N / 2, L.N * 0.85);
+        ui.tab = 'town';
+        tabsUI();
+        panel(true);
+        if (ui.view) ui.view.focus(L.N / 2, L.N / 2, L.N * 0.85);
       }
       idle(
-        `${note}${tries === 9 ? 'A milder version of ' : ''}“${e.card.name}” is here${e.card.every ? `, and will return every ${e.card.every === 1 ? 'day' : e.card.every + ' days'}` : ''}.${App.speed ? '' : ' Unpause to see it.'}`
+        `${note}${tries === 9 ? 'A milder version of ' : ''}“${e.card.name}” is here${e.card.every ? `, and will return every ${e.card.every === 1 ? 'day' : e.card.every + ' days'}` : ''}.${ui.speed ? '' : ' Unpause to see it.'}`
       );
       throw { code: 'told' };
     }
@@ -374,8 +375,8 @@ async function invent(text, citizen) {
       k.made.trial = trial;
       k.made.tries = tries;
       k.made.notes = res.notes;
-      if (res.card.idea) App.mind(k, 'say', res.card.idea);
-      if (S() === sim) App.follow(k.id, 11);
+      if (res.card.idea) mind(k, 'say', res.card.idea);
+      if (S() === sim) follow(k.id, 11);
       idle(`${note}${k.name} has arrived on the north road.`);
       throw { code: 'told' };
     }
@@ -388,16 +389,16 @@ async function invent(text, citizen) {
     o.notes = res.notes;
     sim.log('invent', `${c.name} starts building ${o.card.name}.`, [c.id]);
     if (S() === sim) {
-      App.view && App.view.focus(o.x + 1, o.y + 1);
-      App.selObj = o.id;
-      App.sel = null;
-      App.tab = 'things';
-      App.tabsUI();
-      App.panel(true);
+      ui.view && ui.view.focus(o.x + 1, o.y + 1);
+      ui.selObj = o.id;
+      ui.sel = null;
+      ui.tab = 'things';
+      tabsUI();
+      panel(true);
     }
     const miss = L.MATS.filter(m => sim.s.res[m] < o.card.cost[m]);
     idle(
-      `${note}${tries === 9 ? 'A simpler version of ' : ''}“${o.card.name}” ${miss.length ? `waits for ${miss.join(' and ')}` : 'is under construction'}.${App.speed ? '' : ' Unpause to see it finished.'}`
+      `${note}${tries === 9 ? 'A simpler version of ' : ''}“${o.card.name}” ${miss.length ? `waits for ${miss.join(' and ')}` : 'is under construction'}.${ui.speed ? '' : ' Unpause to see it finished.'}`
     );
   } catch (e) {
     if (e?.code === 'cancelled') idle('Stopped. Nothing was built.');
@@ -406,16 +407,15 @@ async function invent(text, citizen) {
       idle('Something went wrong while building that. Try again.');
     }
   }
-  if (App.view) App.view.setGhost(null);
-  App.job = null;
+  if (ui.view) ui.view.setGhost(null);
+  ui.job = null;
   jobUI();
   AI.onState();
 }
 $('invf').onsubmit = e => {
   e.preventDefault();
-  if (App.job) return App.job.ctl.abort();
+  if (ui.job) return ui.job.ctl.abort();
   const t = $('inv').value.trim();
   $('inv').value = '';
   invent(t);
 };
-Object.assign(App, { idle, invent });

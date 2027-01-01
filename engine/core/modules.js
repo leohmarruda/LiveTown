@@ -5,16 +5,15 @@
      variables     numbers that can differ from town to town: [usual, lowest, highest, step, name, meaning]
      dynamics      the rules that change things, and when they run
      integrations  what it takes from other themes, and what it gives them */
-import { L } from './ns.js';
+import { clamp } from './tables.js';
 
-const { clamp } = L;
-const MODULES = (L.MODULES = {});
-L.module = m => (MODULES[m.id] = m);
+export const MODULES = {};
+export const module = m => (MODULES[m.id] = m);
 /* What every theme declares under one key, such as `powers`, in one object */
-L.moduleParts = key => Object.assign({}, ...Object.values(MODULES).map(m => m[key] || {}));
+export const moduleParts = key => Object.assign({}, ...Object.values(MODULES).map(m => m[key] || {}));
 
 /* The order inside one step of five minutes. Later lines see what earlier lines changed. */
-L.STEP = [
+export const STEP = [
   'stepSky',
   'stepIce',
   'stepLaw',
@@ -38,7 +37,7 @@ L.STEP = [
   'stepRules'
 ];
 /* Themes that add their own choices, and themes that settle their own actions. The first that says yes ends the search. */
-L.CHOICES = [
+export const CHOICES = [
   'mindOptions',
   'civicOptions',
   'powerOptions',
@@ -50,7 +49,7 @@ L.CHOICES = [
   'disposeOptions',
   'ownChoices'
 ];
-L.RESULTS = [
+export const RESULTS = [
   'mindFinish',
   'civicFinish',
   'powerFinish',
@@ -63,7 +62,7 @@ L.RESULTS = [
 ];
 
 /* The numbers a town runs on: the usual ones, unless the town has its own (s.tune) */
-L.settings = tune => {
+export const settings = tune => {
   const P = {};
   for (const id in MODULES) {
     P[id] = {};
@@ -74,7 +73,7 @@ L.settings = tune => {
   }
   return P;
 };
-L.checkTune = s => {
+export const checkTune = s => {
   if (!s.tune || typeof s.tune !== 'object') return void delete s.tune;
   const T = {};
   for (const id in MODULES)

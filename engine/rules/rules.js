@@ -3,18 +3,20 @@
      condition  { value: name, atLeast?, atMost? } or { aff: use }
      effect     { change: name, by, who: 'a' | 'b' }, { remember: text, who } or { do: name }, a behaviour a theme declares
    a is the person the moment is about, b somebody standing by. {a} and {b} in a text become their names. */
-import { L } from '../core/ns.js';
+import { DAY, AFF, str, num, NOTHERE } from '../core/tables.js';
+import { moduleParts } from '../core/modules.js';
+import { mixin } from '../core/sim.js';
+import { checkCard, simplify } from '../core/cards.js';
 
-const { DAY, AFF, str, num, NOTHERE } = L;
 const MOST = 20,
   MORNING = 96; /* 08:00 */
 
-const declared = L.moduleParts;
-L.ruleVocab = () => ({ shares: declared('shares'), triggers: declared('triggers'), does: declared('does') });
+const declared = moduleParts;
+export const ruleVocab = () => ({ shares: declared('shares'), triggers: declared('triggers'), does: declared('does') });
 
 /* Unknown blocks are refused with a reason; amounts are held inside what the owning theme allows */
-L.checkRule = raw => {
-  const { shares, triggers, does } = L.ruleVocab(),
+export const checkRule = raw => {
+  const { shares, triggers, does } = ruleVocab(),
     errors = [],
     no = e => (errors.push(e), null),
     text = (v, n) => {
@@ -59,7 +61,7 @@ L.checkRule = raw => {
 };
 /* A saved town may come from anybody: keep only spells and words of the right shape */
 const SPELLS = ['dance', 'smash', 'crown', 'truth', 'smitten'];
-L.checkSpells = s => {
+export const checkSpells = s => {
   for (const c of s.cits) {
     if (c.spells && typeof c.spells === 'object') {
       for (const k of Object.keys(c.spells)) {
@@ -70,16 +72,16 @@ L.checkSpells = s => {
     if (c.bubble && !(typeof c.bubble.text === 'string' && Number.isFinite(c.bubble.until))) delete c.bubble;
   }
 };
-L.checkRules = s => {
+export const checkRules = s => {
   if (s.rules === undefined) return;
   s.rules = (Array.isArray(s.rules) ? s.rules : [])
-    .map(r => L.checkRule(r).rule)
+    .map(r => checkRule(r).rule)
     .filter(Boolean)
     .slice(0, MOST);
 };
 
 /* A rule in plain words, so that anybody can see what it does */
-L.ruleText = r => {
+export const ruleText = r => {
   const when = r.when === 'used' ? 'When somebody uses its thing' : 'In the morning',
     cond = r.if.map(c =>
       c.aff
@@ -94,7 +96,7 @@ L.ruleText = r => {
       e.remember
         ? `${e.who === 'b' ? 'the other person remembers' : 'they remember'} it`
         : e.do
-          ? L.ruleVocab().does[e.do].says
+          ? ruleVocab().does[e.do].says
         : `${e.who === 'b' ? 'the other person’s ' : ''}${e.change} ${e.by > 0 ? '+' : '−'}${Math.abs(e.by)}`
     );
   return `${[when, ...cond].join(', ')}: ${then.join(', ')}.`;
@@ -104,14 +106,14 @@ const made = (name, uses, parts, deed, perDay) => ({
   card: { name, uses, parts },
   rule: { name, when: 'used', then: [{ do: deed }], perDay }
 });
-L.STARTER_RULES = [
+export const STARTER_RULES = [
   made('Cursed drum', ['play'], [{ p: 'drum' }, { p: 'flag', x: 0.8 }], 'dance', 2),
   made('Crown stand', ['sit'], [{ p: 'chair' }, { p: 'flag', x: -0.8 }, { p: 'statue', x: 0.9 }], 'crown', 8),
   made('Truth well', ['play'], [{ p: 'basin' }, { p: 'pillar', x: 0.7 }, { p: 'rope', x: -0.7 }], 'reveal', 4),
   made('Potion table', ['play'], [{ p: 'table' }, { p: 'pot', y: 0.6 }, { p: 'awning', y: 1.4 }], 'enchant', 2)
 ];
 
-L.mixin(
+mixin(
   class {
     stepRules() {
       if (this.s.t % DAY !== MORNING || !this.s.rules?.length) return;
@@ -141,7 +143,7 @@ L.mixin(
     happened(when, { a, thing = null, aff = null }) {
       const s = this.s;
       if (!s.rules?.length || !this.partaker(a)) return;
-      const { shares, does } = L.ruleVocab();
+      const { shares, does } = ruleVocab();
       for (const r of s.rules) {
         if (r.when !== when || (r.thing != null && r.thing !== thing)) continue;
         if (r.day !== this.day) {
@@ -189,16 +191,16 @@ L.mixin(
         rules = (s.rules = s.rules || []);
       if (rules.some(r => r.starter)) return 0;
       let added = 0;
-      for (const { card, rule } of L.STARTER_RULES) {
+      for (const { card, rule } of STARTER_RULES) {
         let thing = null;
         if (card) {
-          let made = L.checkCard(card, s);
-          if (made.errors.length) made = L.simplify(card, s);
+          let made = checkCard(card, s);
+          if (made.errors.length) made = simplify(card, s);
           const spot = this.findSpot(made.card);
           if (!spot) continue;
           thing = this.place(made.card, spot, null, 'rules', true).id;
         }
-        const r = L.checkRule({ ...rule, thing, starter: 1 }).rule;
+        const r = checkRule({ ...rule, thing, starter: 1 }).rule;
         if (r && rules.length < MOST) {
           rules.push(r);
           added++;

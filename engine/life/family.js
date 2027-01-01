@@ -1,17 +1,10 @@
 /* LiveTown, ages, households, care, births and grief. */
-import { L } from '../core/ns.js';
+import { TERM, clamp, DAY, YEAR, NEEDS, JOBS, kin, isChild, romance, OLD, BABYDAYS, GOALS, N, M } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { TERM } = L;
 
-const { clamp, DAY, YEAR, NEEDS, JOBS, kin, isChild, romance, OLD, BABYDAYS, GOALS } = L;
-let N = L.N,
-  M = L.mid();
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-});
 
-L.mixin(
+mixin(
   class {
     /* Life stages. A year of childhood is two days in town; a grown-up year is the town's own number. */
     yearsOld(c) {
@@ -582,7 +575,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Funerals */
     funeralChoices(c, push, X) {

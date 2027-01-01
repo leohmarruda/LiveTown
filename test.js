@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import L from './engine/index.js';
 const { Sim } = L,
   __dirname = import.meta.dirname;
@@ -2119,18 +2120,22 @@ ok((globalThis.small || 0) < 3, 'few towns shrink');
   // the page and the tests start from the same list, and every file is in it
   const list = fs.readFileSync(__dirname + '/engine/index.js', 'utf8');
   for (const f of files('engine'))
-    if (!['engine/index.js', 'engine/core/ns.js'].includes(f)) ok(list.includes(`'./${f.slice(7)}'`), f + ' is not loaded');
-  const boot = fs.readFileSync(__dirname + '/app/boot.js', 'utf8');
-  for (const f of [...files('view'), ...files('app')])
-    if (!['view/ns.js', 'app/ns.js', 'app/boot.js'].includes(f)) ok(boot.includes(`/${f.replace(/^app\//, '')}'`), f + ' is not loaded');
+    if (f !== 'engine/index.js') ok(list.includes(`'./${f.slice(7)}'`), f + ' is not loaded');
+  // the page's files are found from app/boot.js through their imports
+  const reached = new Set();
+  const walk = f => {
+    if (reached.has(f)) return;
+    reached.add(f);
+    for (const m of fs.readFileSync(__dirname + '/' + f, 'utf8').matchAll(/(?:^import|\bfrom)\s+'(\.[^']+)'/gm))
+      walk(path.posix.join(path.posix.dirname(f), m[1]));
+  };
+  walk('app/boot.js');
+  for (const f of [...files('view'), ...files('app')]) ok(reached.has(f), f + ' is not loaded');
   for (const f of files('engine'))
     ok(
       !/\b(document|localStorage|THREE|LGView|LGAPP|LGAI)\b/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')),
       f + ' knows about the page'
     );
-  for (const f of files('view'))
-    // V is the drawing toolbox; a town's vendor once took its name and stopped the view
-    ok(!/(const|let) V = s\b/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' hides the toolbox V');
   for (const f of files('view'))
     ok(!/\b(LGAPP|LGAI)\b/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' knows about the interface');
 }

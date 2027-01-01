@@ -1,7 +1,7 @@
 /* LiveTown, theme: conflict. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'conflict',
   name: 'Conflict',
   about: 'Theft, threats, fights and killings.',

@@ -1,9 +1,10 @@
 /* LiveTown, interface: the World tab: weather and events the player can set off. */
-import { App } from '../ns.js';
+import { L } from '../../engine/index.js';
+import { set, EVENTS, box, SHELL, FILL } from '../panel.js';
 
-const { L, DAY, set, EVENTS, box } = App;
+const { DAY } = L;
 
-App.SHELL.world = () =>
+SHELL.world = () =>
   box(
     'Weather',
     'weather',
@@ -26,7 +27,7 @@ App.SHELL.world = () =>
     '',
     `<h4>Animals</h4><div class="chips">${['dog', 'cat', 'chicken', 'cow'].map(k => `<button data-addpet="${k}">${L.cap(k)}</button>`).join('')}</div><h4>Vehicles</h4><div class="chips">${['horse', 'wagon', 'car', 'bike'].map(k => `<button data-ride="${k}">${L.cap(k)}</button>`).join('')}</div>`
   );
-App.FILL.world = sim => {
+FILL.world = sim => {
   const s = sim.s;
   {
     const left = L.SEASON - (Math.floor((s.t + s.sky.off) / DAY) % L.SEASON);

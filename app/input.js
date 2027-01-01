@@ -1,73 +1,57 @@
 /* LiveTown, interface: clicks, keys, forms, menu and touch. */
-import { App } from './ns.js';
 import { LGSound } from '../view/sound.js';
-
-const {
-  L,
-  $,
-  S,
-  firstWorld,
-  adopt,
-  think,
-  act,
-  tell,
-  tabsUI,
-  panel,
-  SIZE,
-  askWorld,
-  writeWorld,
-  found,
-  openWorld,
-  download,
-  upload,
-  menu,
-  speedUI,
-  meet,
-  follow,
-  sndUI,
-  roseUI
-} = App;
+import { L } from '../engine/index.js';
+import { $, S, ui } from './state.js';
+import { firstWorld, adopt, openWorld, download, upload, loadDlg } from './storage.js';
+import { think, act, tell } from './minds.js';
+import { tabsUI, panel } from './panel.js';
+import { SIZE, askWorld, writeWorld, found } from './worlds.js';
+import { menu, keyDlg, dropKey, useKey } from './menu.js';
+import { speedUI, meet, follow, sndUI, roseUI } from './overlay.js';
+import { showPart } from './tabs/people.js';
+import { lawForm, readLaw } from './tabs/laws.js';
+import { settingsDlg, usual } from './settings.js';
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset,
     sim = S(),
-    c = sim.c(App.sel);
+    c = sim.c(ui.sel);
   if (d.sp) {
-    App.speed = +d.sp;
+    ui.speed = +d.sp;
     speedUI();
   } else if (d.tab) {
-    App.tab = d.tab;
-    if (App.tab === 'person' && c == null) App.sel = null;
+    ui.tab = d.tab;
+    if (ui.tab === 'person' && c == null) ui.sel = null;
     tabsUI();
     panel(true);
-    $('tab-' + App.tab)?.focus({ preventScroll: true });
-  } else if (d.sub) App.showPart(d.sub);
+    $('tab-' + ui.tab)?.focus({ preventScroll: true });
+  } else if (d.sub) showPart(d.sub);
   else if (d.act === 'lawopen') {
     const f = $('lawf');
     f.hidden = !f.hidden;
     $('l-open').hidden = !f.hidden;
     $('l-open').setAttribute('aria-expanded', !f.hidden);
     $('l-msg').textContent = '';
-    App.lawForm();
+    lawForm();
     $(f.hidden ? 'l-open' : 'l-by').focus({ preventScroll: true });
     f.scrollIntoView({ block: 'nearest' });
   } else if (d.repealing) {
-    App.repeal = +d.repealing;
+    ui.repeal = +d.repealing;
     panel(true);
     document.querySelector('[data-repeal]')?.focus();
   } else if (d.act === 'norepeal') {
-    const id = App.repeal;
-    App.repeal = null;
+    const id = ui.repeal;
+    ui.repeal = null;
     panel(true);
     document.querySelector(`[data-repealing="${id}"]`)?.focus();
   } else if (d.cit) follow(d.cit);
   else if (d.obj) {
-    App.selObj = +d.obj;
-    App.sel = null;
-    const o = sim.o(App.selObj);
-    if (o && App.view) App.view.focus(o.x + 1, o.y + 1, Math.min(App.view.zoom, 13));
+    ui.selObj = +d.obj;
+    ui.sel = null;
+    const o = sim.o(ui.selObj);
+    if (o && ui.view) ui.view.focus(o.x + 1, o.y + 1, Math.min(ui.view.zoom, 13));
     panel(true);
     $('panel').scrollTop = 0;
   } else if (d.ev) {
@@ -94,12 +78,12 @@ document.addEventListener('click', e => {
       panel();
     }
   } else if (d.fut) {
-    App.cur = +d.fut;
+    ui.cur = +d.fut;
     menu(0);
-    if (App.view) App.view.setGhost(null);
+    if (ui.view) ui.view.setGhost(null);
     adopt();
   } else if (d.act === 'mend') {
-    const o = sim.o(App.selObj),
+    const o = sim.o(ui.selObj),
       q =
         o &&
         sim.s.cits
@@ -128,28 +112,28 @@ document.addEventListener('click', e => {
       b.disabled = true;
     }
   } else if (d.toss) {
-    App.tossing = d.toss;
+    ui.tossing = d.toss;
     panel(true);
     document.querySelector('.toss [data-act=keepit]')?.focus();
   } else if (d.act === 'keepit') {
-    App.tossing = null;
+    ui.tossing = null;
     panel(true);
-  } else if (d.act === 'toss' && App.tossing) {
-    const id = +App.tossing.slice(1);
-    if (App.tossing[0] === 'o') {
+  } else if (d.act === 'toss' && ui.tossing) {
+    const id = +ui.tossing.slice(1);
+    if (ui.tossing[0] === 'o') {
       const o = sim.o(id);
       if (o) sim.scrap(o);
-      App.selObj = null;
+      ui.selObj = null;
     } else {
       const r = (sim.s.rides || []).find(r => r.id === id);
       if (r) sim.scrapRide(r);
-      App.seen = null;
+      ui.seen = null;
     }
-    App.tossing = null;
+    ui.tossing = null;
     panel(true);
   } else if (d.act === 'vendor') {
     const V = sim.callVendor();
-    if (V && App.view) App.view.focus(V.x, V.y, 11);
+    if (V && ui.view) ui.view.focus(V.x, V.y, 11);
     b.blur();
     panel();
   } else if (d.act === 'think') think(c);
@@ -166,19 +150,19 @@ document.addEventListener('click', e => {
   } else if (d.addpet) {
     if (sim.s.pets.length < 24) {
       const p = sim.addPet({ type: d.addpet }, [L.mid() + 1, L.mid()]);
-      App.view && App.view.focus(p.x, p.y, 9);
+      ui.view && ui.view.focus(p.x, p.y, 9);
       panel();
     }
   } else if (d.power) {
     const P = sim.s.power;
     if (d.power === 'knock') {
       const p = sim.knock();
-      if (p) App.view && App.view.focus(p.x, p.y, 9);
+      if (p) ui.view && ui.view.focus(p.x, p.y, 9);
     } else P.rate = Math.max(1, Math.min(12, P.rate + (d.power === 'up' ? 1 : -1)));
     b.blur();
     panel();
   } else if (d.gen) {
-    sim.give(sim.o(App.selObj), d.gen);
+    sim.give(sim.o(ui.selObj), d.gen);
     b.blur();
     panel();
   } else if (d.visit) {
@@ -189,15 +173,15 @@ document.addEventListener('click', e => {
   else if (d.ride) {
     if (sim.s.rides.length < 14) {
       const r = sim.addRide({ type: d.ride }, [L.mid() + 1, L.mid() - 1]);
-      App.view && App.view.focus(r.x, r.y, 10);
+      ui.view && ui.view.focus(r.x, r.y, 10);
       panel();
     }
   } else if (d.look) {
     const r = sim.s.rides.find(r => r.id === +d.look);
     if (r) {
-      App.seen = r.id;
+      ui.seen = r.id;
       if (r.rider) follow(r.rider, 10);
-      else App.view && App.view.focus(r.x, r.y, 9);
+      else ui.view && ui.view.focus(r.x, r.y, 9);
     }
   } else if (d.unrec) {
     sim.cancelRecurring(+d.unrec);
@@ -212,12 +196,12 @@ document.addEventListener('click', e => {
   } else if (d.act === 'leave') {
     if (c) {
       sim.leave(c);
-      App.sel = null;
+      ui.sel = null;
       panel(true);
     }
   } else if (d.act === 'all') {
-    App.sel = null;
-    App.selPet = null;
+    ui.sel = null;
+    ui.selPet = null;
     panel(true);
   } else if (d.act === 'ideas') {
     sim.allowAiIdeas(3);
@@ -244,24 +228,24 @@ document.addEventListener('click', e => {
     b.blur();
     panel();
   } else if (d.act === 'look') {
-    const o = sim.o(App.selObj);
-    o && App.view && App.view.focus(o.x + 1, o.y + 1, 9);
+    const o = sim.o(ui.selObj);
+    o && ui.view && ui.view.focus(o.x + 1, o.y + 1, 9);
   } else if (d.act === 'burn') {
-    sim.ignite(sim.o(App.selObj));
+    sim.ignite(sim.o(ui.selObj));
     b.blur();
     panel();
   } else if (d.act === 'branch') {
-    App.sims[0] = S();
+    ui.sims[0] = S();
     const k = S().clone();
-    App.sims[0].s.split = k.s.split = k.s.t;
-    App.sims = [App.sims[0], k];
-    App.cur = 1;
-    App.tab = 'futures';
+    ui.sims[0].s.split = k.s.split = k.s.t;
+    ui.sims = [ui.sims[0], k];
+    ui.cur = 1;
+    ui.tab = 'futures';
     menu(0);
     adopt();
   } else if (d.act === 'keep') {
-    App.sims = [S()];
-    App.cur = 0;
+    ui.sims = [S()];
+    ui.cur = 0;
     menu(0);
     adopt();
   } else if (d.ex) {
@@ -269,10 +253,10 @@ document.addEventListener('click', e => {
     $('wt').focus();
   } else if (d.d === 'close') $('dlg').close();
   else if (d.d === 'again') askWorld();
-  else if (d.d === 'stop') App.wctl?.abort();
+  else if (d.d === 'stop') ui.wctl?.abort();
   else if (d.d === 'found') found();
   else if (d.d === 'kettle') {
-    const s = firstWorld(App.wsize);
+    const s = firstWorld(ui.wsize);
     openWorld(s);
   } else if (b.id === 'newb') menu($('newm').hidden);
   else if (d.d === 'new') {
@@ -280,29 +264,29 @@ document.addEventListener('click', e => {
     askWorld();
   } else if (d.d === 'load') {
     menu(0);
-    App.loadDlg();
+    loadDlg();
   } else if (d.d === 'key') {
     menu(0);
-    App.keyDlg();
+    keyDlg();
   } else if (d.d === 'settings') {
     menu(0);
-    App.settingsDlg();
-  } else if (d.d === 'usual') App.usual();
-  else if (d.d === 'keyoff') App.dropKey();
+    settingsDlg();
+  } else if (d.d === 'usual') usual();
+  else if (d.d === 'keyoff') dropKey();
   else if (d.d === 'download') {
     menu(0);
     download();
   } else if (b.id === 'rose') {
-    if (App.view) {
-      App.view.turn(1);
+    if (ui.view) {
+      ui.view.turn(1);
       roseUI();
     }
   } else if (b.id === 'snd') {
     LGSound.mute(!LGSound.muted);
     sndUI();
   } else if (b.id === 'zin') {
-    App.view?.zoomBy(0.78);
-  } else if (b.id === 'zout') App.view?.zoomBy(1.28);
+    ui.view?.zoomBy(0.78);
+  } else if (b.id === 'zout') ui.view?.zoomBy(1.28);
 });
 document.addEventListener('pointerdown', e => {
   if (!e.target.closest('.drop')) menu(0);
@@ -324,7 +308,7 @@ $('newm').parentNode.addEventListener('keydown', e => {
 document.addEventListener('submit', e => {
   if (e.target.id === 'invf') return;
   e.preventDefault();
-  if (e.target.id === 'keyf') return App.useKey();
+  if (e.target.id === 'keyf') return useKey();
   if (e.target.id === 'wf') {
     const t = $('wt').value.trim();
     if (t) writeWorld(t);
@@ -333,14 +317,14 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'tellf') {
     const t = $('tellt').value.trim();
     $('tellt').value = '';
-    tell(S().c(App.sel), t);
+    tell(S().c(ui.sel), t);
   }
   if (e.target.id === 'lawf') {
     const own = $('l-act').value === 'other';
-    if (own && !App.lawRead) return App.readLaw();
+    if (own && !ui.lawRead) return readLaw();
     const l = L.normLaw(
         {
-          ...(own ? { deed: App.lawRead } : {}),
+          ...(own ? { deed: ui.lawRead } : {}),
           who: $('l-who').value,
           modal: $('l-modal').value,
           act: own ? '' : $('l-act').value,
@@ -355,7 +339,7 @@ document.addEventListener('submit', e => {
       ? `${S().c(+$('l-by').value).name} proposes it. The town meets in the square at 18:00 to vote.`
       : r.why;
     if (r.ok) {
-      App.lawRead = null;
+      ui.lawRead = null;
       $('l-text').value = '';
       $('lawf').hidden = true;
       $('l-open').hidden = false;
@@ -367,9 +351,9 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.name === 'wsize') {
-    App.wsize = e.target.value;
+    ui.wsize = e.target.value;
     const p = $('w-pop');
-    if (p) p.value = SIZE[App.wsize][2];
+    if (p) p.value = SIZE[ui.wsize][2];
     return;
   }
   if (e.target.dataset?.repeal) {
@@ -377,7 +361,7 @@ document.addEventListener('change', e => {
       q = S().c(+e.target.value);
     if (l && q) {
       const r = S().propose({ ...l, repeal: l.id }, q);
-      App.repeal = null;
+      ui.repeal = null;
       if (!r.ok) {
         $('l-msg').textContent = r.why;
       }
@@ -387,12 +371,12 @@ document.addEventListener('change', e => {
     return;
   }
   if (['l-act', 'l-modal', 'l-pen', 'l-who'].includes(e.target.id)) {
-    if (e.target.id === 'l-act' || e.target.id === 'l-modal') App.lawRead = null;
-    App.lawForm();
+    if (e.target.id === 'l-act' || e.target.id === 'l-modal') ui.lawRead = null;
+    lawForm();
     return;
   }
   if (e.target.id === 'sv-up') return upload(e.target.files[0]);
-  const c = S().c(App.sel);
+  const c = S().c(ui.sel);
   if (e.target.id === 'p-gen' && c) {
     c.gender = e.target.value;
     panel();
@@ -400,15 +384,15 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'l-text') return;
-  App.lawRead = null; // the words changed, so Claude has to read them again
-  App.lawSay = '';
-  App.lawForm();
+  ui.lawRead = null; // the words changed, so Claude has to read them again
+  ui.lawSay = '';
+  lawForm();
 });
 $('dlg').addEventListener('close', () => {
-  App.wctl?.abort();
+  ui.wctl?.abort();
 });
-addEventListener('pointerdown', () => (App.down = true), true);
-for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => (App.down = false), 60), true);
+addEventListener('pointerdown', () => (ui.down = true), true);
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => (ui.down = false), 60), true);
 {
   const cv = $('cv'),
     pts = new Map();
@@ -420,36 +404,36 @@ for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTim
     if (pts.size === 1) moved = 0;
     else moved = 99;
     pd = 0;
-    if (App.view) App.view.goal = null;
+    if (ui.view) ui.view.goal = null;
   };
   cv.onpointermove = e => {
     const p = pts.get(e.pointerId);
-    if (!p || !App.view) return;
+    if (!p || !ui.view) return;
     const dx = e.clientX - p[0],
       dy = e.clientY - p[1];
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     moved += Math.abs(dx) + Math.abs(dy);
-    if (pts.size === 1 && moved > 5) App.view.pan(dx, dy);
+    if (pts.size === 1 && moved > 5) ui.view.pan(dx, dy);
     if (pts.size === 2) {
       const [a, b] = [...pts.values()],
         d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pd) App.view.zoomBy(pd / d);
+      if (pd) ui.view.zoomBy(pd / d);
       pd = d;
-      App.view.pan(dx / 2, dy / 2);
+      ui.view.pan(dx / 2, dy / 2);
     }
   };
   cv.onpointerup = cv.onpointercancel = e => {
     pts.delete(e.pointerId);
-    if (moved < 6 && e.type === 'pointerup' && App.view) {
+    if (moved < 6 && e.type === 'pointerup' && ui.view) {
       const r = cv.getBoundingClientRect(),
-        h = App.view.pickAt(e.clientX - r.left, e.clientY - r.top, App.acc);
-      if (h?.pet) meet(h.pet, App.view.zoom);
-      else if (h?.citizen) follow(h.citizen, App.view.zoom);
+        h = ui.view.pickAt(e.clientX - r.left, e.clientY - r.top, ui.acc);
+      if (h?.pet) meet(h.pet, ui.view.zoom);
+      else if (h?.citizen) follow(h.citizen, ui.view.zoom);
       else if (h?.object) {
-        App.selObj = h.object;
-        App.sel = null;
-        App.selPet = null;
-        App.tab = 'things';
+        ui.selObj = h.object;
+        ui.sel = null;
+        ui.selPet = null;
+        ui.tab = 'things';
         tabsUI();
         panel(true);
         $('panel').scrollTop = 0;
@@ -460,17 +444,17 @@ for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTim
     'wheel',
     e => {
       e.preventDefault();
-      App.view && App.view.zoomBy(Math.exp(e.deltaY * 0.0012));
+      ui.view && ui.view.zoomBy(Math.exp(e.deltaY * 0.0012));
     },
     { passive: false }
   );
   cv.onkeydown = e => {
     const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
-    if (m && App.view) {
+    if (m && ui.view) {
       e.preventDefault();
-      App.view.pan(...m);
+      ui.view.pan(...m);
     }
-    if (e.key === '+' || e.key === '=') App.view?.zoomBy(0.8);
-    if (e.key === '-') App.view?.zoomBy(1.25);
+    if (e.key === '+' || e.key === '=') ui.view?.zoomBy(0.8);
+    if (e.key === '-') ui.view?.zoomBy(1.25);
   };
 }

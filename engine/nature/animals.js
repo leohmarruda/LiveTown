@@ -1,17 +1,10 @@
 /* LiveTown, pets, farm animals and wild animals. */
-import { L } from '../core/ns.js';
+import { JOBS, clamp, DAY, YEAR, PETS, BREED, WILD, VISITORS, isChild, cap, N, M } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { JOBS } = L;
 
-const { clamp, DAY, YEAR, PETS, BREED, WILD, VISITORS, isChild, cap } = L;
-let N = L.N,
-  M = L.mid();
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-});
 
-L.mixin(
+mixin(
   class {
     /* Animals */
     firstPets() {
@@ -1089,7 +1082,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* What people do with animals, and when they run from them */
     animalChoices(c, push, X) {

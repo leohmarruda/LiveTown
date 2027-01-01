@@ -1,17 +1,17 @@
 /* LiveTown, graphics: camera, light and the frame loop. Reads the simulation, never changes it. */
-import { L } from '../engine/core/ns.js';
-import { V } from './ns.js';
+import { L } from '../engine/index.js';
+import { N } from '../engine/core/tables.js';
+import { Build, shade, drop } from './shapes.js';
+import { Scenery } from './scenery.js';
+import { People } from './people.js';
+import { Creatures } from './creatures.js';
+import { Weather } from './weather.js';
 
 const T = window.THREE,
     { DAY } = L;
 
-const { Build, shade } = V;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
-class View {
+export class View {
   constructor(canvas) {
     this.cv = canvas;
     const R = (this.R = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false }));
@@ -141,20 +141,20 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       pal = (this.pal = w.palette);
     this.snow = w.climate === 'frozen';
     this.pal = pal;
-    for (const m of [...this.objM.values(), ...this.citM.values()]) V.drop(m.g);
-    for (const g of (this.evM || new Map()).values()) V.drop(g);
+    for (const m of [...this.objM.values(), ...this.citM.values()]) drop(m.g);
+    for (const g of (this.evM || new Map()).values()) drop(g);
     this.evM = new Map();
-    for (const m of (this.rideM || new Map()).values()) V.drop(m.g);
+    for (const m of (this.rideM || new Map()).values()) drop(m.g);
     this.rideM = new Map();
-    for (const m of (this.petM || new Map()).values()) V.drop(m.g);
+    for (const m of (this.petM || new Map()).values()) drop(m.g);
     this.petM = new Map();
-    for (const m of (this.eggM || new Map()).values()) V.drop(m);
+    for (const m of (this.eggM || new Map()).values()) drop(m);
     this.eggM = new Map();
-    for (const m of (this.wildM || new Map()).values()) V.drop(m.g);
+    for (const m of (this.wildM || new Map()).values()) drop(m.g);
     this.wildM = new Map();
     this.objM.clear();
     this.citM.clear();
-    for (const g of [...this.world.children]) V.drop(g);
+    for (const g of [...this.world.children]) drop(g);
     this.setGhost(null);
     let q = 5;
     const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647,
@@ -421,7 +421,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
     g.position.set(o.x + o.card.size / 2 - N / 2, o.card.water ? -0.16 : 0, o.y + o.card.size / 2 - N / 2);
   }
   setGhost(gh) {
-    if (this.gh) V.drop(this.gh);
+    if (this.gh) drop(this.gh);
     this.gh = null;
     if (!gh) return;
     const g = this.mesh(null, gh.parts, 1);
@@ -622,7 +622,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       const key = o.status === 'site' ? 's' + Math.floor(o.prog * o.card.parts.length) : 'o';
       let m = this.objM.get(o.id);
       if (!m || m.key !== key) {
-        if (m) V.drop(m.g);
+        if (m) drop(m.g);
         const n = o.status === 'site' ? Math.floor(o.prog * o.card.parts.length) : 99,
           g = this.mesh(o.card, o.card.parts.slice(0, n));
         if (o.status === 'site') this.scaffold(g, o.card.size);
@@ -653,7 +653,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
         const gen = o.pw && o.status === 'open' ? (o.pw.solar ? 1 : 0) + (o.pw.turbine ? 2 : 0) : 0;
         if ((m.gen || 0) !== gen) {
           m.gen = gen;
-          if (m.gg) V.drop(m.gg);
+          if (m.gg) drop(m.gg);
           m.gg = gen ? this.generators(o, gen) : null;
           if (m.gg) m.g.add(m.gg);
         }
@@ -702,7 +702,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
     }
     for (const [id, m] of this.objM)
       if (!seen.has(id)) {
-        V.drop(m.g);
+        drop(m.g);
         this.objM.delete(id);
       }
     for (const p of this.smoke)
@@ -722,7 +722,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       let r0 = 0.8;
       if (m && m.u !== this.look(c)) {
         r0 = m.r;
-        V.drop(m.g);
+        drop(m.g);
         m = null;
       }
       if (!m) {
@@ -844,7 +844,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
                   : 'pail'
                 : null;
       if (g.tool !== job) {
-        if (g.tl) V.drop(g.tl);
+        if (g.tl) drop(g.tl);
         g.tl = null;
         g.tool = job;
         if (job) {
@@ -900,7 +900,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       const war = act && ['fight', 'kill'].includes(act.act),
         arm = war || (act?.act === 'arm' && doing) ? act.with : null;
       if (g.held !== arm) {
-        if (g.wp) V.drop(g.wp);
+        if (g.wp) drop(g.wp);
         g.wp = null;
         g.held = arm;
         if ((arm === 'knife' || arm === 'gun') && g.arms[1].isMesh) {
@@ -1033,7 +1033,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
               ? 'love'
               : this.sim.feeling(c, 45);
       if (g.fe !== fe) {
-        if (g.icon) V.drop(g.icon);
+        if (g.icon) drop(g.icon);
         g.icon = null;
         g.fe = fe;
         if (fe) {
@@ -1219,12 +1219,12 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
     }
     for (const [id, w] of this.holes || [])
       if (!live.has(id) || this.citM.get(id)?.g.hole !== w) {
-        V.drop(w);
+        drop(w);
         this.holes.delete(id);
       }
     for (const [id, w] of this.waves || [])
       if (!live.has(id) || this.citM.get(id)?.g.wave !== w) {
-        V.drop(w);
+        drop(w);
         this.waves.delete(id);
       }
     this.drawRides(dt, alpha);
@@ -1252,7 +1252,7 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
       }
     for (const [id, m] of this.citM)
       if (!live.has(id)) {
-        V.drop(m.g);
+        drop(m.g);
         this.citM.delete(id);
       }
     if (!this.ring.visible && selObj) {
@@ -1270,11 +1270,10 @@ vec2 hh(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(
     if (this.beat) this.R.shadowMap.needsUpdate = true; // a shadow one frame late cannot be seen; saves about 4% of drawing time
   }
 }
-Object.assign(V, { View });
-V.mixin = C => {
-  for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(C.prototype)))
+/* The rest of View's methods are in the files about what they draw */
+for (const part of [Scenery, People, Creatures, Weather])
+  for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(part.prototype)))
     if (k !== 'constructor') {
       if (Object.hasOwn(View.prototype, k)) throw new Error(`two drawing files define ${k}`);
       Object.defineProperty(View.prototype, k, d);
     }
-};

@@ -1,37 +1,37 @@
 /* LiveTown, interface: the menu, and the API key for a copy that runs on your own computer. */
-import { App } from './ns.js';
+import { $, esc, ui } from './state.js';
+import { save } from './storage.js';
+import { idle } from './invent.js';
 import { AI } from './ai.js';
-
-const { $, esc } = App;
 
 const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const kept = () =>
-  !App.kept
+  !ui.kept
     ? 'Your town is kept in this browser as you play.'
-    : App.kept.error
+    : ui.kept.error
       ? 'This browser does not keep your town. Save it to a file before you leave.'
-      : App.kept.away
+      : ui.kept.away
         ? 'Another tab is keeping the town, so this one is not kept. Reload to continue from the kept town.'
-      : `Kept in this browser. Last saved at ${clock(App.kept.at)}.`;
+      : `Kept in this browser. Last saved at ${clock(ui.kept.at)}.`;
 
-function menu(open) {
+export function menu(open) {
   const m = $('newm'),
     item = (attr, title, says) =>
       `<button role="menuitem" ${attr}><b>${title}</b>${says ? `<span class="mut sm">${says}</span>` : ''}</button>`;
   $('newb').setAttribute('aria-expanded', !!open);
   m.hidden = !open;
   if (!open) return;
-  App.save();
-  const other = App.cur ? 'A' : 'B',
-    now = App.cur ? 'B' : 'A';
+  save();
+  const other = ui.cur ? 'A' : 'B',
+    now = ui.cur ? 'B' : 'A';
   m.innerHTML =
     item('data-d="new"', 'New game', 'Describe a place and start from there') +
     item('data-d="download"', 'Save', 'Download this town as a file') +
     item('data-d="load"', 'Load', 'Open a saved town') +
     '<hr>' +
-    (App.sims.length < 2
+    (ui.sims.length < 2
       ? item('data-act="branch"', 'Branch this town', 'Two copies from this moment, to compare')
-      : item(`data-fut="${1 - App.cur}"`, `See future ${other}`, `You are watching future ${now}`) +
+      : item(`data-fut="${1 - ui.cur}"`, `See future ${other}`, `You are watching future ${now}`) +
         item('data-act="keep"', `Keep only future ${now}`, 'The other copy is dropped')) +
     '<hr>' +
     item('data-d="settings"', 'Simulation settings', 'How fast hunger grows, what fines do, and more') +
@@ -40,14 +40,14 @@ function menu(open) {
       'AI connection',
       window.claude ? 'Provided by claude.ai' : AI.key ? `In use: ${AI.PROVIDERS[AI.provider].name}` : 'Choose who writes your ideas'
     ) +
-    `<p class="sm ${App.kept?.error || App.kept?.away ? 'bad' : 'mut'}">${kept()}</p>`;
+    `<p class="sm ${ui.kept?.error || ui.kept?.away ? 'bad' : 'mut'}">${kept()}</p>`;
   const right = $('newb').getBoundingClientRect().right < 300; // open toward the side that has room
   m.style.left = right ? 0 : 'auto';
   m.style.right = right ? 'auto' : 0;
   m.querySelector('button').focus({ preventScroll: true });
 }
 
-function keyDlg(msg) {
+export function keyDlg(msg) {
   const head = '<h2 id="dh">AI connection</h2>',
     close = '<button data-d="close" type="button">Close</button>';
   $('dbody').innerHTML = window.claude
@@ -84,7 +84,7 @@ function keyFields() {
             .join('')}</select>`
         : `<label for="k-model">Model name, as ${esc(P.name)} writes it</label><input id="k-model" value="${esc(model)}" maxlength="100" spellcheck="false" list="k-models"><datalist id="k-models">${(P.suggest || []).map(m => `<option value="${esc(m)}">`).join('')}</datalist>`;
 }
-function useKey() {
+export function useKey() {
   const provider = $('k-provider').value,
     // a key belongs to one company: it is never carried over to another
     key = $('k-key').value.trim() || (provider === AI.provider ? AI.key : ''),
@@ -93,11 +93,10 @@ function useKey() {
   if (model === '') return ($('k-m').textContent = 'Enter the name of a model.');
   AI.connect(provider, key, model, $('k-keep').checked);
   $('dlg').close();
-  App.idle(`Connected: ${AI.PROVIDERS[provider].name}.`);
+  idle(`Connected: ${AI.PROVIDERS[provider].name}.`);
 }
-function dropKey() {
+export function dropKey() {
   AI.disconnect();
   $('dlg').close();
-  App.idle();
+  idle();
 }
-Object.assign(App, { menu, keyDlg, useKey, dropKey });

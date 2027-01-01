@@ -1,13 +1,14 @@
 /* LiveTown, interface: thoughts, suggestions and orders for one person. */
-import { App } from './ns.js';
+import { L } from '../engine/index.js';
+import { AI } from './ai.js';
+import { esc, S, mind, ui } from './state.js';
+import { invent } from './invent.js';
+import { panel } from './panel.js';
 
-const { L, AI, NEEDS, esc, S, invent } = App;
+const { NEEDS } = L;
 
 /* ---------- followed citizens ---------- */
-function mind(c, k, v) {
-  App.says[c.id] = { ...(App.says[c.id] || {}), [k]: v, at: performance.now() };
-}
-function menuFor(sim, c, all) {
+export function menuFor(sim, c, all) {
   const o = sim.options(c, all).filter(x => x.act !== 'stroll'),
     seen = new Set(),
     out = [];
@@ -25,13 +26,13 @@ function ruleThought(sim, c) {
   const foe = Object.entries(c.rel).sort((a, b) => a[1] - b[1])[0];
   return `${{ food: 'I am starving.', rest: 'I am worn out.', safety: 'I do not feel safe.', belonging: 'I miss company.', status: 'Nobody notices what I do.', meaning: 'Some days it all feels pointless.' }[low]} ${m ? 'I keep going back to it: ' + m.text[0].toLowerCase().replace('i', 'I') + m.text.slice(1) : foe && foe[1] < -30 ? `And I do not trust ${sim.c(+foe[0]).name}.` : `But I still want to ${c.ambition[0].toLowerCase() + c.ambition.slice(1)}.`}`;
 }
-async function think(c) {
-  if (App.busy[c.id]) return;
+export async function think(c) {
+  if (ui.busy[c.id]) return;
   const sim = S(),
     ops = menuFor(sim, c);
-  App.busy[c.id] = 1;
+  ui.busy[c.id] = 1;
   mind(c, 'thought', 'Thinking…');
-  App.panel();
+  panel();
   let r = null,
     src = 'AI';
   if (AI.state === 'on')
@@ -43,17 +44,17 @@ async function think(c) {
     }
   else src = 'Built-in rules';
   if (!r || typeof r !== 'object') r = { thought: ruleThought(sim, c), choose: 0 };
-  delete App.busy[c.id];
-  if (!App.sims.includes(sim)) return;
+  delete ui.busy[c.id];
+  if (!ui.sims.includes(sim)) return;
   if (c.order?.steps.some(x => x.state === 'doing' || x.state === 'waiting')) ops.length = 0;
   c.thought = { text: L.str(r.thought, 340, '…'), src, t: sim.s.t };
   mind(c, 'thought', c.thought.text);
   if (r.belief) c.belief = L.str(r.belief, 140);
   const o = ops[Math.round(Number(r.choose))];
   if (o) act(sim, c, o, false, c.thought);
-  App.panel();
+  panel();
 }
-function act(sim, c, o, forced, th) {
+export function act(sim, c, o, forced, th) {
   const now = o.obj ? sim.o(o.obj) : o.to ? sim.c(o.to) : 1;
   if (!now) return false;
   const x = now === 1 ? o : { ...o, x: now.x, y: now.y };
@@ -120,14 +121,14 @@ function simple(sim, c, text) {
     return null;
   return st;
 }
-async function tell(c, text) {
+export async function tell(c, text) {
   if (!text) return;
   const sim = S(),
     ctl = c.mode === 'control',
     id = (c.askId = (c.askId || 0) + 1);
-  App.busy['t' + c.id] = 1;
+  ui.busy['t' + c.id] = 1;
   c.reply = { ask: text, say: '…' };
-  App.panel();
+  panel();
   const plain = ctl && simple(sim, c, text);
   let r = plain ? { verdict: 'accept', say: 'As you say.', steps: plain } : null,
     src = plain ? 'Built-in rules' : 'AI';
@@ -140,8 +141,8 @@ async function tell(c, text) {
     }
   else if (!plain) src = 'Built-in rules';
   if (c.askId !== id) return;
-  delete App.busy['t' + c.id];
-  if (!App.sims.includes(sim) || !sim.s.cits.includes(c)) return;
+  delete ui.busy['t' + c.id];
+  if (!ui.sims.includes(sim) || !sim.s.cits.includes(c)) return;
   if (!r || typeof r !== 'object') {
     const inv = /\b(build|invent|create|design|bring|invite|summon|construa|invente|crie|traga)\b/i.test(text),
       steps = L.ruleOrder(sim, c, text),
@@ -177,19 +178,18 @@ async function tell(c, text) {
       c.reply.did = p.ok ? 'Proposed a law: ' + L.lawText(law, sim.s.card) : p.why;
     }
     if (r.invent) {
-      c.reply.did = App.job ? 'Another invention is still being built, so this one has to wait.' : 'Started an invention';
-      if (!App.job) invent(L.str(r.invent, 200), c);
+      c.reply.did = ui.job ? 'Another invention is still being built, so this one has to wait.' : 'Started an invention';
+      if (!ui.job) invent(L.str(r.invent, 200), c);
     }
     if (steps.length) {
       sim.order(c, text, steps, ctl);
       sim.remember(c, `${ctl ? 'Something made me' : 'A voice suggested, and I agreed'}: “${text.slice(0, 60)}”.`, 1);
     }
   }
-  App.panel();
+  panel();
 }
-function orderUI(c) {
+export function orderUI(c) {
   const O = c.order;
   if (!O) return '';
   return `<div style="margin-top:8px">${O.steps.map(x => `<div class="sm">${{ done: '<b class="good">Done</b>', doing: '<b>Doing now</b>', failed: '<b class="bad">Could not</b>', waiting: '<span class="mut">Next</span>' }[x.state]} ${esc(x.label || x.what || L.cap(`${x.act} ${x.target}`.trim()))}${x.error ? `. ${esc(x.error)}` : ''}</div>`).join('')}</div>`;
 }
-Object.assign(App, { mind, menuFor, think, act, tell, orderUI });

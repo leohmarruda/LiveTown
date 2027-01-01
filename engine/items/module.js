@@ -3,9 +3,9 @@
    module.js:
      powers  { name: { says, step(sim, holder, item), end(sim, holder, item) } }
    `end` takes back what the power did to its holder, so removing an item is also undoing it. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'items',
   name: 'Items',
   about: 'Things that give whoever has them a power, and take it back when they let go.',

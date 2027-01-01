@@ -1,15 +1,10 @@
 /* LiveTown, seasons, sky, temperature, ice and clothes. */
-import { L } from '../core/ns.js';
+import { SKYDO, isChild, clamp, DAY, SEASONS, SEASON, SKYNAME, AIR, cap, N } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { SKYDO, isChild } = L;
 
-const { clamp, DAY, SEASONS, SEASON, SKYNAME, AIR, cap } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
-L.mixin(
+mixin(
   class {
     /* the sky */
     get season() {
@@ -191,7 +186,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* The weather itself gives people ideas */
     weatherChoices(c, push, X) {

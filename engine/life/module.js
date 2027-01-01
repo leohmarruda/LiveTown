@@ -1,12 +1,13 @@
 /* LiveTown, theme: needs and life course. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
+import { clamp } from '../core/tables.js';
 
-L.module({
+module({
   id: 'life',
   shares: Object.fromEntries(
     ['food', 'rest', 'safety', 'belonging', 'status', 'meaning'].map(k => [
       k,
-      { by: 40, get: (sim, a) => a.needs[k], change: (sim, a, d) => (a.needs[k] = L.clamp(a.needs[k] + d)) }
+      { by: 40, get: (sim, a) => a.needs[k], change: (sim, a, d) => (a.needs[k] = clamp(a.needs[k] + d)) }
     ])
   ),
   triggers: {},

@@ -1,7 +1,7 @@
 /* LiveTown, ideas and orders understood by built-in rules, without Claude. */
-import { L } from './ns.js';
+import { NEEDS, AFF, PARTS, RIDES, PETS, str, hex, pick, NOTHERE, cap } from './tables.js';
+import { normWorld, OFFER } from './cards.js';
 
-const { NEEDS, AFF, PARTS, RIDES, PETS, str, hex, pick, NOTHERE, cap, normWorld, OFFER } = L;
 
 /* ---------- Rule-based stand-ins, used when Claude is not available ---------- */
 const BASES = {
@@ -408,16 +408,18 @@ const orderParts = text =>
     .filter(x => x.trim())
     .slice(0, 4);
 /* A theme reads the parts it knows. `read` gives a step or nothing; what it does not know goes to those before it. */
+/* The reader in use: the basic one, wrapped by each theme that engine/index.js adds */
+let ruleOrder = baseOrder;
 const orderRule = read => {
-  const next = L.ruleOrder;
-  L.ruleOrder = (sim, c, text) => {
+  const next = ruleOrder;
+  ruleOrder = (sim, c, text) => {
     const parts = orderParts(text),
       own = parts.map(t => read(sim, c, t));
     if (!own.some(Boolean)) return next(sim, c, text);
     return parts.flatMap((t, i) => own[i] || next(sim, c, t));
   };
 };
-function ruleOrder(sim, c, text) {
+function baseOrder(sim, c, text) {
   // reads an order without Claude
   return orderParts(text)
     .map(t => {
@@ -813,19 +815,4 @@ const DEFAULT = {
     }
   ]
 };
-Object.assign(L, {
-  ruleInvention,
-  beingOf,
-  ruleCharacter,
-  eventOf,
-  ruleEvent,
-  ruleOrder,
-  orderRule,
-  rideOf,
-  petOf,
-  checkPet,
-  checkRide,
-  ruleRide,
-  ruleWorld,
-  DEFAULT
-});
+export { ruleInvention, beingOf, ruleCharacter, eventOf, ruleEvent, ruleOrder, orderRule, rideOf, petOf, checkPet, checkRide, ruleRide, ruleWorld, DEFAULT };

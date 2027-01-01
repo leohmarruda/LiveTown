@@ -1,13 +1,11 @@
 /* LiveTown, inventions by citizens, and the trial of new things. */
-import { L } from '../core/ns.js';
+import { isChild, DAY, NEEDS, N } from '../core/tables.js';
+import { ruleInvention } from '../core/ideas.js';
+import { checkCard, simplify } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
-const { isChild, DAY, ruleInvention, checkCard, simplify, NEEDS } = L;
 
-L.mixin(
+mixin(
   class {
     inspire() {
       // citizens have ideas on their own; built from rules unless Claude ideas are left (s.aiIdeas)

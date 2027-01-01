@@ -1,13 +1,13 @@
 /* LiveTown, interface: the People tab: everyone, one person, or one animal. */
-import { App } from '../ns.js';
-
-const { L, $, esc, when, menuFor, orderUI, shapes, pyramid, tip, bar, list, set, panel, pantry, powerHome, box } = App;
+import { L } from '../../engine/index.js';
+import { $, esc, when, ui } from '../state.js';
+import { menuFor, orderUI } from '../minds.js';
+import { shapes, pyramid, tip, bar, list, set, panel, pantry, powerHome, box, SHELL, FILL } from '../panel.js';
 
 const SUBS = { now: 'Now', mind: 'Mind', bonds: 'Bonds', life: 'Life' };
-App.sub = 'now';
-const part = (k, h) => `<div data-part="${k}"${App.sub === k ? '' : ' hidden'}>${h}</div>`;
-App.showPart = k => {
-  App.sub = k;
+const part = (k, h) => `<div data-part="${k}"${ui.sub === k ? '' : ' hidden'}>${h}</div>`;
+export const showPart = k => {
+  ui.sub = k;
   for (const e of document.querySelectorAll('[data-part]')) e.hidden = e.dataset.part !== k;
   for (const e of document.querySelectorAll('[data-sub]')) e.setAttribute('aria-pressed', e.dataset.sub === k);
 };
@@ -21,8 +21,8 @@ const petList = sim =>
     'None yet.'
   );
 const back = '<button data-act="all" class="small">Everyone</button>';
-App.SHELL.person = (sim, c) =>
-  App.selPet
+SHELL.person = (sim, c) =>
+  ui.selPet
     ? `${back}<div class="who"><img id="p-pic" alt="" hidden><div><h2 id="a-n"></h2><p class="mut" id="a-s"></p></div></div><div id="a-now"></div><section class="box" id="ah-need"><h3>Needs</h3><div id="a-need"></div></section><div id="a-fam"></div><section class="box" id="ah-fans"><h3>Friends among people</h3><div id="a-fans"></div></section><section class="box" id="ah-late"><h3>Lately</h3><div id="a-tale"></div></section>${box('Other animals', '', '<div id="a-all"></div>')}`
     : !c
       ? box('People', 'people', '<div id="p-ppl"></div>') +
@@ -33,16 +33,16 @@ App.SHELL.person = (sim, c) =>
     ${c.mode === 'watch' ? '' : `<form id="tellf" class="row" style="flex-wrap:nowrap"><input id="tellt" maxlength="200" autocomplete="off" aria-label="${c.mode === 'control' ? 'Order' : 'Suggestion'}" placeholder="${c.mode === 'control' ? 'Pet the dog, then hug Wren' : 'Make peace with Edda'}"><button class="go">${c.mode === 'control' ? 'Order' : 'Suggest'}</button></form><div id="p-reply"></div>`}
     ${c.mode === 'control' ? '<h4>What the world allows now</h4><div class="chips" id="p-ops" style="margin-bottom:12px"></div>' : ''}<div id="p-th"></div><button id="thinkb" data-act="think">Read their mind</button>${tip('mind')}</section>
     <div class="seg fill" role="group" aria-label="About ${esc(c.name)}" style="margin-top:14px">${Object.entries(SUBS)
-    .map(([k, v]) => `<button data-sub="${k}" aria-pressed="${App.sub === k}">${v}</button>`)
+    .map(([k, v]) => `<button data-sub="${k}" aria-pressed="${ui.sub === k}">${v}</button>`)
     .join('')}</div>
     ${part('now', box('Needs', 'needs', '<div id="p-needs"></div>') + box('Feelings', 'feelings', '<div id="p-feel"></div>') + box('On their mind', '', '<div id="p-muse"></div><div id="p-goal"></div>'))}
     ${part('mind', box('Mind', 'mindset', '<div id="p-mind"></div>') + '<div id="p-marks"></div>' + box('Personality and principles', 'pers', '<div id="p-per"></div>'))}
     ${part('bonds', box('Relationships', 'relations', '<div id="p-bias"></div><div id="p-rel"></div>') + box('What people say about them', 'talk', '<div id="p-talk"></div>'))}
     ${part('life', '<section class="box" id="p-home"></section><div id="p-loss"></div>' + box('Memories', '', '<div id="p-mem"></div>') + box('', '', `<label style="margin-top:0">Gender<select id="p-gen">${L.GENDERS.map(x => `<option value="${x}"${c.gender === x ? ' selected' : ''}>${L.cap(x)}</option>`).join('')}</select></label>`))}`;
-App.FILL.person = (sim, c) => {
-  if (App.selPet) {
+FILL.person = (sim, c) => {
+  if (ui.selPet) {
     const s0 = sim.s,
-      wl = (s0.wild || []).find(w => w.id === App.selPet);
+      wl = (s0.wild || []).find(w => w.id === ui.selPet);
     if (wl) {
       set('a-n', L.cap(wl.kind));
       set('a-s', `Wild animal. ${esc(L.WILD[wl.kind].is)}`);
@@ -61,9 +61,9 @@ App.FILL.person = (sim, c) => {
       for (const i of ['ah-need', 'ah-fans', 'a-fans', 'ah-late']) $(i).hidden = true;
       return;
     }
-    const p = s0.pets.find(p => p.id === App.selPet);
+    const p = s0.pets.find(p => p.id === ui.selPet);
     if (!p) {
-      App.selPet = null;
+      ui.selPet = null;
       return panel(true);
     }
     const a = sim.petAge(p),
@@ -223,14 +223,14 @@ App.FILL.person = (sim, c) => {
   const th = c.thought;
   set(
     'p-th',
-    App.busy[c.id]
+    ui.busy[c.id]
       ? '<div class="say">Thinking…</div>'
       : th
         ? `<div class="say">${esc(th.text)}<div class="sm mut" style="margin-top:6px">${th.did ? `Then chose: ${esc(th.did)}. ` : ''}${esc(th.src)}, ${when(th.t)}</div></div>`
         : ''
   );
   const b = $('thinkb');
-  if (b) b.disabled = !!App.busy[c.id];
+  if (b) b.disabled = !!ui.busy[c.id];
   const r = c.reply;
   set(
     'p-reply',

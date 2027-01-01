@@ -1,17 +1,11 @@
 /* LiveTown, what laws forbid, how votes are counted, and penalties. */
-import { L } from '../core/ns.js';
+import { DUTY, lawSay, lawText } from '../core/cards.js';
+import { cap, clamp, DAY, AFF, LAWACTS, PENS, isChild, H, N } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { DUTY, cap, lawSay } = L;
 
-const { clamp, DAY, AFF, LAWACTS, PENS, isChild, lawText } = L;
-let N = L.N,
-  H = L.N / 2 - 0.5;
-L.sizers.push(n => {
-  N = n;
-  H = n / 2 - 0.5;
-});
 
-L.mixin(
+mixin(
   class {
     /* laws */
     stepLaw() {
@@ -176,7 +170,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* What a law asks for every day */
     dutyChoices(c, push, X) {

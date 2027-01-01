@@ -20,7 +20,7 @@ const town = (seed, days) => {
   const list = fs.readFileSync(__dirname + '/engine/index.js', 'utf8'),
     engine = fs.readdirSync(__dirname + '/engine', { recursive: true }).map(f => f.replaceAll('\\', '/'));
   for (const f of engine)
-    if (f.endsWith('.js') && !['index.js', 'core/ns.js'].includes(f)) ok(list.includes(`'./${f}'`), f + ' is not loaded');
+    if (f.endsWith('.js') && f !== 'index.js') ok(list.includes(`'./${f}'`), f + ' is not loaded');
   let threw = false;
   try {
     L.mixin(

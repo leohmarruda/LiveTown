@@ -1,7 +1,7 @@
 /* LiveTown, theme: law and customs. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'law',
   does: { crown: { says: 'they take the crown if nobody wears it, and give orders until it is snatched', run: (sim, a) => sim.takeCrown(a) } },
   name: 'Law and customs',

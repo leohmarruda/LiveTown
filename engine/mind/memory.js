@@ -1,15 +1,10 @@
 /* LiveTown, memories that steer people, and life goals. */
-import { L } from '../core/ns.js';
+import { MARKS, DAY, GOALS, goalOf, isChild, romance, clamp, M, N } from '../core/tables.js';
+import { OFFER } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-let M = L.mid(),
-  N = L.N;
-L.sizers.push(n => {
-  M = n / 2 - 1;
-  N = n;
-});
-const { MARKS, DAY, OFFER, GOALS, goalOf, isChild, romance, clamp } = L;
 
-L.mixin(
+mixin(
   class {
     /* Memories that steer people */
     mark(c, k, who, more) {

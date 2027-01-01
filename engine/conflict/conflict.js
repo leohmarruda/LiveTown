@@ -1,11 +1,10 @@
 /* LiveTown, theft, running over, fights and guilt. */
-import { L } from '../core/ns.js';
+import { isChild, spared, clamp, ARMS } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { isChild, spared } = L;
 
-const { clamp, ARMS } = L;
 
-L.mixin(
+mixin(
   class {
     theft(c, r) {
       const s = this.s,
@@ -252,7 +251,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Carrying a weapon out of fear */
     weaponChoices(c, push, X) {

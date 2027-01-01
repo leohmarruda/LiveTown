@@ -1,11 +1,14 @@
 /* LiveTown, interface: making a new town. */
-import { App } from './ns.js';
+import { L } from '../engine/index.js';
+import { AI } from './ai.js';
+import { $, esc, ui } from './state.js';
+import { list } from './panel.js';
+import { openWorld } from './storage.js';
 
-const { L, AI, Sim, $, esc, list, openWorld } = App;
+const { Sim } = L;
 
 /* ---------- new town ---------- */
-App.wsize = 'medium';
-const SIZE = {
+export const SIZE = {
   small: ['Small', 'about 9 people', 9],
   medium: ['Medium', 'about 14 people', 14],
   large: ['Large', 'about 24 people', 24],
@@ -17,7 +20,7 @@ const sizes = () =>
   )
     .map(
       ([k, v]) =>
-        `<label><input type="radio" name="wsize" value="${k}"${App.wsize === k ? ' checked' : ''}><span><b>${v[0]}</b><br>${v[1]}</span></label>`
+        `<label><input type="radio" name="wsize" value="${k}"${ui.wsize === k ? ' checked' : ''}><span><b>${v[0]}</b><br>${v[1]}</span></label>`
     )
     .join('')}</div></fieldset>`;
 const EX = [
@@ -26,24 +29,23 @@ const EX = [
   'A city in zero gravity run by two rival gardeners’ guilds',
   'Um vilarejo ribeirinho onde é proibido se apaixonar'
 ];
-App.wctl = null;
 
-function askWorld(msg, text) {
-  App.draft = null;
+export function askWorld(msg, text) {
+  ui.draft = null;
   $('dbody').innerHTML =
     `<h2 id="dh">Describe a place</h2><p class="mut">Say who lives there, what they lack, and what they fight about. You can edit everything before it starts.</p><form id="wf"><textarea id="wt" maxlength="500" aria-label="Describe a place" placeholder="A poor fishing village on a frozen lake, where lying is illegal and two families hate each other.">${esc(text || '')}</textarea><div class="chips" style="margin:10px 0 16px">${EX.map(e => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>${sizes()}<div class="row"><button class="go">Write the town card</button><button type="button" data-d="kettle">Restart Kettle Ice</button><button type="button" data-d="close">Cancel</button></div><p id="wm" class="mut" role="status" style="margin-top:12px">${esc(msg || (AI.state === 'on' ? 'The AI writes the card. This usually takes under a minute.' : 'AI is not available here, so built-in rules will read your description for keywords.'))}</p></form>`;
   if (!$('dlg').open) $('dlg').showModal();
   $('wt').focus();
 }
-async function writeWorld(text) {
+export async function writeWorld(text) {
   if (AI.state !== 'on') return editWorld(L.ruleWorld(text), 'Written by built-in rules.');
-  App.wctl = new AbortController();
+  ui.wctl = new AbortController();
   $('dbody').innerHTML =
     `<h2 id="dh">Writing the town card</h2><p class="mut">${esc(text)}</p><div id="wl" style="min-height:220px" role="status"><p>The AI is imagining the place…</p></div><button data-d="stop">Stop</button>`;
   const g = (t, k) => t.match(new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1]?.replace(/\\"/g, '"');
   try {
     const r = await AI.world(text, {
-      signal: App.wctl.signal,
+      signal: ui.wctl.signal,
       onText: ({ text: t }) => {
         if (!$('wl')) return;
         const cols = [...(t.match(/"palette"\s*:\s*\{[^}]*/)?.[0] || '').matchAll(/#[0-9a-f]{6}/gi)].map(m => m[0]),
@@ -62,9 +64,9 @@ async function writeWorld(text) {
 }
 function editWorld(w, src) {
   if (!$('dlg').open) return;
-  App.draft = w;
-  w.size = App.wsize;
-  w.pop = SIZE[App.wsize][2];
+  ui.draft = w;
+  w.size = ui.wsize;
+  w.pop = SIZE[ui.wsize][2];
   const P = {
       ground: 'Ground',
       road: 'Road',
@@ -93,9 +95,9 @@ function editWorld(w, src) {
   $('dh').tabIndex = -1;
   $('dh').focus();
 }
-function found() {
-  const w = App.draft;
-  w.size = App.wsize;
+export function found() {
+  const w = ui.draft;
+  w.size = ui.wsize;
   for (const k of [
     'name',
     'economy',
@@ -124,4 +126,3 @@ function found() {
   const ex = w.changed;
   openWorld(Sim.create({ ...L.normWorld(w), changed: ex }, Math.floor(Math.random() * 1e9)));
 }
-Object.assign(App, { SIZE, askWorld, writeWorld, found });

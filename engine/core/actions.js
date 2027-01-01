@@ -1,13 +1,10 @@
 /* LiveTown, what an action changes when it is finished. */
-import { L } from './ns.js';
+import { clamp, FEELS, cap, GOALS, N } from './tables.js';
+import { mixin } from './sim.js';
+import { RESULTS } from './modules.js';
 
-const { clamp, FEELS, cap, GOALS } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
-L.mixin(
+mixin(
   class {
     near(k, c) {
       const x = Math.round(k.x),
@@ -56,7 +53,7 @@ L.mixin(
       c.did[a.act] = (c.did[a.act] || 0) + 1;
       c.tally[a.act] = (c.tally[a.act] || 0) + 1;
       const add = (n, v) => (c.needs[n] = clamp(c.needs[n] + v));
-      for (const f of L.RESULTS) if (this[f](c, a, k)) return; // a theme that knows this action settles it
+      for (const f of RESULTS) if (this[f](c, a, k)) return; // a theme that knows this action settles it
       this.aura(c);
       if (a.aff && a.to) {
         this.metCharacter(c, a, k, { add });

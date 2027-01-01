@@ -1,9 +1,10 @@
 /* LiveTown, life in common: norms, gossip and reputation, and laws that people pass, write down and enforce.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, clamp, N, romance } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
+import { lawText } from '../core/cards.js';
 
-const { DAY, Sim, isChild, clamp, lawText } = L,
-    first = c => c.name.split(' ')[0],
+const first = c => c.name.split(' ')[0],
     able = c => !isChild(c) && !['beast', 'bird'].includes(c.body);
 // norm: what people feel they should or should not do, law or no law. base = usual strength, sev = how badly others take it, say = how it is told
 const NORMS = {
@@ -179,7 +180,7 @@ Object.assign(Sim.prototype, {
       if (q && q !== k && able(q) && this.rnd() < 0.11 * (1.05 - this.pressure(c, 'lie') * 1.6)) {
         c.did.slander = 1;
         const d = this.one(['steal', 'lie', q.partner ? 'cheat' : 'steal', 'idle']),
-          o = d === 'cheat' ? s.cits.find(x => L.romance(q, x) && x.id !== q.partner && x !== c) : null,
+          o = d === 'cheat' ? s.cits.find(x => romance(q, x) && x.id !== q.partner && x !== c) : null,
           r = this.rumour(q, d, false, c, [], o?.id);
         s.stats.slander = (s.stats.slander || 0) + 1;
         this.remember(c, `I told ${k.name} that ${q.name} ${NORMS[d].say}. It is not true.`, 4);
@@ -387,7 +388,7 @@ Object.assign(Sim.prototype, {
     const s = this.s,
       l = s.proposal,
       A = s.cits.filter(able),
-      here = A.filter(c => c.act?.act === 'assemble' && Math.hypot(c.x - L.N / 2 + 0.5, c.y - L.N / 2 + 0.5) < 6.5),
+      here = A.filter(c => c.act?.act === 'assemble' && Math.hypot(c.x - N / 2 + 0.5, c.y - N / 2 + 0.5) < 6.5),
       need = Math.max(3, Math.ceil(A.length * this.P.law.quorum));
     if (here.length < need) {
       if (l.tries < 1) {
@@ -494,8 +495,8 @@ Object.assign(Sim.prototype, {
     if (p && s.t > p.vote - 22 && s.t < p.vote)
       push({
         act: 'assemble',
-        x: L.N / 2 - 3 + ((c.id * 7) % 6),
-        y: L.N / 2 - 3 + ((c.id * 5) % 6),
+        x: N / 2 - 3 + ((c.id * 7) % 6),
+        y: N / 2 - 3 + ((c.id * 5) % 6),
         until: p.vote,
         score:
           41 +
@@ -659,4 +660,4 @@ Object.assign(Sim.prototype, {
     return true;
   }
 });
-Object.assign(L, { NORMS, GOOD });
+export { NORMS, GOOD };

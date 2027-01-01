@@ -1,17 +1,9 @@
 /* LiveTown, walking, vehicles, traffic and swimming. */
-import { L } from '../core/ns.js';
+import { clamp, DAY, RIDES, isChild, spared, cap, N, M, H } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { clamp, DAY, RIDES, isChild, spared, cap } = L;
-let N = L.N,
-  M = L.mid(),
-  H = L.N / 2 - 0.5;
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-  H = n / 2 - 0.5;
-});
 
-L.mixin(
+mixin(
   class {
     /* Personal space: people look ahead and step aside, usually to their right, instead of walking through each other */
     solid(q) {
@@ -794,7 +786,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Skating and swimming */
     waterChoices(c, push, X) {

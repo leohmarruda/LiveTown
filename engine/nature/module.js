@@ -1,7 +1,7 @@
 /* LiveTown, theme: plants and animals. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'nature',
   name: 'Plants and animals',
   about: 'Everything alive that is not a person.',

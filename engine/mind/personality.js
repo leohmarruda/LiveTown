@@ -1,9 +1,10 @@
 /* LiveTown, inner life: personality, stress, resilience, trauma, illness of the mind, thoughts, ideas and reflections.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, clamp } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
+import { medic } from '../health/health.js';
 
-const { DAY, Sim, isChild, clamp } = L,
-    first = c => c.name.split(' ')[0],
+const first = c => c.name.split(' ')[0],
     low = t => t[0].toLowerCase() + t.slice(1),
     me = t => (/^(I |I’|My |They |Nobody |Someone |Some |Today)/.test(t) ? low(t).replace(/^i( |’)/, 'I$1') : t),
     person = c => !c.baby && (!c.body || ['person', 'spirit', 'robot'].includes(c.body));
@@ -443,9 +444,9 @@ Object.assign(Sim.prototype, {
             !isChild(k) &&
             k.act?.aff !== 'sleep' &&
             !this.sheltered(k) &&
-            (L.medic(k) || k.job === 'priest' || ((c.rel[k.id] || 0) > 45 && this.trust(c, k) > 25))
+            (medic(k) || k.job === 'priest' || ((c.rel[k.id] || 0) > 45 && this.trust(c, k) > 25))
         )
-        .sort((a, b) => L.medic(b) * 40 + this.trust(c, b) - L.medic(a) * 40 - this.trust(c, a))[0];
+        .sort((a, b) => medic(b) * 40 + this.trust(c, b) - medic(a) * 40 - this.trust(c, a))[0];
       if (k)
         push({
           act: 'talk',
@@ -494,7 +495,7 @@ Object.assign(Sim.prototype, {
     if ((a.act !== 'support' && a.act !== 'talk') || !k) return false;
     const q = a.act === 'support' ? k : c,
       o = q === k ? c : k,
-      pro = L.medic(o) ? 1.8 : 1;
+      pro = medic(o) ? 1.8 : 1;
     q.stress = clamp((q.stress || 0) - 12 * pro);
     if (q.ill) q.ill.v = clamp(q.ill.v - 5 * pro);
     for (const T of q.trauma || []) T.v *= 1 - 0.035 * pro;
@@ -515,4 +516,4 @@ Object.assign(Sim.prototype, {
     return true;
   }
 });
-Object.assign(L, { FIVE, ILL, KNOW });
+export { FIVE, ILL, KNOW };

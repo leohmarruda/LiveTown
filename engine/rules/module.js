@@ -3,9 +3,9 @@
      shares    values others may read and ask to change: { name: { says, get(sim, a, b), by?, change?(sim, a, d, b), pair? } }
      triggers  moments a rule can wait for: { name: 'when it happens' }
    A rule reads and changes the town only through these. The theme that declares a value is the only one that writes it. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'rules',
   name: 'Rules',
   about: 'New behaviour written as data: when something happens, if something holds, then ask for changes.',

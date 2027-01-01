@@ -1,16 +1,13 @@
 /* LiveTown, the simulation itself: state, clock and the order in which things happen. State is plain JSON (sim.s). */
-import { L } from './ns.js';
+import { clamp, SIZES, setSize, DAY, YEAR, NEEDS, SEASON, AIR, genderOf, isChild, OLD, GOALS, N } from './tables.js';
+import { lawSay } from './cards.js';
+import { STEP, checkTune, settings } from './modules.js';
 
-const { clamp, SIZES, setSize, DAY, YEAR, NEEDS, SEASON, AIR, genderOf, isChild, OLD, lawSay, GOALS } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 
 class Sim {
   constructor(s) {
     this.s = s;
-    this.P = L.settings(s.tune); // the town's own numbers, by theme
+    this.P = settings(s.tune); // the town's own numbers, by theme
     if (!s.size) s.size = 26;
     if (s.size !== N) setSize(s.size);
     if (!s.sky) {
@@ -128,8 +125,8 @@ class Sim {
     const aged = theme === 'life' && key === 'adultYear' ? this.s.cits.filter(c => c.b0 != null).map(c => [c, this.yearsOld(c)]) : [];
     const T = this.s.tune || (this.s.tune = {});
     (T[theme] = T[theme] || {})[key] = v;
-    L.checkTune(this.s);
-    this.P = L.settings(this.s.tune);
+    checkTune(this.s);
+    this.P = settings(this.s.tune);
     for (const [c, a] of aged) this.setAge(c, a);
   }
   clone() {
@@ -194,7 +191,7 @@ class Sim {
   step() {
     const s = this.s;
     s.t++;
-    for (const f of L.STEP) this[f](); // the order is in modules.js
+    for (const f of STEP) this[f](); // the order is in modules.js
     const cold = this.temp < 3;
     for (const c of s.cits) this.feelings(c);
     for (const c of s.cits) if (!c.dead && !c.gone && !c.baby) this.tick(c, cold);
@@ -654,9 +651,9 @@ class Sim {
     return o.known.includes('*') ? this.s.cits.length : o.known.length;
   }
 }
-Object.assign(L, { Sim });
+export { Sim };
 /* Other files add methods to Sim. Getters are copied as getters. */
-L.mixin = C => {
+export const mixin = C => {
   for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(C.prototype)))
     if (k !== 'constructor') {
       if (Object.hasOwn(Sim.prototype, k)) throw new Error(`two themes define ${k}`);

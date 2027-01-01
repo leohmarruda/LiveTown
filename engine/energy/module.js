@@ -1,7 +1,7 @@
 /* LiveTown, theme: electricity. What it consists of; see core/modules.js for the five parts. */
-import { L } from '../core/ns.js';
+import { module } from '../core/modules.js';
 
-L.module({
+module({
   id: 'energy',
   name: 'Electricity',
   about: 'Power from outside town or from the roof, and its bills.',

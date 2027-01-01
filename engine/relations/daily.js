@@ -1,13 +1,8 @@
 /* LiveTown, how people take what happens: fear, blame, prejudice, falling in love, exercise, travelling vendors and the autumn festival.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, romance, MATS, clamp, firstName as first, ORDERS, N, SEASON } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
 
-const { DAY, Sim, isChild, romance, MATS, clamp } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
-const { firstName: first } = L;
 const person = c => !['beast', 'bird'].includes(c.body),
   hash = (c, k) => Math.abs((c.look * 991 * k) % 1),
   T = (c, x) => c.traits.includes(x);
@@ -33,7 +28,7 @@ Object.assign(Sim.prototype, {
         });
     }
     if (t % DAY === 97 && this.season === 2 && !s.fest && s.laws.some(l => l.act === 'festival' && l.written !== false)) {
-      const y = Math.floor((t + s.sky.off) / (DAY * L.SEASON * 4));
+      const y = Math.floor((t + s.sky.off) / (DAY * SEASON * 4));
       if (s.lastFest !== y) {
         s.lastFest = y;
         this.log('law', 'It is autumn, and the law calls for a festival.');
@@ -282,18 +277,18 @@ Object.assign(Sim.prototype, {
   }
 });
 // good and bad moments between two groups slowly change what people think of the whole group
-const relate = Sim.prototype.relate;
-Sim.prototype.relate = function (a, b, d) {
+export const relateDaily = relate =>
+  function (a, b, d) {
   relate.call(this, a, b, d);
   if (a.group !== b.group && !a.baby && Math.abs(d) >= 3 && person(a))
     this.shiftBias(a, b.group, d > 0 ? -d * 0.05 : -d * 0.07);
 };
-const coins = Sim.prototype.coins;
-Sim.prototype.coins = function () {
+export const coinsDaily = coins =>
+  function () {
   return coins.call(this) + (this.s.vendor?.money || 0);
 };
-const die = Sim.prototype.die;
-Sim.prototype.die = function (k, by, seen, cause) {
+export const dieDaily = die =>
+  function (k, by, seen, cause) {
   const n = k.name;
   die.call(this, k, by, seen, cause);
   if (cause && cause !== 'old age') this.woe(`the death of ${n}`);
@@ -304,13 +299,13 @@ const ASK = [
   ['blame', /\b(blame|accuse|culpe|acuse)\b/i],
   ['buy', /\b(buy|compre)\b.*\b(vendor|vendedor|food|wood|stone|metal|cloth|comida|madeira)\b/i]
 ];
-L.ORDERS.push(...ASK.map(a => a[0]));
-L.orderRule((sim, c, t) => {
+ORDERS.push(...ASK.map(a => a[0]));
+export const readOrderDaily = (sim, c, t) => {
   const k = ASK.find(a => a[1].test(t));
   return k && { act: k[0], target: k[0] === 'blame' ? sim.find(t, c)?.person?.name || '' : '', what: t };
-});
-const resolve = Sim.prototype.resolve;
-Sim.prototype.resolve = function (c, st) {
+};
+export const resolveDaily = resolve =>
+  function (c, st) {
   const k = st.act,
     why = 'You asked for it',
     s = this.s;
@@ -347,7 +342,7 @@ Sim.prototype.resolve = function (c, st) {
   }
   return { act: k, to: q.id, cs: w.id, x: q.x, y: q.y, label: `Blame ${q.name} for ${w.what}`, why };
 };
-L.checkSociety = s => {
+export const checkSociety = s => {
   const n = v => typeof v === 'number',
     V = s.vendor;
   if (

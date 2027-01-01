@@ -1,12 +1,8 @@
 /* LiveTown, fire brigade: a line of people passes buckets from the nearest water to the fire.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { Sim, mixin } from '../core/sim.js';
+import { isChild, clamp, N, DAY } from '../core/tables.js';
 
-const { Sim, isChild, clamp } = L;
-let N = L.N;
-L.sizers.push(n => {
-  N = n;
-});
 const MAXCREW = 7,
   fit = c => !isChild(c) && !c.baby && !['beast', 'bird'].includes(c.body);
 Object.assign(Sim.prototype, {
@@ -162,7 +158,7 @@ Object.assign(Sim.prototype, {
           end++;
           s.woods = (s.woods || 0) + 1;
         }
-      } else if (d.ash && s.t - d.ash > L.DAY * 6 && s.t % 24 === 0 && this.season !== 3 && this.rnd() < 0.05) {
+      } else if (d.ash && s.t - d.ash > DAY * 6 && s.t % 24 === 0 && this.season !== 3 && this.rnd() < 0.05) {
         delete d.ash;
         d.b = s.t;
         s.woods = (s.woods || 0) + 1;
@@ -411,7 +407,7 @@ Object.assign(Sim.prototype, {
     c.needs.rest = clamp(c.needs.rest - 0.06);
   }
 });
-L.mixin(
+mixin(
   class {
     /* Putting out a fire */
     fireChoices(c, push, X) {

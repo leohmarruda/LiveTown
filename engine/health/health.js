@@ -1,9 +1,9 @@
 /* LiveTown, sickness of the body: who falls ill, how it runs its course, and what doctors, bed rest and family can do.
    Adds methods to the engine in sim.js. No graphics and no AI here. */
-import { L } from '../core/ns.js';
+import { DAY, isChild, clamp } from '../core/tables.js';
+import { Sim } from '../core/sim.js';
 
-const { DAY, Sim, isChild, clamp } = L,
-    HOUR = 12,
+const HOUR = 12,
     first = c => c.name.split(' ')[0];
 // grow = how hard it hits, spread = how easily others catch it, deadly = how dangerous it is at its worst
 const SICK = {
@@ -297,7 +297,7 @@ Object.assign(Sim.prototype, {
     return false;
   }
 });
-L.checkHealth = s => {
+export const checkHealth = s => {
   const n = v => typeof v === 'number';
   for (const c of s.cits) {
     if (
@@ -315,4 +315,4 @@ L.checkHealth = s => {
     if (c.immune && (typeof c.immune !== 'object' || !Object.values(c.immune).every(n))) delete c.immune;
   }
 };
-Object.assign(L, { medic });
+export { medic };

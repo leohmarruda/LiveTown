@@ -1,6 +1,6 @@
 /* LiveTown, interface: the text of new screens, in English and Portuguese (decisions.md, ADR-018).
    The player's own choice comes first, then the browser's language, then English. Older screens still hold their text in the code. */
-import { App } from './ns.js';
+import { ui } from './state.js';
 
 const KEY = 'livetown-lang';
 const TEXT = {
@@ -40,12 +40,12 @@ const chosen = () => {
     return null; // some browsers keep nothing for a page
   }
 };
-App.lang = [chosen(), navigator.language?.slice(0, 2), 'en'].find(l => Object.hasOwn(TEXT, l));
-App.setLang = l => {
+ui.lang = [chosen(), navigator.language?.slice(0, 2), 'en'].find(l => Object.hasOwn(TEXT, l));
+export const setLang = l => {
   if (!Object.hasOwn(TEXT, l)) return;
-  App.lang = l;
+  ui.lang = l;
   try {
     localStorage.setItem(KEY, l);
   } catch {} // the choice then lasts until the page is closed
 };
-App.t = (key, vars = {}) => (TEXT[App.lang][key] ?? TEXT.en[key] ?? key).replace(/\{(\w+)\}/g, (m, v) => vars[v] ?? m);
+export const t = (key, vars = {}) => (TEXT[ui.lang][key] ?? TEXT.en[key] ?? key).replace(/\{(\w+)\}/g, (m, v) => vars[v] ?? m);

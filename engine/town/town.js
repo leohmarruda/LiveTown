@@ -1,17 +1,9 @@
 /* LiveTown, the ground, buildings, paths, and new things being built. */
-import { L } from '../core/ns.js';
+import { AFF, cap, clamp, DAY, MATS, JOBS, isChild, card_size, N, M, H } from '../core/tables.js';
+import { checkCard, Builtins } from '../core/cards.js';
+import { mixin } from '../core/sim.js';
 
-const { AFF, cap } = L;
 
-const { clamp, DAY, MATS, JOBS, isChild, checkCard, card_size, Builtins } = L;
-let N = L.N,
-  M = L.mid(),
-  H = L.N / 2 - 0.5;
-L.sizers.push(n => {
-  N = n;
-  M = n / 2 - 1;
-  H = n / 2 - 0.5;
-});
 
 /* A centre and the eight squares around it, repeated inside each down to the given depth; the centre comes first. */
 const AROUND = [
@@ -30,7 +22,7 @@ const suburbs = (x, y, step, depth, side = '') =>
     ? [[x, y, side]]
     : AROUND.flatMap(([dx, dy, name]) => suburbs(x + dx * step, y + dy * step, step / 3, depth - 1, name || side));
 
-L.mixin(
+mixin(
   class {
     reindex() {
       this.occ = new Int32Array(N * N);
@@ -617,7 +609,7 @@ L.mixin(
     }
   }
 );
-L.mixin(
+mixin(
   class {
     /* Repairing what is damaged */
     repairChoices(c, push, X) {

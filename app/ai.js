@@ -1,5 +1,5 @@
 /* LiveTown: the only file that talks to Claude. Each function returns raw JSON; the engine checks it. */
-import { L } from '../engine/core/ns.js';
+import { L } from '../engine/index.js';
 
 const { OFFER, CPROPS, BODIES, FEATURES, AFF, PARTS, SOFT, PROPS, COLORS, JOBS, TRAITS, LAWACTS, CONDS, PENS, CLIMATES } = L;
 export const AI = { state: 'checking', calls: 0, fn: null, onState: null };

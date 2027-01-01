@@ -1,11 +1,10 @@
 /* LiveTown, the truth well and the love potion. Rules reach them through `does` in this theme's module.js.
    The potion makes somebody moon after another. While it lasts, `romance` is false between the two, so it can
    never make them a couple or anything more (decisions.md, ADR-010). */
-import { L } from '../core/ns.js';
+import { DAY, romance, isChild, clamp, firstName as first } from '../core/tables.js';
+import { mixin } from '../core/sim.js';
 
-const { DAY, romance, isChild, clamp } = L;
-const { firstName: first } = L;
-L.mixin(
+mixin(
   class {
     /* What the one person with the strongest view of you thinks */
     lookInTheWell(a) {
